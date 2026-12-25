@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Photo } from "@/components/shared/photo";
-import { locationPath, menuPath } from "@/features/demo/locations";
+import { locationPath } from "@/features/demo/locations";
 import { describeHours, toClock } from "@/features/locations/hours";
 import { menuAddress, type PublicLocation } from "@/features/locations/public";
 import { usePublicLocations, type PublicLocations } from "@/lib/api/public";
@@ -124,26 +124,20 @@ function LocationDetail({
           </h1>
           <p className="type-dish mt-3 text-ash">{location.name}</p>
           <p className="mt-8 max-w-[48ch] text-xl leading-relaxed">{location.intro}</p>
-          {location.builtIn ? (
-            <p className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <p className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            {location.takesBookings && (
               <Link href={`/reservations/?location=${location.slug}`} className="button-ember">
                 Reserve in {location.city}
               </Link>
-              <Link href={menuPath(location.slug)} className="link text-lg">
-                See the {location.city} menu
-              </Link>
+            )}
+            <Link href={menuAddress(location.slug)} className="link text-lg">
+              See the {location.city} menu
+            </Link>
+          </p>
+          {!location.takesBookings && (
+            <p className="mt-6 border-l-2 border-brass pl-4 text-lg">
+              Online booking for this restaurant is not available yet.
             </p>
-          ) : (
-            <>
-              <p className="mt-10">
-                <Link href={menuAddress(location.slug)} className="link text-lg">
-                  See the {location.city} menu
-                </Link>
-              </p>
-              <p className="mt-6 border-l-2 border-brass pl-4 text-lg">
-                Online booking for this restaurant is not available yet.
-              </p>
-            </>
           )}
         </div>
         <div className="surface-paper gutter py-12 lg:py-20 lg:pl-14">

@@ -7,6 +7,7 @@ import { BACKEND_READY } from "./client";
 import { Hours } from "./locations";
 
 const Row = z.object({
+  location_id: z.uuid(),
   slug: z.string(),
   city: z.string(),
   name: z.string(),
@@ -14,6 +15,10 @@ const Row = z.object({
   intro: z.string(),
   access_note: z.string(),
   seating_minutes: z.int(),
+  time_zone: z.string(),
+  max_party: z.int(),
+  booking_window_days: z.int(),
+  takes_bookings: z.boolean(),
   hours: Hours,
 });
 
@@ -37,6 +42,7 @@ async function fetchLocations(): Promise<PublicLocation[]> {
   return rows.map((row) => {
     const built = BUILT_LOCATIONS.find((item) => item.slug === row.slug);
     return {
+      id: row.location_id,
       slug: row.slug,
       city: row.city,
       name: row.name,
@@ -45,6 +51,10 @@ async function fetchLocations(): Promise<PublicLocation[]> {
       access: row.access_note,
       hours: row.hours,
       seatingMinutes: row.seating_minutes,
+      timeZone: row.time_zone,
+      maxParty: row.max_party,
+      windowDays: row.booking_window_days,
+      takesBookings: row.takes_bookings,
       photo: built?.photo,
       builtIn: built !== undefined,
     };

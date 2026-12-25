@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PHOTOS_READY } from "@/lib/assets";
+import { BACKEND_READY } from "@/lib/api/client";
 import { SiteHeader } from "./site-header";
 import { Announcement, FooterText } from "./site-text";
 
@@ -28,7 +29,7 @@ const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
     links: [
       ["/contact/", "Contact and questions"],
       ["/policies/", "Policies"],
-      ["/admin/", "Staff overview prototype"],
+      ["/admin/access/", "Staff area"],
     ],
   },
 ];
@@ -52,7 +53,9 @@ export function SiteShell({
         aria-label="About this site"
         className="no-print gutter-wide bg-pit py-2 text-sm text-ash"
       >
-        Fictional restaurant. Bookings, orders and inquiries are not connected yet.
+        {BACKEND_READY
+          ? "Fictional restaurant. Bookings here are tests, so please use invented details."
+          : "Fictional restaurant. Bookings, orders and inquiries are not connected in this copy."}
       </aside>
       <Announcement />
       <div className="relative">

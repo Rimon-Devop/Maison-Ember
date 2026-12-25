@@ -11,6 +11,8 @@ import type { Service } from "./hours";
 
 /** What guests see about one restaurant, from the build or from the server. */
 export interface PublicLocation {
+  /** Known only once the server has answered. */
+  id?: string;
   slug: string;
   city: string;
   name: string;
@@ -19,9 +21,13 @@ export interface PublicLocation {
   access: string;
   hours: readonly Service[];
   seatingMinutes: number;
+  timeZone: string;
+  maxParty: number;
+  windowDays: number;
+  takesBookings: boolean;
   /** Restaurants added later have no approved photograph yet. */
   photo?: PhotoId;
-  /** True when this build holds a page and booking steps for it. */
+  /** True when this build holds a page for it. */
   builtIn: boolean;
 }
 
@@ -40,6 +46,10 @@ const fromBuild = (item: DemoLocation): PublicLocation => ({
   access: item.access,
   hours: dinners(item.closedDays),
   seatingMinutes: 120,
+  timeZone: item.timeZone,
+  maxParty: 6,
+  windowDays: 45,
+  takesBookings: true,
   photo: item.photo,
   builtIn: true,
 });

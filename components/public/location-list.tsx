@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { publicPath, StaleNote } from "@/components/public/location-detail";
 import { Photo } from "@/components/shared/photo";
-import { menuPath } from "@/features/demo/locations";
 import { describeHours } from "@/features/locations/hours";
+import { menuAddress } from "@/features/locations/public";
 import { usePublicLocations } from "@/lib/api/public";
 
 export function LocationList() {
@@ -54,15 +54,13 @@ export function LocationList() {
                 <Link href={publicPath(location)} className="link">
                   About {location.name}
                 </Link>
-                {location.builtIn && (
-                  <>
-                    <Link href={menuPath(location.slug)} className="link">
-                      {location.city} menu
-                    </Link>
-                    <Link href={`/reservations/?location=${location.slug}`} className="link">
-                      Reserve in {location.city}
-                    </Link>
-                  </>
+                <Link href={menuAddress(location.slug)} className="link">
+                  {location.city} menu
+                </Link>
+                {location.takesBookings && (
+                  <Link href={`/reservations/?location=${location.slug}`} className="link">
+                    Reserve in {location.city}
+                  </Link>
                 )}
               </p>
             </div>

@@ -22,6 +22,7 @@ const OWN_CODES = new Set([
   "invalid",
   "limit_reached",
   "no_demo",
+  "no_table",
   "not_allowed",
   "not_found",
   "not_ready",

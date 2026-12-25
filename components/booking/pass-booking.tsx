@@ -2,13 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { LOCATIONS, findLocation } from "@/features/demo/locations";
-import {
-  BOOKING_WINDOW_DAYS,
-  MAX_ONLINE_PARTY,
-  addDays,
-  localToday,
-} from "@/features/reservations/request";
+import { BUILT_LOCATIONS } from "@/features/locations/public";
+import { addDays, guestCount, localToday } from "@/features/reservations/request";
+import { usePublicLocations } from "@/lib/api/public";
 import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
 import { useNow } from "@/lib/use-now";
 
@@ -20,8 +16,10 @@ export function PassBooking() {
   const now = useNow();
   const [picked, setSlug] = useState<string | null>(null);
   const chosen = useChosenRestaurant();
-  const slug = picked ?? findLocation(chosen).slug;
-  const today = now ? localToday(findLocation(slug).timeZone, now) : undefined;
+  const open = usePublicLocations().locations.filter((location) => location.takesBookings);
+  const places = open.length > 0 ? open : BUILT_LOCATIONS;
+  const place = places.find((item) => item.slug === (picked ?? chosen)) ?? places[0]!;
+  const today = now ? localToday(place.timeZone, now) : undefined;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,14 +40,14 @@ export function PassBooking() {
         <span className="text-sm text-brass">Restaurant</span>
         <select
           name="location"
-          value={slug}
+          value={place.slug}
           onChange={(event) => {
             setSlug(event.target.value);
             rememberRestaurant(event.target.value);
           }}
           className="pass-field"
         >
-          {LOCATIONS.map((location) => (
+          {places.map((location) => (
             <option key={location.slug} value={location.slug}>
               {location.city}, {location.name}
             </option>
@@ -59,9 +57,9 @@ export function PassBooking() {
       <label className="block border-seam max-[359px]:col-span-2 max-[359px]:border-b min-[360px]:border-r min-[360px]:pr-5 lg:pr-8">
         <span className="text-sm text-brass">Guests</span>
         <select name="guests" defaultValue="2" className="pass-field">
-          {Array.from({ length: MAX_ONLINE_PARTY }, (_, i) => i + 1).map((count) => (
+          {Array.from({ length: place.maxParty }, (_, i) => i + 1).map((count) => (
             <option key={count} value={count}>
-              {count === 1 ? "1 guest" : `${count} guests`}
+              {guestCount(count)}
             </option>
           ))}
         </select>
@@ -73,7 +71,7 @@ export function PassBooking() {
           name="date"
           required
           min={today}
-          max={today && addDays(today, BOOKING_WINDOW_DAYS)}
+          max={today && addDays(today, place.windowDays)}
           className="pass-field"
         />
       </label>

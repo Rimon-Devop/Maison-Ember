@@ -5,7 +5,7 @@ import { SiteShell } from "@/components/public/site-shell";
 
 export const metadata: Metadata = {
   title: "Reserve a table",
-  description: "Choose a restaurant, party size and date. Booking is not connected yet.",
+  description: "Choose a restaurant, party size, date and time.",
 };
 
 export default function ReservationsPage() {
