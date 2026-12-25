@@ -1,9 +1,30 @@
 import AxeBuilder from "@axe-core/playwright";
+import jsQR from "jsqr";
+import { PNG } from "pngjs";
 import { expect, test, type Page } from "@playwright/test";
 
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const TIMES = "reservations/?location=paris&guests=3&date=2027-01-14";
-const ROUTES = ["", "menu/", "reservations/", TIMES, "admin/"];
+const ROUTES = [
+  "",
+  "menu/",
+  "menu/paris/",
+  "experience/",
+  "gallery/",
+  "locations/",
+  "location/?slug=amsterdam",
+  "location/?slug=unknown",
+  "private-dining/",
+  "contact/",
+  "policies/",
+  "qr-menu/?slug=paris",
+  "order/",
+  "account/",
+  "manage-booking/",
+  "reservations/",
+  TIMES,
+  "admin/",
+];
 
 // A Wednesday, so date rules give the same answer whenever the suite runs.
 async function freezeTime(page: Page) {
@@ -213,4 +234,102 @@ test("unknown address shows the not-found page", async ({ page }) => {
   const response = await page.goto("nothing-here/");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
+});
+
+test("menu follows the chosen restaurant, its currency and availability", async ({ page }) => {
+  await page.goto("menu/");
+  const scallops = page.getByRole("listitem").filter({ hasText: "Seared scallops" });
+  await expect(scallops).toContainText("£21.00");
+  await page.getByRole("link", { name: "Paris", exact: true }).first().click();
+  await expect(page.getByText("Atelier Ember, Paris. Prices in euros.")).toBeVisible();
+  await expect(scallops).toContainText("Not available");
+  await expect(page.getByText("£")).toHaveCount(0);
+  await page.getByRole("link", { name: "Amsterdam", exact: true }).first().click();
+  await expect(scallops).toContainText("€23.00");
+});
+
+test("menus show the right prices without scripts", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`${baseURL}menu/`);
+  await expect(page.getByText("£34.00")).toBeVisible();
+  await page.goto(`${baseURL}menu/paris/`);
+  await expect(page.getByText("€39.00")).toBeVisible();
+  await expect(page.getByText("£")).toHaveCount(0);
+  await context.close();
+});
+
+test("the QR code scans to the right menu", async ({ page, baseURL }) => {
+  await page.goto("qr-menu/?slug=paris");
+  const image = PNG.sync.read(await page.locator("[data-qr]").screenshot());
+  const code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height);
+  expect(code?.data).toBe(`${baseURL}menu/paris/`);
+  await page.goto(code!.data);
+  await expect(page.getByText("Atelier Ember, Paris.")).toBeVisible();
+});
+
+test("printing keeps the menu or the card and drops the site chrome", async ({ page }) => {
+  await page.emulateMedia({ media: "print" });
+  await page.goto("qr-menu/?slug=london");
+  await expect(page.locator("[data-qr]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print card" })).toBeHidden();
+  await expect(page.getByRole("contentinfo")).toBeHidden();
+  await page.goto("menu/");
+  await expect(page.getByText("Wood-fired sea bass")).toBeVisible();
+  await expect(page.getByRole("banner")).toBeHidden();
+});
+
+test("gallery filters, opens by keyboard and returns focus", async ({ page }) => {
+  await page.goto("gallery/");
+  await page.getByRole("button", { name: "Kitchen", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("3 photographs");
+  const first = page.getByRole("button", { name: /^Enlarge/ }).first();
+  await first.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("1 of 3")).toBeVisible();
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.getByText("3 of 3")).toBeVisible();
+  await dialog.getByRole("button", { name: "Next" }).click();
+  await expect(dialog.getByText("1 of 3")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(first).toBeFocused();
+});
+
+for (const route of ["private-dining/", "contact/", "order/", "account/"]) {
+  test(`/${route} form is switched off and says why`, async ({ page }) => {
+    await page.goto(route);
+    const form = page.getByRole("form");
+    await expect(form.getByRole("button")).toBeDisabled();
+    for (const field of await form.locator("input,select,textarea").all()) {
+      await expect(field).toBeDisabled();
+    }
+    await expect(page.getByText(/switched off|not open yet/).first()).toBeVisible();
+  });
+}
+
+test("the script policy blocks injected inline scripts", async ({ page }) => {
+  await page.goto("");
+  const ran = await page.evaluate(() => {
+    const script = document.createElement("script");
+    script.textContent = "window.injected = true";
+    document.head.append(script);
+    return "injected" in window;
+  });
+  expect(ran).toBe(false);
+});
+
+test("every page has its own title and description", async ({ page }) => {
+  const seen = new Map<string, string>();
+  for (const route of ROUTES.filter((r) => !r.includes("?"))) {
+    await page.goto(route);
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description, route).toBeTruthy();
+    const key = `${await page.title()} ${description}`;
+    expect(seen.get(key), route).toBeUndefined();
+    seen.set(key, route);
+  }
 });
