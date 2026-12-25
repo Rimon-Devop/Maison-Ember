@@ -6,9 +6,9 @@ const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
   {
     title: "Restaurants",
     links: [
-      ["/location/?slug=london", "London"],
-      ["/location/?slug=paris", "Paris"],
-      ["/location/?slug=amsterdam", "Amsterdam"],
+      ["/location/london/", "London"],
+      ["/location/paris/", "Paris"],
+      ["/location/amsterdam/", "Amsterdam"],
       ["/gallery/", "Gallery"],
     ],
   },

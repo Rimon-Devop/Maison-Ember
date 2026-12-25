@@ -69,3 +69,11 @@ export function findLocation(slug: string | null): DemoLocation {
 export function menuPath(slug: string): string {
   return slug === LOCATIONS[0].slug ? "/menu/" : `/menu/${slug}/`;
 }
+
+export function locationPath(slug: string): string {
+  return `/location/${slug}/`;
+}
+
+export function qrCardPath(slug: string): string {
+  return slug === LOCATIONS[0].slug ? "/qr-menu/" : `/qr-menu/${slug}/`;
+}

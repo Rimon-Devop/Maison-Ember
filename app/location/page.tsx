@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LocationDetail } from "@/components/public/location-detail";
+import { LocationFromQuery } from "@/components/public/location-from-query";
 import { SiteShell } from "@/components/public/site-shell";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function LocationPage() {
           </div>
         }
       >
-        <LocationDetail />
+        <LocationFromQuery />
       </Suspense>
     </SiteShell>
   );

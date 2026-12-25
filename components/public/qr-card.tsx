@@ -1,28 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { encode } from "uqr";
 import { Wordmark } from "@/components/brand/wordmark";
-import { LOCATIONS, findLocation, menuPath } from "@/features/demo/locations";
+import { LOCATIONS, menuPath, qrCardPath, type DemoLocation } from "@/features/demo/locations";
 
 const never = () => () => {};
 
-export function QrCard() {
-  const location = findLocation(useSearchParams().get("slug"));
+export function QrCard({ location }: { location: DemoLocation }) {
   const origin = useSyncExternalStore(
     never,
     () => window.location.origin,
     () => null,
   );
-  if (!origin) return null;
-
-  const address = `${origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${menuPath(location.slug)}`;
-  const { data, size } = encode(address, { ecc: "M", border: 4 });
-  const path = data
-    .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : "")))
-    .join("");
+  // The address is only known in the browser; the pre-built page keeps the space for the code.
+  const address = origin
+    ? `${origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${menuPath(location.slug)}`
+    : null;
 
   return (
     <div className="surface-paper gutter-wide py-12 lg:py-20 print:p-0">
@@ -38,7 +33,7 @@ export function QrCard() {
               {LOCATIONS.map((item) => (
                 <li key={item.slug}>
                   <Link
-                    href={`/qr-menu/?slug=${item.slug}`}
+                    href={qrCardPath(item.slug)}
                     scroll={false}
                     aria-current={item.slug === location.slug ? "true" : undefined}
                     className="block py-1 font-display text-3xl font-medium text-ink-soft hover:text-charcoal aria-[current]:text-charcoal aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8"
@@ -50,7 +45,7 @@ export function QrCard() {
             </ul>
           </nav>
           <p className="mt-8">The code points to this address:</p>
-          <p className="mt-1 font-semibold break-all">{address}</p>
+          <p className="mt-1 font-semibold break-all">{address ?? "Loading the address"}</p>
           <p className="mt-3 text-ink-soft">
             It uses the address you are on now, so print cards only from the published site.
           </p>
@@ -64,20 +59,33 @@ export function QrCard() {
         >
           <Wordmark className="mx-auto w-full max-w-60" />
           <p className="mt-2">{location.city}</p>
-          <svg
-            role="img"
-            aria-label={`QR code for the ${location.city} menu`}
-            viewBox={`0 0 ${size} ${size}`}
-            shapeRendering="crispEdges"
-            className="mt-4 w-full"
-            data-qr
-          >
-            <path fill="#fff" d={`M0 0h${size}v${size}h-${size}z`} />
-            <path fill="#000" d={path} />
-          </svg>
+          <div className="mt-4 aspect-square">
+            {address && (
+              <QrCode address={address} label={`QR code for the ${location.city} menu`} />
+            )}
+          </div>
           <p className="type-dish mt-4">Scan to read the menu</p>
         </section>
       </div>
     </div>
+  );
+}
+
+function QrCode({ address, label }: { address: string; label: string }) {
+  const { data, size } = encode(address, { ecc: "M", border: 4 });
+  const path = data
+    .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : "")))
+    .join("");
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      viewBox={`0 0 ${size} ${size}`}
+      shapeRendering="crispEdges"
+      data-qr
+    >
+      <path fill="#fff" d={`M0 0h${size}v${size}h-${size}z`} />
+      <path fill="#000" d={path} />
+    </svg>
   );
 }

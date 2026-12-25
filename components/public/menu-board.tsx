@@ -11,7 +11,7 @@ import {
   type Diet,
   type Dish,
 } from "@/features/menus/menu";
-import { LOCATIONS, menuPath, type DemoLocation } from "@/features/demo/locations";
+import { LOCATIONS, menuPath, qrCardPath, type DemoLocation } from "@/features/demo/locations";
 import type { PhotoId } from "@/lib/assets";
 import { formatMinor, type Currency } from "@/lib/money";
 
@@ -103,7 +103,7 @@ export function MenuBoard({ location }: { location: DemoLocation }) {
                 Print menu
               </button>
               <Link
-                href={`/qr-menu/?slug=${location.slug}`}
+                href={qrCardPath(location.slug)}
                 className="link inline-flex min-h-11 items-center"
               >
                 QR card

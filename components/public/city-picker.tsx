@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Photo } from "@/components/shared/photo";
-import { HOURS_TEXT, LOCATIONS } from "@/features/demo/locations";
+import { HOURS_TEXT, LOCATIONS, locationPath } from "@/features/demo/locations";
 
 export function CityPicker() {
   const [index, setIndex] = useState(0);
@@ -44,7 +44,7 @@ export function CityPicker() {
           <Link href={`/reservations/?location=${selected.slug}`} className="link">
             Reserve in {selected.city}
           </Link>
-          <Link href={`/location/?slug=${selected.slug}`} className="link">
+          <Link href={locationPath(selected.slug)} className="link">
             About {selected.name}
           </Link>
         </p>

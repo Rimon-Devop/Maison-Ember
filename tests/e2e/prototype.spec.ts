@@ -12,12 +12,13 @@ const ROUTES = [
   "experience/",
   "gallery/",
   "locations/",
-  "location/?slug=amsterdam",
+  "location/amsterdam/",
+  "location/?slug=london",
   "location/?slug=unknown",
   "private-dining/",
   "contact/",
   "policies/",
-  "qr-menu/?slug=paris",
+  "qr-menu/paris/",
   "order/",
   "account/",
   "manage-booking/",
@@ -260,7 +261,7 @@ test("menus show the right prices without scripts", async ({ browser, baseURL })
 });
 
 test("the QR code scans to the right menu", async ({ page, baseURL }) => {
-  await page.goto("qr-menu/?slug=paris");
+  await page.goto("qr-menu/paris/");
   const image = PNG.sync.read(await page.locator("[data-qr]").screenshot());
   const code = jsQR(new Uint8ClampedArray(image.data), image.width, image.height);
   expect(code?.data).toBe(`${baseURL}menu/paris/`);
@@ -270,7 +271,7 @@ test("the QR code scans to the right menu", async ({ page, baseURL }) => {
 
 test("printing keeps the menu or the card and drops the site chrome", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
-  await page.goto("qr-menu/?slug=london");
+  await page.goto("qr-menu/");
   await expect(page.locator("[data-qr]")).toBeVisible();
   await expect(page.getByRole("button", { name: "Print card" })).toBeHidden();
   await expect(page.getByRole("contentinfo")).toBeHidden();

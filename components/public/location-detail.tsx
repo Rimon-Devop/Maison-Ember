@@ -1,34 +1,14 @@
-"use client";
-
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Photo } from "@/components/shared/photo";
-import { HOURS_TEXT, LOCATIONS, matchLocation, menuPath } from "@/features/demo/locations";
+import {
+  HOURS_TEXT,
+  LOCATIONS,
+  locationPath,
+  menuPath,
+  type DemoLocation,
+} from "@/features/demo/locations";
 
-export function LocationDetail() {
-  const location = matchLocation(useSearchParams().get("slug"));
-
-  if (!location) {
-    return (
-      <div className="gutter-wide py-20 lg:py-28">
-        <h1 className="type-title">Choose a restaurant</h1>
-        <p className="mt-5 text-lg text-ash">This link does not match one of our restaurants.</p>
-        <ul className="mt-8">
-          {LOCATIONS.map((item) => (
-            <li key={item.slug}>
-              <Link
-                href={`/location/?slug=${item.slug}`}
-                className="inline-block py-2 font-display text-5xl font-medium hover:underline"
-              >
-                {item.city}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-
+export function LocationDetail({ location }: { location: DemoLocation }) {
   const facts = [
     ["Open", `${HOURS_TEXT}. The last table starts at 20:30.`],
     ["Prices", location.currency === "GBP" ? "Pounds sterling" : "Euros"],
@@ -73,10 +53,10 @@ export function LocationDetail() {
       </div>
       <nav aria-label="Other restaurants" className="gutter-wide border-t border-seam py-10">
         <ul className="flex flex-wrap gap-x-10 gap-y-2">
-          {LOCATIONS.filter((item) => item !== location).map((item) => (
+          {LOCATIONS.filter((item) => item.slug !== location.slug).map((item) => (
             <li key={item.slug}>
               <Link
-                href={`/location/?slug=${item.slug}`}
+                href={locationPath(item.slug)}
                 className="inline-block py-2 font-display text-4xl font-medium hover:underline"
               >
                 {item.city}

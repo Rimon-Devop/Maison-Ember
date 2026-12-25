@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Photo } from "@/components/shared/photo";
-import { HOURS_TEXT, LOCATIONS, menuPath } from "@/features/demo/locations";
+import { HOURS_TEXT, LOCATIONS, menuPath, locationPath } from "@/features/demo/locations";
 import { SiteShell } from "@/components/public/site-shell";
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default function LocationsPage() {
               <p className="type-dish mt-2 text-ash">{location.name}</p>
               <p className="mt-5 max-w-[46ch] text-lg">{location.intro}</p>
               <p className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
-                <Link href={`/location/?slug=${location.slug}`} className="link">
+                <Link href={locationPath(location.slug)} className="link">
                   About {location.name}
                 </Link>
                 <Link href={menuPath(location.slug)} className="link">
