@@ -33,6 +33,7 @@ try {
     ["account", "/account/", "Sign in"],
     ["register", "/account/register/", "Your sign-in details"],
     ["reset", "/account/reset/", "Where should we send the link?"],
+    ["invitation", "/auth/invite/", "This link is not complete"],
     ["staff-start", "/admin/access/", "Try it as a visitor"],
   ]) {
     await page.goto(origin + route);
@@ -40,16 +41,42 @@ try {
     await capture(name);
   }
   await page.getByRole("button", { name: "Start a private demo" }).click();
+  await page.getByText("Open today").waitFor();
+  await capture("staff-overview");
+  await page.goto(`${origin}/admin/settings/`);
+  await page.getByLabel("Introduction").waitFor();
+  await capture("staff-settings");
+  await page.goto(`${origin}/admin/locations/`);
+  await page.getByText("3 published").waitFor();
+  await capture("staff-restaurants");
+  await page.goto(`${origin}/admin/staff/`);
+  await page.getByLabel("Name").fill("Noa Lind");
+  await page.getByLabel("Email").fill("noa.lind@example.invalid");
+  await page.getByRole("button", { name: "Create invitation link" }).click();
+  await page.getByText("The link for Noa Lind is ready.").waitFor();
+  await page.getByRole("button", { name: "Invite another" }).click();
   await page.getByLabel("Role of Tomas Rell", { exact: true }).selectOption("server");
   await page.getByRole("button", { name: "Save role of Tomas Rell" }).click();
+  await page.getByText("Tomas Rell is now server.").waitFor();
+  await capture("staff-people");
+  await page.goto(`${origin}/admin/activity/`);
   await page.getByText("Tomas Rell changed from host to server").waitFor();
-  await capture("staff-owner");
+  await capture("staff-changes");
+  await page.goto(`${origin}/admin/access/`);
   await page.getByLabel("See London as").selectOption("kitchen");
   await page.getByRole("button", { name: "Switch role" }).click();
-  await page.getByText("Only owners and managers can see").waitFor();
+  await page.getByRole("heading", { name: "Kitchen permissions" }).waitFor();
   await capture("staff-kitchen");
   await page.getByRole("button", { name: "End demo" }).click();
   await page.getByText("Try it as a visitor").waitFor();
+  for (const [name, route] of [
+    ["locations", "/locations/"],
+    ["location-paris", "/location/paris/"],
+  ]) {
+    await page.goto(origin + route);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    await capture(name);
+  }
 } finally {
   await browser?.close();
   server.kill();

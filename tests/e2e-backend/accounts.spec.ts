@@ -1,42 +1,8 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { newEmail as emailFor } from "../integration/support";
+import { checkPage, expect, linkFor, open, signIn, startDemo, test } from "./support";
 
-const MAIL = "http://127.0.0.1:54324";
-const newEmail = () => `guest-${randomUUID()}@example.invalid`;
-
-/** Every page must work without a console error, which includes script policy violations. */
-const errors = new WeakMap<Page, string[]>();
-test.beforeEach(async ({ page }) => {
-  const list: string[] = [];
-  errors.set(page, list);
-  page.on("pageerror", (error) => list.push(error.message));
-  page.on("console", (message) => {
-    // Refused requests are expected in the tests that cause them.
-    if (message.type() === "error" && !/Failed to load resource/.test(message.text())) {
-      list.push(message.text());
-    }
-  });
-});
-test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]));
-
-async function linkFor(email: string, subject: string): Promise<string> {
-  let html = "";
-  await expect(async () => {
-    const query = encodeURIComponent(`to:"${email}" subject:"${subject}"`);
-    const found = await (await fetch(`${MAIL}/api/v1/search?query=${query}`)).json();
-    const id = found.messages[0].ID;
-    html = (await (await fetch(`${MAIL}/api/v1/message/${id}`)).json()).HTML;
-  }).toPass();
-  return (/href="([^"]+)"/.exec(html)?.[1] ?? "").replaceAll("&amp;", "&");
-}
-
-async function signIn(page: Page, email: string, password: string) {
-  await page.goto("account/");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
+const newEmail = () => emailFor("guest");
 
 test("create an account, confirm it, edit it, sign out, reset the password", async ({ page }) => {
   const email = newEmail();
@@ -64,7 +30,7 @@ test("create an account, confirm it, edit it, sign out, reset the password", asy
   // A guest account opens nothing in the staff area.
   await page.goto("admin/access/");
   await expect(page.getByText("Your account has no staff access.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Staff", exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Restaurant settings" })).toBeHidden();
   await page.goto("account/");
 
   await page.getByLabel("Name").fill(`Ada <img src=x onerror=alert(1)>`);
@@ -114,28 +80,35 @@ test("a broken link says what to do", async ({ page }) => {
 });
 
 test("a demo runs from start to end", async ({ page }) => {
-  await page.goto("admin/access/");
-  await page.getByRole("button", { name: "Start a private demo" }).click();
-  await expect(page.getByRole("heading", { name: "Staff access, London" })).toBeVisible();
+  await startDemo(page);
   await expect(page.getByText("200 changes left")).toBeVisible();
 
-  // A role change is saved, listed and still there after a reload.
+  // A role change is saved, recorded and still there after a reload.
+  await open(page, "Staff");
   await page.getByLabel("Role of Tomas Rell", { exact: true }).selectOption("server");
   await page.getByRole("button", { name: "Save role of Tomas Rell" }).click();
   await expect(page.getByText("Tomas Rell is now server.")).toBeVisible();
-  await expect(page.getByText("Tomas Rell changed from host to server")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Role of Tomas Rell", { exact: true })).toHaveValue("server");
+  await open(page, "Changes");
+  await expect(page.getByText("Tomas Rell changed from host to server")).toBeVisible();
+  await open(page, "Overview");
   await expect(page.getByText("199 changes left")).toBeVisible();
 
-  // The kitchen role loses the staff list, because the server refuses it.
+  // The kitchen role loses the staff list, in the menu and by address.
   await page.getByLabel("See London as").selectOption("kitchen");
   await page.getByRole("button", { name: "Switch role" }).click();
+  await expect(page.getByRole("heading", { name: "Kitchen permissions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Staff", exact: true })).toBeHidden();
+  await expect(page.getByLabel("Restaurant").locator("option")).toHaveCount(1);
+  await page.goto("admin/staff/");
   await expect(page.getByText("Only owners and managers can see")).toBeVisible();
   await expect(page.getByText("Tomas Rell")).toBeHidden();
-  await expect(page.getByLabel("Restaurant").locator("option")).toHaveCount(1);
 
+  await open(page, "Overview");
   await page.getByRole("button", { name: "Restore the starting data" }).click();
+  await expect(page.getByRole("heading", { name: "Owner permissions" })).toBeVisible();
+  await open(page, "Staff");
   await expect(page.getByLabel("Role of Tomas Rell", { exact: true })).toHaveValue("host");
 
   await page.getByRole("button", { name: "End demo" }).click();
@@ -148,35 +121,22 @@ test("an unreachable backend is reported and nothing looks saved", async ({ page
   await page.goto("admin/access/");
   await page.getByRole("button", { name: "Start a private demo" }).click();
   await expect(page.getByText(/did not answer as expected/).first()).toBeVisible();
-  await expect(page.getByText("Staff access, London")).toBeHidden();
+  await expect(page.getByText("London overview")).toBeHidden();
 });
 
 for (const width of [320, 390, 768, 1440]) {
   test(`connected pages fit and pass axe at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    const check = async () => {
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-      ).toBeLessThanOrEqual(0);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map((item) => `${item.id}: ${item.nodes[0]?.target}`)).toEqual([]);
-    };
     for (const [route, heading] of [
       ["account/", "Sign in"],
       ["account/register/", "Your sign-in details"],
       ["account/reset/", "Where should we send the link?"],
+      ["auth/invite/", "This link is not complete"],
       ["admin/access/", "Try it as a visitor"],
     ] as const) {
       await page.goto(route);
       await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
-      await check();
-    }
-    if (width === 390 || width === 1440) {
-      await page.getByRole("button", { name: "Start a private demo" }).click();
-      await expect(page.getByText("Imogen Vale")).toBeVisible();
-      await check();
-      await page.getByRole("button", { name: "End demo" }).click();
-      await expect(page.getByText("Try it as a visitor")).toBeVisible();
+      await checkPage(page);
     }
   });
 }
