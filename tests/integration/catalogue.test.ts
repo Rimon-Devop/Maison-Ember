@@ -67,9 +67,11 @@ test("browser roles can read only the listed relations and write none", async ()
     ),
   ).toEqual([
     "anon SELECT app.locations",
+    "anon SELECT app.service_periods",
     "authenticated SELECT app.audit_events",
     "authenticated SELECT app.locations",
     "authenticated SELECT app.profiles",
+    "authenticated SELECT app.service_periods",
   ]);
 });
 
@@ -80,18 +82,33 @@ test("browser roles can run only the listed functions", async () => {
        where p.pronamespace::regnamespace::text in ${OURS}
        and has_function_privilege('${role}', p.oid, 'execute') order by 1`,
     );
-  expect(await runnable("anon")).toEqual(["private.is_public_org"]);
+  expect(await runnable("anon")).toEqual(["private.is_public_location", "private.is_public_org"]);
   expect(await runnable("authenticated")).toEqual([
+    "api.accept_invitation",
+    "api.create_location",
+    "api.deactivate_staff",
     "api.end_demo",
+    "api.get_location",
+    "api.invite_staff",
+    "api.list_invitations",
+    "api.list_locations",
     "api.list_staff",
     "api.my_access",
     "api.my_demo",
+    "api.my_second_step",
     "api.open_guest_account",
+    "api.preview_invitation",
     "api.reset_demo",
+    "api.revoke_invitation",
+    "api.save_location_details",
+    "api.save_location_identity",
+    "api.save_service_hours",
+    "api.set_location_status",
     "api.set_staff_role",
     "api.start_demo",
     "api.switch_demo_role",
     "api.update_my_profile",
+    "private.is_public_location",
     "private.is_public_org",
     "private.my_branches",
     "private.my_locations_with",
@@ -108,9 +125,12 @@ test("browser roles can run only the listed functions", async () => {
   expect(rows[0]).toEqual({ a: false, b: false, c: false, d: false });
 });
 
-test("the cleanup job is scheduled", async () => {
-  const { rows } = await db.query("select jobname, schedule, active from cron.job");
+test("the cleanup jobs are scheduled", async () => {
+  const { rows } = await db.query(
+    "select jobname, schedule, active from cron.job order by jobname",
+  );
   expect(rows).toEqual([
     { jobname: "purge-expired-demos", schedule: "*/10 * * * *", active: true },
+    { jobname: "purge-old-invitations", schedule: "17 3 * * *", active: true },
   ]);
 });

@@ -169,9 +169,14 @@ describe("changing roles", () => {
     const amsterdam = await locationId(db, "amsterdam");
     const list = () => rpc("list_staff", gone.token, { p_location_id: amsterdam });
     expect((await list()).status).toBe(200);
-    await db.query("update app.locations set archived_at = now() where id = $1", [amsterdam]);
+    await db.query(
+      "update app.locations set archived_at = now(), published = false where id = $1",
+      [amsterdam],
+    );
     expect((await list()).status).toBe(404);
-    await db.query("update app.locations set archived_at = null where id = $1", [amsterdam]);
+    await db.query("update app.locations set archived_at = null, published = true where id = $1", [
+      amsterdam,
+    ]);
     await db.query("update app.memberships set active = false where id = $1", [member]);
     expect((await list()).status).toBe(404);
   });
@@ -200,9 +205,12 @@ describe("audit log", () => {
     for (const role of ROLES) {
       const { body } = await rest("audit_events?select=location_id", token(role));
       const seen = new Set(body.map((row: { location_id: string }) => row.location_id));
-      expect([...seen].sort()).toEqual(
-        role === "owner" ? [london, paris].sort() : role === "manager" ? [london] : [],
-      );
+      if (role === "owner") {
+        // An owner also sees changes to the whole group, which other test files make.
+        expect([...seen]).toEqual(expect.arrayContaining([london, paris]));
+      } else {
+        expect([...seen]).toEqual(role === "manager" ? [london] : []);
+      }
     }
   });
 
@@ -229,6 +237,8 @@ describe("direct table access", () => {
     "location_memberships",
     "customers",
     "demo_sessions",
+    "service_periods",
+    "staff_invitations",
     "audit_events",
   ];
   const OPERATIONS = {

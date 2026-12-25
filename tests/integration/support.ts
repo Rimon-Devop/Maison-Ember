@@ -183,6 +183,40 @@ export async function locationId(db: Client, slug: string, orgId?: string): Prom
   return rows[0].id;
 }
 
+/** The six digits an authenticator app would show now. */
+export function totp(secret: string): string {
+  const bits = [...secret.replace(/=+$/, "")]
+    .map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0"))
+    .join("");
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hash = createHmac("sha1", key).update(counter).digest();
+  const offset = (hash.at(-1) ?? 0) & 15;
+  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+export async function enrol(token: string): Promise<{ id: string; secret: string }> {
+  const reply = await auth("factors", { factor_type: "totp" }, { token });
+  if (reply.status !== 200) throw new Error(`Could not enrol: ${reply.status}`);
+  return { id: reply.body.id, secret: reply.body.totp.secret };
+}
+
+export async function verifyCode(token: string, factorId: string, code: string): Promise<Reply> {
+  const challenge = await auth(`factors/${factorId}/challenge`, {}, { token });
+  return auth(`factors/${factorId}/verify`, { challenge_id: challenge.body.id, code }, { token });
+}
+
+/** Completes the second sign-in step, as an owner or manager has to. */
+export async function passSecondStep(person: Person): Promise<{ id: string; secret: string }> {
+  const factor = await enrol(person.token);
+  const reply = await verifyCode(person.token, factor.id, totp(factor.secret));
+  if (reply.status !== 200) throw new Error(`Second step failed: ${reply.status}`);
+  person.token = reply.body.access_token;
+  person.refresh = reply.body.refresh_token;
+  return factor;
+}
+
 /** Adds a person to the public restaurant's staff. Only the database owner can do this. */
 export async function hire(
   db: Client,
@@ -190,7 +224,9 @@ export async function hire(
   role: string,
   slug: string,
   canRefund = false,
+  secondStep = role === "owner" || role === "manager",
 ): Promise<string> {
+  if (secondStep) await passSecondStep(person);
   const { rows } = await db.query(
     `insert into app.memberships (org_id, user_id, display_name, is_owner)
      select id, $1, $2, $3 from app.organizations where kind = 'portfolio' returning id, org_id`,
