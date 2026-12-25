@@ -53,6 +53,8 @@
       "sign_in_sign_ups": 30,
       "token_verifications": 30,
     },
+    // Authenticator app codes, required for owners and managers.
+    "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } },
     "email": {
       "enabled": true,
       "double_confirm_changes": true,
