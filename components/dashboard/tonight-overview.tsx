@@ -85,7 +85,10 @@ export function TonightOverview() {
 
         <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-7">
           <p className="mb-5 border-l-3 border-ember pl-4">
-            Design prototype with invented data. It is not connected to any restaurant.
+            Design prototype with invented data. It is not connected to any restaurant.{" "}
+            <Link href="/admin/access/" className="link">
+              Open staff access
+            </Link>
           </p>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h1 className="text-2xl font-bold">Tonight</h1>
