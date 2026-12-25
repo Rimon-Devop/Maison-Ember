@@ -1,32 +1,108 @@
-# Requirements traceability — initial planned state
-All features approved in scope; none implemented or verified yet. Claude must update status and evidence after each gate.
+# Requirements traceability
+Updated: 25 Dec 2026, Phase 0. **Nothing is implemented or verified.** Status values: planned, in progress, passed, blocked.
+"Limitations" records known constraints now, so they are not discovered at release.
 
-| ID | Feature | Phase | Planned verification | Status | Evidence |
-|---|---|---|---|---|---|
-| P01 | Brand & content | 1–2 | Q01/Q02/Q38 | Planned | — |
-| P02 | Menus | 2,5 | Q03/Q14 | Planned | — |
-| P03 | Locations | 4 | Q04/Q16 | Planned | — |
-| P04 | Reservations | 6 | Q05–08/Q10 | Planned | — |
-| P05 | Manage bookings | 6 | Q09/Q17 | Planned | — |
-| P06 | Table floor plan | 6 | Q08/Q38 | Planned | — |
-| P07 | Waitlist | 6 | Q12 | Planned | — |
-| P08 | Events | 6 | Q13 | Planned | — |
-| P09 | CMS | 5 | Q14/Q33 | Planned | — |
-| P10 | Auth | 3–4 | Q15–17 | Planned | — |
-| P11 | Central admin | 4–5 | Q04/Q15/Q16 | Planned | — |
-| P12 | Guest portal | 7 | Q17/Q19 | Planned | — |
-| P13 | Online ordering | 7 | Q18/Q19 | Planned | — |
-| P14 | POS | 8 | Q20/Q22 | Planned | — |
-| P15 | KDS | 8 | Q21 | Planned | — |
-| P16 | Inventory | 9 | Q23–25 | Planned | — |
-| P17 | Suppliers | 9 | Q26 | Planned | — |
-| P18 | Deposits | 10 | Q11/Q29 | Planned | — |
-| P19 | Gift vouchers | 10 | Q27 | Planned | — |
-| P20 | Promotions | 10 | Q28 | Planned | — |
-| P21 | Notifications | 11 | Q30 | Planned | — |
-| P22 | Multilingual | 11 | Q31 | Planned | — |
-| P23 | Analytics | 12 | Q32 | Planned | — |
-| P24 | Security/platform | 3–13 | SEC01–22/Q34 | Planned | — |
-| P25 | Portfolio | 14 | Q40–42 | Planned | — |
-| P26 | Automation demo | 11 | Q30 | Planned | — |
-| P27 | Operational reliability | all | Q01–42 as applicable | Planned | — |
+## Features
+| ID | Feature | Phase | Routes / module | Tests | Status | Evidence | Limitations |
+|---|---|---|---|---|---|---|---|
+| P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | Planned | - | Photographs and wordmark missing |
+| P02 | Menus | 2, 5 | `/menu/`, `/qr-menu/`, `/admin/menu/`; menus | Q03 Q14 Q18 | Planned | - | Allergen data is sample only |
+| P03 | Locations | 4 | `/locations/`, `/location/?slug=`, `/admin/locations/`; locations | Q04 Q10 Q16 | Planned | - | Fictional cities, no addresses |
+| P04 | Reservations | 6 | `/reservations/`; reservations | Q05 Q06 Q07 Q08 Q10 | Planned | - | Needs real Postgres |
+| P05 | Manage bookings | 6 | `/manage-booking/`, `/admin/reservations/` | Q09 Q17 | Planned | - | No online cancel within 24h |
+| P06 | Table floor plan | 6 | `/admin/floor/` | Q08 Q38 | Planned | - | List equivalent required |
+| P07 | Waitlist | 6 | `/reservations/`, `/admin/waitlist/` | Q12 | Planned | - | Offers captured, not sent |
+| P08 | Events | 6 | `/private-dining/`, `/admin/events/` | Q13 | Planned | - | Inquiry never auto-confirms |
+| P09 | CMS | 5 | `/admin/cms/`; cms | Q14 Q33 | Planned | - | Metadata needs rebuild |
+| P10 | Auth | 3-4 | `/login/`, `/auth/*`, `/admin/staff/`; auth | Q15 Q16 Q17 | Planned | - | Hosted signup email needs mail provider |
+| P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | Planned | - | - |
+| P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | Planned | - | Email accounts tested locally only |
+| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | Planned | - | Stock dishes gated to Phase 9 |
+| P14 | POS | 8 | `/staff/pos/`; pos | Q20 Q22 | Planned | - | Not a fiscal device |
+| P15 | KDS | 8 | `/staff/kitchen/`; kitchen | Q21 | Planned | - | - |
+| P16 | Inventory | 9 | `/admin/inventory/`; inventory | Q23 Q24 Q25 | Planned | - | Needs real Postgres |
+| P17 | Suppliers | 9 | `/admin/suppliers/` | Q26 | Planned | - | No vendor integration |
+| P18 | Deposits | 10 | `/reservations/`, `/admin/payments/`; finance-demo | Q11 Q29 | Planned | - | Simulator only |
+| P19 | Gift vouchers | 10 | `/admin/vouchers/`, `/account/` | Q27 | Planned | - | No real value |
+| P20 | Promotions | 10 | `/admin/promotions/` | Q28 | Planned | - | No stacking |
+| P21 | Notifications | 11 | `/admin/notifications/`; worker | Q30 | Planned | - | Capture only |
+| P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | Planned | - | Dutch is an unreviewed draft |
+| P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | Planned | - | Currencies kept separate |
+| P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | Planned | - | - |
+| P25 | Portfolio | 14 | README, case study, `/demo/` | Q40 Q41 Q42 | Planned | - | Deployment needs approval |
+| P26 | Automation demo | 11 | optional n8n export | Q30 | Planned | - | Untested unless n8n is run |
+| P27 | Operational reliability | all | cross-cutting | Q01-42 as applicable, Q36 Q37 | Planned | - | - |
+
+## Acceptance gates
+| ID | Gate | Phase | Status | Evidence |
+|---|---|---|---|---|
+| Q01 | Public responsive routes | 1, 2 | Planned | - |
+| Q02 | Assets and gallery | 1, 2 | Planned | - |
+| Q03 | Menu filter, QR, print | 2, 5 | Planned | - |
+| Q04 | Location creation | 4 | Planned | - |
+| Q05 | Valid booking | 6 | Planned | - |
+| Q06 | Invalid booking | 6 | Planned | - |
+| Q07 | Concurrent last table | 6 | Planned | - |
+| Q08 | Allocation, group, block race | 6 | Planned | - |
+| Q09 | Cancel and reschedule | 6 | Planned | - |
+| Q10 | Timezones and DST | 6 | Planned | - |
+| Q11 | Deposit hold | 10 | Planned | - |
+| Q12 | Waitlist | 6 | Planned | - |
+| Q13 | Events and contact | 6 | Planned | - |
+| Q14 | Menu CMS | 5 | Planned | - |
+| Q15 | Role authorization | 3, 4 | Planned | - |
+| Q16 | RLS and forged IDs | 3, 4 | Planned | - |
+| Q17 | Guest token | 3, 6, 7 | Planned | - |
+| Q18 | Cart quote | 7 | Planned | - |
+| Q19 | Online order | 7 | Planned | - |
+| Q20 | POS order | 8 | Planned | - |
+| Q21 | Kitchen display | 8 | Planned | - |
+| Q22 | Split tender | 8, 10 | Planned | - |
+| Q23 | Inventory ledger | 9 | Planned | - |
+| Q24 | Concurrent stock | 9 | Planned | - |
+| Q25 | Cancel, void, waste | 9 | Planned | - |
+| Q26 | Suppliers and receiving | 9 | Planned | - |
+| Q27 | Voucher redemption | 10 | Planned | - |
+| Q28 | Promotions | 10 | Planned | - |
+| Q29 | Sandbox payments | 10 | Planned | - |
+| Q30 | Notifications | 11 | Planned | - |
+| Q31 | Language | 11 | Planned | - |
+| Q32 | Analytics | 12 | Planned | - |
+| Q33 | Roles and uploads | 5 | Planned | - |
+| Q34 | Abuse, secrets, security | 3-13 | Planned | - |
+| Q35 | Demo isolation | 4, 13 | Planned | - |
+| Q36 | Backend paused or offline | 4, 13 | Planned | - |
+| Q37 | Migration and restore | 3, 13 | Planned | - |
+| Q38 | Accessibility | 1-13 | Planned | - |
+| Q39 | Performance and SEO | 2, 13 | Planned | - |
+| Q40 | Hosting and build | 2, 3, 14 | Planned | - |
+| Q41 | End-to-end evidence | 13, 14 | Planned | - |
+| Q42 | Release regression | 13, 14 | Planned | - |
+
+## Security controls
+All controls are re-tested in Phase 13.
+
+| ID | Control | First tested | Status | Evidence |
+|---|---|---|---|---|
+| SEC01 | Authentication | 3 | Planned | - |
+| SEC02 | Role and scope enforcement | 3-4 | Planned | - |
+| SEC03 | RLS and grants | 3 | Planned | - |
+| SEC04 | Secret handling | 3 | Planned | - |
+| SEC05 | Input validation | 3 | Planned | - |
+| SEC06 | XSS and CSP | 2, 5 | Planned | - |
+| SEC07 | CORS and CSRF | 3 | Planned | - |
+| SEC08 | Rate limits | 3 | Planned | - |
+| SEC09 | Guest tokens | 3, 6 | Planned | - |
+| SEC10 | Transactional integrity | 6, 9, 10 | Planned | - |
+| SEC11 | Sandbox payments | 10 | Planned | - |
+| SEC12 | Capture-only outbox | 11 | Planned | - |
+| SEC13 | Media upload | 5 | Planned | - |
+| SEC14 | Privacy and retention | 3, 6 | Planned | - |
+| SEC15 | CSV export | 12 | Planned | - |
+| SEC16 | Audit | 3, 4 | Planned | - |
+| SEC17 | Demo session isolation | 3-4 | Planned | - |
+| SEC18 | Dependencies and CI | 1, 3 | Planned | - |
+| SEC19 | Headers and cache | 3, 14 | Planned | - |
+| SEC20 | Recovery | 3, 13 | Planned | - |
+| SEC21 | Realtime scope | 8 | Planned | - |
+| SEC22 | API resource limits | 3 | Planned | - |

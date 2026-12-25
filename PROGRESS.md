@@ -1,18 +1,21 @@
-# Progress — update after each working session
-Project: Maison Ember · Sikder Creative Agency
-State: **Not implemented. Starter specification only.**
-Current gate: Phase 0 pending owner approval.
-Current branch/commit: not inspected; fill when Claude starts.
-Approved phases: none yet.
-Architecture ADRs: pending Phase 0 validation.
-Asset register: empty/pending approvals.
-## Features
-Maintain docs/TRACEABILITY.md with one row per scope ID: requirement, phase, route/module, tests, status (planned/in progress/passed/blocked), evidence paths, limitations.
-## Latest session
-- Changes: none.
-- Test commands/results: not run.
-- Screenshots: none.
-- Known issues/blockers: application not built; assets and credentials not yet supplied.
-- Next action: run START_PROMPT.md and review Phase 0 report.
+# Progress: update after each working session
+Project: Maison Ember, by Sikder Creative Agency
+State: **Phase 0 planning complete, awaiting owner approval. No application code exists.**
+Current gate: Phase 0 owner review.
+Branch: `claude/wonderful-newton-db0flv` (check `git log` for the latest commit)
+Approved phases: Phase 0 only.
+Architecture ADRs: 001–009 proposed in `docs/adr/`.
+Asset register: all 22 items missing; no approvals.
+
+## Latest session, 25 Dec 2026
+- Added the starter kit unchanged, nine ADRs, four layout studies, a test and security plan, the traceability matrix and the Phase 0 report.
+- Tests: none; there is no code. Environment checks and contrast calculations are in the report.
+- Blockers before later phases:
+  - Phase 1 gate: photographs and owner approval.
+  - Phase 3: a machine able to run Supabase's database image.
+- Next action: owner reviews `docs/reports/PHASE-00.md`. After explicit approval, start Phase 1 only.
+
 ## Checkpoint history
-Append each checkpoint date, branch/commit, completed scope IDs, tests, open blockers, next precise action. Avoid claiming success until verified.
+| Date | Phase | Completed scope IDs | Tests | Open blockers | Next |
+|---|---|---|---|---|---|
+| 25 Dec 2026 | 0 | None; planning only | Not applicable | Assets, local database image | Owner review |
