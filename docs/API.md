@@ -1,7 +1,7 @@
 # API contracts
 Phases 3 to 5. The source of truth is `supabase/migrations`; types are generated into `lib/api/database.types.ts` with `npm run db:types`.
 
-All calls need the publishable key. Everything except `public_locations`, `public_documents` and `get_photo` also needs a signed-in session.
+All calls need the publishable key. The two public views, `get_photo` and the guest booking calls work without signing in. Everything else needs a signed-in session.
 
 ## Views, read only
 | View | Who | Returns |
@@ -44,6 +44,28 @@ All calls need the publishable key. Everything except `public_locations`, `publi
 | `switch_demo_role(p_role, p_location_slug)` | Demo visitor | Changes your role in your copy |
 | `reset_demo()`, `end_demo()` | Demo visitor | Restores or deletes your copy |
 
+### Guest bookings
+| Function | Effect |
+|---|---|
+| `find_times(p_location_id, p_date, p_guests)` | Start times and which are free, or the reason there are none |
+| `create_booking(...)` | Books, or sends a request. Returns the private link's secret. The same `p_key` returns the same booking. 20 an hour per network |
+| `open_booking(p_token)` | The booking, or nothing for an unknown link |
+| `find_new_times(p_token, ...)`, `move_booking(p_token, p_version, ...)`, `cancel_booking(p_token, p_version)` | Until 24 hours before |
+| `join_waitlist(...)`, `open_waitlist(p_token)`, `accept_offer(p_token)`, `leave_waitlist(p_token)` | The waitlist, with its own private link |
+| `send_event_inquiry(...)`, `send_message(...)` | Stored for the restaurant's staff |
+
+### Staff bookings and floor
+| Function | Who | Effect |
+|---|---|---|
+| `list_reservations(...)`, `get_floor(p_location_id, p_at)` | `floor.read` | Up to a week of bookings, and every table at one moment |
+| `get_reservation(...)`, `find_staff_times(...)`, `add_reservation(...)`, `move_reservation(...)`, `set_reservation_status(...)` | `reservations.write` | Phone bookings, walk-ins, moves and status |
+| `correct_reservation(...)` | `branch.write` | Reopens a finished booking, with a reason, if the table is free |
+| `block_tables(...)`, `release_block(...)` | `reservations.write` | Takes tables out of use for a time |
+| `save_area(...)`, `save_table(...)`, `add_table_group(...)`, `remove_table_group(...)` | `branch.write` | The floor |
+| `add_closure(...)`, `remove_closure(...)`, `set_manual_confirmation(...)` | `branch.write` | A closure that touches bookings must be confirmed |
+| `list_waitlist(...)`, `offer_table(...)`, `close_waitlist_entry(...)` | `reservations.write` | The waitlist |
+| `list_inquiries(...)`, `update_inquiry(...)`, `list_messages(...)`, `set_message_status(...)` | `events.write` | Quotes also need `events.quote` |
+
 Every save that takes `p_version` is refused if the record changed since that version. All changes are recorded in `audit_events`.
 
 ## Errors
@@ -55,8 +77,6 @@ Every save that takes `p_version` is refused if the record changed since that ve
 | 401 | `sign_in_required` |
 | 403 | `forbidden`, `confirmed_email_required` |
 | 404 | `not_found`, `no_demo`. A branch you cannot access looks the same as one that does not exist |
-| 409 | `changed_elsewhere`, `limit_reached`, `not_allowed`, `not_ready` |
+| 409 | `changed_elsewhere`, `no_table`, `limit_reached`, `not_allowed`, `not_ready` |
 | 429 | `rate_limited` with `Retry-After`, `demo_limit` |
 | 503 | `demo_full`, `unavailable` |
-
-Guest links (`private.issue_guest_token`, `private.redeem_guest_token`) are not callable from a browser until Phase 6 uses them.
