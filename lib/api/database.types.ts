@@ -62,6 +62,21 @@ export type Database = {
         };
         Relationships: [];
       };
+      public_documents: {
+        Row: {
+          content: NonNullable<Json>;
+          currency: string | null;
+          key: string;
+          kind: string;
+          locale: string;
+          location_slug: string | null;
+          number: number;
+          published_at: string;
+          sold_out: string[] | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       public_locations: {
         Row: {
           access_note: string;
@@ -117,6 +132,10 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: undefined };
+      copy_menu: {
+        Args: { p_document_id: string; p_from_document_id: string; p_version: number };
+        Returns: undefined;
+      };
       create_location: {
         Args: {
           p_city: string;
@@ -131,6 +150,18 @@ export type Database = {
       };
       deactivate_staff: { Args: { p_membership_id: string; p_org_id: string }; Returns: undefined };
       end_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
+      get_document: {
+        Args: { p_document_id: string };
+        Returns: {
+          changed: boolean;
+          content: Json;
+          history: Json;
+          problems: string[];
+          published_number: number;
+          sold_out: string[];
+          version: number;
+        }[];
+      };
       get_location: {
         Args: { p_location_id: string };
         Returns: {
@@ -155,6 +186,13 @@ export type Database = {
           version: number;
         }[];
       };
+      get_photo: {
+        Args: { p_photo_id: string };
+        Returns: {
+          alt: string;
+          file: string;
+        }[];
+      };
       invite_staff: {
         Args: {
           p_can_refund?: boolean;
@@ -164,6 +202,19 @@ export type Database = {
           p_role: string;
         };
         Returns: string;
+      };
+      list_documents: {
+        Args: { p_location_id: string };
+        Returns: {
+          changed: boolean;
+          document_id: string;
+          key: string;
+          kind: string;
+          locale: string;
+          published_at: string;
+          published_number: number;
+          version: number;
+        }[];
       };
       list_invitations: {
         Args: { p_location_id: string };
@@ -188,6 +239,18 @@ export type Database = {
           status: string;
           time_zone: string;
           version: number;
+        }[];
+      };
+      list_photos: {
+        Args: { p_location_id: string };
+        Returns: {
+          alt: string;
+          height: number;
+          id: string;
+          rights_note: string;
+          status: string;
+          uploaded: boolean;
+          width: number;
         }[];
       };
       list_staff: {
@@ -236,9 +299,18 @@ export type Database = {
           role: string;
         }[];
       };
+      publish_document: { Args: { p_document_id: string; p_version: number }; Returns: number };
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
+      restore_document: {
+        Args: { p_document_id: string; p_number: number; p_version: number };
+        Returns: number;
+      };
       revoke_invitation: {
         Args: { p_invitation_id: string; p_location_id: string };
+        Returns: undefined;
+      };
+      save_document: {
+        Args: { p_content: Json; p_document_id: string; p_version: number };
         Returns: undefined;
       };
       save_location_details: {
@@ -280,6 +352,14 @@ export type Database = {
         Args: { p_location_id: string; p_status: string; p_version: number };
         Returns: undefined;
       };
+      set_photo_status: {
+        Args: { p_location_id: string; p_photo_id: string; p_status: string };
+        Returns: undefined;
+      };
+      set_sold_out: {
+        Args: { p_item_id: string; p_location_id: string; p_sold_out: boolean };
+        Returns: undefined;
+      };
       set_staff_role: {
         Args: {
           p_can_refund?: boolean;
@@ -292,6 +372,10 @@ export type Database = {
       start_demo: { Args: Record<PropertyKey, never>; Returns: string };
       switch_demo_role: { Args: { p_location_slug: string; p_role: string }; Returns: undefined };
       update_my_profile: { Args: { p_display_name: string }; Returns: undefined };
+      upload_photo: {
+        Args: { p_alt: string; p_file: string; p_location_id: string; p_rights_note: string };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

@@ -1,0 +1,149 @@
+{
+  "site": {
+    "announcement": "",
+    "footer": "Maison Ember is a fictional hospitality concept. The site takes no reservations, orders or payments, and no restaurant can be contacted through it."
+  },
+  "home": {
+    "seoTitle": "Maison Ember",
+    "seoDescription": "A fictional fire-led restaurant concept by Sikder Creative Agency.",
+    "heroPhoto": "A01",
+    "heroTitle": "Where fire meets finesse.",
+    "heroText": "Seasonal ingredients, open-fire cooking and an unhurried evening at the table.",
+    "storyPhoto": "A03",
+    "storyTitle": "The hearth is the starting point",
+    "storyText": "A changing menu brings produce, seafood and carefully prepared cuts together with smoke, heat and patient craftsmanship. Every plate is built around the ingredient, not the spectacle.",
+    "dish1Photo": "A09",
+    "dish1Name": "Wood-fired sea bass",
+    "dish1Text": "Seasonal greens, preserved lemon",
+    "dish2Photo": "A08",
+    "dish2Name": "Ember-roasted beetroot",
+    "dish2Text": "Goat cheese, walnut, garden herbs",
+    "dish3Photo": "A12",
+    "dish3Name": "Dark chocolate crémeux",
+    "dish3Text": "Smoked caramel, hazelnut",
+    "restaurantsTitle": "Three restaurants, each with its own room, menu and hours",
+    "privatePhoto": "A05",
+    "privateTitle": "Gather around one table",
+    "privateText": "Celebrate a milestone, host a quiet business dinner or plan an evening for a group of up to ten."
+  },
+  "experience": {
+    "seoTitle": "Dining experience",
+    "seoDescription": "How Maison Ember cooks over an open hearth, and what an evening looks like.",
+    "headerPhoto": "A06",
+    "title": "Cook with care. Give the evening room.",
+    "intro": "From the first ember to the final course, our approach is simple: cook with care, serve with warmth and give the evening room to unfold.",
+    "producePhoto": "A07",
+    "firePhoto": "A03",
+    "fireTitle": "Ingredients first, then fire",
+    "fireText": "The menu changes with what arrives. Roots go into the embers, fish cooks on the grate above them, and beef rests beside the heat until it is ready. The smoke should season a plate, never cover it.",
+    "roomPhoto": "A18",
+    "roomTitle": "A room that faces the hearth",
+    "roomText": "In London, forty-four seats look towards the kitchen. Oak, plaster and low light keep the attention on the table. A private room next door seats ten.",
+    "tastingPhoto": "A14",
+    "tastingTitle": "The Hearth Experience",
+    "tastingText": "Five seasonal courses, served to the whole table and booked in advance. Tell us about allergies or diets when you book, so the kitchen can say what it can adapt."
+  },
+  "gallery": {
+    "seoTitle": "Gallery",
+    "seoDescription": "Rooms, food and details from the Maison Ember concept.",
+    "title": "Gallery",
+    "intro": "Concept imagery for a fictional restaurant. It does not show a real venue.",
+    "photos": [
+      "A01",
+      "A03",
+      "A09",
+      "A15",
+      "A06",
+      "A04",
+      "A08",
+      "A05",
+      "A07",
+      "A10",
+      "A16",
+      "A17",
+      "A13",
+      "A14",
+      "A11",
+      "A12",
+      "A18"
+    ]
+  },
+  "private-dining": {
+    "seoTitle": "Private dining",
+    "seoDescription": "A private room for ten, exclusive evenings and celebration menus.",
+    "headerPhoto": "A05",
+    "title": "Gather around one table",
+    "intro": "Celebrate a milestone, host a quiet business dinner or plan an evening for a group.",
+    "formatsTitle": "Ways to dine",
+    "formats": [
+      {
+        "title": "The Hearth Table",
+        "text": "The private room for up to ten guests, with a seasonal menu to share."
+      },
+      {
+        "title": "After Hours",
+        "text": "The dining room to yourselves. A manager checks each date, so this is not always possible."
+      },
+      {
+        "title": "Celebration Menu",
+        "text": "A birthday or anniversary dinner, with special diets reviewed before the menu is set."
+      }
+    ],
+    "processTitle": "How it will work",
+    "processText": "You send a date and the details. A manager reviews them and replies with what is possible. An inquiry is not a booking: the room is yours only once the restaurant confirms it."
+  },
+  "contact": {
+    "seoTitle": "Contact and questions",
+    "seoDescription": "Opening hours and answers to common questions about Maison Ember.",
+    "title": "Contact and questions",
+    "intro": "Maison Ember is fictional, so there is no phone number or address. Each restaurant lists its own sample hours, in local time.",
+    "questions": [
+      {
+        "title": "Can I book a table here?",
+        "text": "Not yet. You can try the first two steps, but the times are samples and nothing is reserved."
+      },
+      {
+        "title": "How large a group can book online?",
+        "text": "Up to six guests. For more, send a private dining inquiry."
+      },
+      {
+        "title": "Can you cater for allergies?",
+        "text": "The menu lists sample allergens and says when they are not verified. In a real restaurant, always ask staff. Cross-contact cannot be ruled out."
+      },
+      {
+        "title": "Are the menus the same in every city?",
+        "text": "Each restaurant has its own menu. Dishes, prices, currency and what is available can differ."
+      },
+      {
+        "title": "Who made this site?",
+        "text": "It is an independent portfolio concept by Sikder Creative Agency."
+      }
+    ]
+  },
+  "policies": {
+    "seoTitle": "Policies",
+    "seoDescription": "Sample booking, cancellation, privacy and accessibility policies.",
+    "title": "Policies",
+    "intro": "Sample policies for a fictional restaurant. They are not legal advice.",
+    "booking": [
+      "These rules describe the planned booking system. Booking is not connected yet.",
+      "Online booking is for one to six guests, up to 45 days ahead and no later than two hours before arrival.",
+      "Larger groups use a private dining inquiry. An inquiry is not a booking.",
+      "All times are local to the restaurant."
+    ],
+    "cancellation": [
+      "You will be able to change or cancel online until 24 hours before your table.",
+      "Inside 24 hours, only the restaurant can change a booking. If you book that late, you will not be able to cancel online.",
+      "No real payment or deposit is ever taken on this site."
+    ],
+    "fiction": [
+      "Maison Ember, its restaurants, dishes, prices and staff data are invented.",
+      "Allergen details are samples. Do not use them to make a decision about food."
+    ],
+    "accessibility": [
+      "We design and test towards WCAG 2.2 level AA. This is a target, not a certificate.",
+      "The site works by keyboard and respects your reduced-motion setting.",
+      "Testing with screen readers and on physical phones has not been done yet."
+    ]
+  }
+}
