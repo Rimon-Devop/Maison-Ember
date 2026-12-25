@@ -21,7 +21,9 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --schema api > lib/api/database.types.ts && prettier --write lib/api/database.types.ts",
-    "test:db": "supabase db reset && vitest run --config vitest.integration.config.ts"
+    "test:db": "supabase db reset && vitest run --config vitest.integration.config.ts",
+    "test:e2e:backend": "supabase db reset && node scripts/test-backend-ui.mjs",
+    "test:e2e:backend:only": "NEXT_PUBLIC_BASE_PATH=/Maison-Ember playwright test --config playwright.backend.config.ts --trace off"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",

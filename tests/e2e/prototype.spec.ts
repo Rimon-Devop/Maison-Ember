@@ -25,6 +25,10 @@ const ROUTES = [
   "reservations/",
   TIMES,
   "admin/",
+  "admin/access/",
+  "account/register/",
+  "account/reset/",
+  "auth/callback/",
 ];
 
 // A Wednesday, so date rules give the same answer whenever the suite runs.
