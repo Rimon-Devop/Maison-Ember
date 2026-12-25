@@ -142,6 +142,8 @@ function Navigation({ branch }: { branch: Branch }) {
     ["/admin/access/", "Overview", true],
     ["/admin/locations/", "All restaurants", branch.role === "owner"],
     ["/admin/settings/", "Restaurant settings", true],
+    ["/admin/menu/", "Menu", true],
+    ["/admin/cms/", "Website", true],
     ["/admin/staff/", "Staff", can(branch, "staff.manage")],
     ["/admin/activity/", "Changes", can(branch, "audit.read")],
   ] as const;

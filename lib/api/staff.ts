@@ -46,6 +46,8 @@ const AuditEvent = z.object({
   summary: z.looseObject({
     from: z.optional(z.nullable(z.string())),
     to: z.optional(z.nullable(z.string())),
+    page: z.optional(z.string()),
+    number: z.optional(z.int()),
   }),
 });
 export const AUDIT_PAGE = 20;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
+import { PAGE_KEYS, type PageKey, PAGES } from "@/features/content/fields";
 import {
   AUDIT_PAGE,
   type AuditEvent,
@@ -22,6 +23,11 @@ const STATUS_WORDS: Record<string, string> = {
   published: "published",
   archived: "archived",
 };
+
+const contentName = ({ summary: { page } }: AuditEvent) =>
+  page === "menu"
+    ? "Menu"
+    : `Website, ${PAGE_KEYS.find((key) => key === page) ? PAGES[page as PageKey].name.toLowerCase() : "page"}`;
 
 function sentence(event: AuditEvent, names: Map<string, string>): string {
   const person = names.get(event.resource_id ?? "") ?? "Someone";
@@ -51,6 +57,20 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return "Opening hours changed";
     case "location.status_changed":
       return `Restaurant ${STATUS_WORDS[to ?? ""] ?? "status changed"}`;
+    case "content.draft_saved":
+      return `${contentName(event)}: draft saved`;
+    case "content.published":
+      return `${contentName(event)}: version ${event.summary.number} published`;
+    case "content.restored":
+      return `${contentName(event)}: version ${from} published again as version ${event.summary.number}`;
+    case "content.menu_copied":
+      return "Menu: draft replaced with another restaurant's menu";
+    case "content.sold_out_changed":
+      return to === "sold_out" ? "Dish marked sold out" : "Dish back on the menu";
+    case "content.photo_added":
+      return "Photograph uploaded";
+    case "content.photo_status_changed":
+      return `Photograph ${to}`;
     default:
       return event.action;
   }
