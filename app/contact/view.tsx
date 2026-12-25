@@ -1,13 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { NotConnectedForm } from "@/components/public/not-connected-form";
+import {
+  ContactFields,
+  fieldProps,
+  GuestField,
+  readContact,
+} from "@/components/booking/guest-fields";
+import { GuestForm } from "@/components/public/guest-form";
+import { sendMessage } from "@/lib/api/bookings";
 import { usePublicLocations } from "@/lib/api/public";
 import { usePage } from "@/lib/api/public-documents";
 
 export function ContactView() {
   const page = usePage("contact");
-  const { locations } = usePublicLocations();
+  const { status, locations } = usePublicLocations();
   return (
     <>
       <div className="gutter-wide py-12 lg:py-20">
@@ -33,21 +40,40 @@ export function ContactView() {
             ))}
           </dl>
         </section>
-        <NotConnectedForm
+        <GuestForm
           title="Send a message"
-          notice="This form is switched off for now. Messages open once the restaurant system is connected."
           action="Send message"
-          fields={[
-            { name: "name", label: "Name" },
-            { name: "email", label: "Email", type: "email" },
-            {
-              name: "location",
-              label: "Restaurant",
-              options: ["Any", ...locations.map((l) => l.city)],
-            },
-            { name: "message", label: "Message", long: true },
-          ]}
-        />
+          done="Your message is with the restaurant. This is a fictional restaurant, so nobody will write back."
+          ready={status === "live"}
+          onSend={(form) =>
+            sendMessage(
+              String(form.get("place")) || null,
+              String(form.get("message")),
+              readContact(form),
+            )
+          }
+        >
+          {(errors) => (
+            <>
+              <GuestField id="place" label="Restaurant" wide>
+                <select {...fieldProps("place")}>
+                  <option value="">Any restaurant</option>
+                  {locations
+                    .filter((location) => location.takesBookings)
+                    .map((location) => (
+                      <option key={location.slug} value={location.id ?? ""}>
+                        {location.city}
+                      </option>
+                    ))}
+                </select>
+              </GuestField>
+              <GuestField id="message" label="Message" error={errors.message} wide>
+                <textarea {...fieldProps("message", errors.message)} rows={5} maxLength={1000} />
+              </GuestField>
+              <ContactFields errors={errors} phone={false} keptFor="for 90 days" />
+            </>
+          )}
+        </GuestForm>
       </div>
     </>
   );

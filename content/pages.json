@@ -1,7 +1,7 @@
 {
   "site": {
     "announcement": "",
-    "footer": "Maison Ember is a fictional hospitality concept. The site takes no reservations, orders or payments, and no restaurant can be contacted through it."
+    "footer": "Maison Ember is a fictional hospitality concept. Bookings are tests, no payment is taken, and nobody can be reached through this site."
   },
   "home": {
     "seoTitle": "Maison Ember",
@@ -89,7 +89,7 @@
         "text": "A birthday or anniversary dinner, with special diets reviewed before the menu is set."
       }
     ],
-    "processTitle": "How it will work",
+    "processTitle": "How it works",
     "processText": "You send a date and the details. A manager reviews them and replies with what is possible. An inquiry is not a booking: the room is yours only once the restaurant confirms it."
   },
   "contact": {
@@ -100,7 +100,7 @@
     "questions": [
       {
         "title": "Can I book a table here?",
-        "text": "Not yet. You can try the first two steps, but the times are samples and nothing is reserved."
+        "text": "You can try it from start to finish with invented details. The restaurant is fictional, so nobody will be expecting you."
       },
       {
         "title": "How large a group can book online?",
@@ -126,13 +126,13 @@
     "title": "Policies",
     "intro": "Sample policies for a fictional restaurant. They are not legal advice.",
     "booking": [
-      "These rules describe the planned booking system. Booking is not connected yet.",
+      "Bookings here are tests. The restaurant is fictional, so a confirmed booking is not a real table.",
       "Online booking is for one to six guests, up to 45 days ahead and no later than two hours before arrival.",
       "Larger groups use a private dining inquiry. An inquiry is not a booking.",
       "All times are local to the restaurant."
     ],
     "cancellation": [
-      "You will be able to change or cancel online until 24 hours before your table.",
+      "You can change or cancel online until 24 hours before your table, with the private link shown after you book.",
       "Inside 24 hours, only the restaurant can change a booking. If you book that late, you will not be able to cancel online.",
       "No real payment or deposit is ever taken on this site."
     ],
