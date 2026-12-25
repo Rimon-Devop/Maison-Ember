@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+next-env.d.ts
+package-lock.json
+*.md
+assets
+components/brand/wordmark-path.ts
+templates
+test-results
+playwright-report
