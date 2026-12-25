@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Photo } from "@/components/shared/photo";
-import { LOCATIONS } from "@/features/demo/locations";
+import { HOURS_TEXT, LOCATIONS } from "@/features/demo/locations";
 
 export function CityPicker() {
   const [index, setIndex] = useState(0);
@@ -36,11 +36,16 @@ export function CityPicker() {
           ))}
         </ul>
         <div aria-live="polite" className="mt-8">
-          <p>{selected.name}. Open Wednesday to Sunday, 17:30 to 22:30.</p>
+          <p>
+            {selected.name}. Open {HOURS_TEXT}.
+          </p>
         </div>
-        <p className="mt-4">
+        <p className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
           <Link href={`/reservations/?location=${selected.slug}`} className="link">
             Reserve in {selected.city}
+          </Link>
+          <Link href={`/location/?slug=${selected.slug}`} className="link">
+            About {selected.name}
           </Link>
         </p>
       </div>
