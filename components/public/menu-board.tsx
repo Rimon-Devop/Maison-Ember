@@ -1,0 +1,221 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Photo } from "@/components/shared/photo";
+import {
+  ALLERGENS,
+  LONDON_MENU,
+  allergenText,
+  filterMenu,
+  type Diet,
+  type Dish,
+} from "@/features/menus/menu";
+import type { PhotoId } from "@/lib/assets";
+import { formatMinor } from "@/lib/money";
+
+const DIETS: { value: Diet; label: string }[] = [
+  { value: "vegetarian", label: "Vegetarian" },
+  { value: "vegan", label: "Vegan" },
+  { value: "pescatarian", label: "Pescatarian" },
+];
+
+export function MenuBoard() {
+  const [diet, setDiet] = useState<Diet | null>(null);
+  const [without, setWithout] = useState<string[]>([]);
+  const [reading, setReading] = useState<string>("to-begin");
+  const sections = filterMenu(LONDON_MENU, { diet, without });
+  const count = sections.reduce((sum, section) => sum + section.dishes.length, 0);
+  const filtered = diet !== null || without.length > 0;
+  const visibleIds = sections.map((section) => section.id).join(" ");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries.find((entry) => entry.isIntersecting);
+        if (current) setReading(current.target.id);
+      },
+      { rootMargin: "-20% 0px -70% 0px" },
+    );
+    for (const id of visibleIds.split(" ")) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, [visibleIds]);
+
+  // Sections without their own photograph keep the previous one.
+  let photo: PhotoId = "A08";
+  for (const section of LONDON_MENU) {
+    if (section.photo) photo = section.photo;
+    if (section.id === reading) break;
+  }
+
+  function clear() {
+    setDiet(null);
+    setWithout([]);
+  }
+
+  return (
+    <div className="grid lg:grid-cols-[5fr_7fr]">
+      <div className="no-print">
+        <div className="lg:sticky lg:top-0 3xl:pl-[calc((100vw-105rem)/2-6rem)]">
+          <div className="gutter pt-10 pb-8 lg:pt-14 lg:pr-14">
+            <h1 className="type-title">A menu shaped by the fire</h1>
+            <p className="mt-4 text-lg text-ash">
+              Choose individual plates or explore the tasting menu.
+            </p>
+          </div>
+          <div className="lg:pr-14 lg:pb-14 lg:pl-[clamp(1.25rem,5.55vw,6rem)]">
+            <Photo id={photo} className="h-64 w-full lg:h-[min(34rem,calc(100svh-24rem))]" />
+          </div>
+        </div>
+      </div>
+
+      <div className="surface-paper px-5 py-8 md:px-10 lg:py-14 lg:pr-[clamp(1.25rem,5.55vw,6rem)] lg:pl-16">
+        <div className="max-w-[58.5rem]">
+          <div className="flex items-center justify-between gap-4">
+            <p>
+              <strong className="font-semibold">London</strong>, prices in pounds
+            </p>
+            <button type="button" onClick={() => window.print()} className="no-print link min-h-11">
+              Print menu
+            </button>
+          </div>
+
+          <nav aria-label="Menu sections" className="no-print mt-4 border-b border-stone">
+            <ul className="flex flex-wrap gap-x-6">
+              {LONDON_MENU.map((section) => {
+                const available = visibleIds.split(" ").includes(section.id);
+                return (
+                  <li key={section.id}>
+                    {available ? (
+                      <a
+                        href={`#${section.id}`}
+                        aria-current={reading === section.id ? "true" : undefined}
+                        className="-mb-px block border-b-3 border-transparent py-2.5 hover:border-crease aria-[current]:border-charcoal aria-[current]:font-semibold"
+                      >
+                        {section.title}
+                      </a>
+                    ) : (
+                      <span className="block py-2.5 text-ink-soft line-through">
+                        {section.title}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <details className="no-print group mt-5 border-b border-crease pb-5">
+            <summary className="flex min-h-11 items-center justify-between gap-4 font-semibold">
+              <span>Diet and allergens</span>
+              <span className="link font-normal group-open:hidden">Show filters</span>
+              <span className="link hidden font-normal group-open:inline">Hide filters</span>
+            </summary>
+            <div className="mt-3 grid gap-6 sm:grid-cols-2">
+              <fieldset>
+                <legend className="font-semibold">Show dishes that are</legend>
+                {[{ value: null, label: "Any" }, ...DIETS].map((option) => (
+                  <label key={option.label} className="flex min-h-11 items-center gap-3">
+                    <input
+                      type="radio"
+                      name="diet"
+                      checked={diet === option.value}
+                      onChange={() => setDiet(option.value)}
+                      className="size-5 accent-charcoal"
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset>
+                <legend className="font-semibold">Leave out dishes with</legend>
+                <div className="grid grid-cols-2">
+                  {ALLERGENS.map((allergen) => (
+                    <label key={allergen} className="flex min-h-11 items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={without.includes(allergen)}
+                        onChange={(event) =>
+                          setWithout(
+                            event.target.checked
+                              ? [...without, allergen]
+                              : without.filter((item) => item !== allergen),
+                          )
+                        }
+                        className="size-5 accent-charcoal"
+                      />
+                      {allergen}
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm text-ink-soft">
+                  Dishes with unverified allergens are left out too.
+                </p>
+              </fieldset>
+            </div>
+          </details>
+
+          <div className="mt-4 flex min-h-11 items-center gap-5">
+            <p role="status">
+              {count === 1 ? "1 item" : `${count} items`}
+              {filtered ? " match your filters" : " on the menu"}
+            </p>
+            {filtered && (
+              <button type="button" onClick={clear} className="no-print link min-h-11">
+                Clear filters
+              </button>
+            )}
+          </div>
+
+          {sections.length === 0 && (
+            <p className="mt-8 text-lg">
+              No dishes match these filters. Remove one, or ask staff what the kitchen can prepare.
+            </p>
+          )}
+          {sections.map((section) => (
+            <section
+              key={section.id}
+              id={section.id}
+              aria-labelledby={`${section.id}-title`}
+              className="pt-8"
+            >
+              <h2 id={`${section.id}-title`} className="type-heading">
+                {section.title}
+              </h2>
+              <ul className="mt-2">
+                {section.dishes.map((dish) => (
+                  <DishRow key={dish.code} dish={dish} />
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p className="mt-10 max-w-[60ch]">
+            Dishes, prices and allergens are sample data. Ask staff before ordering; cross-contact
+            cannot be ruled out.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DishRow({ dish }: { dish: Dish }) {
+  const label = DIETS.find((diet) => diet.value === dish.diet)?.label;
+  return (
+    <li className="break-inside-avoid border-b border-crease py-4">
+      <div className="flex items-baseline justify-between gap-6">
+        <h3 className={`type-dish ${dish.available ? "" : "text-ink-soft"}`}>{dish.name}</h3>
+        <p className="shrink-0 font-semibold tabular-nums">
+          {dish.available ? formatMinor(dish.priceMinor, "GBP") : "Not available"}
+        </p>
+      </div>
+      <p className="mt-1 text-ink-soft">{dish.description}</p>
+      <p className="text-sm text-ink-soft">
+        {label ? `${label}. ` : ""}
+        {allergenText(dish)}
+      </p>
+    </li>
+  );
+}
