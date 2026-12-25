@@ -1,5 +1,5 @@
 # ADR-010: Backend foundation
-Status: **proposed, waiting for the Phase 3 security review**. 25 Dec 2026.
+Status: **accepted by the owner, 25 Dec 2026**.
 
 ## Decisions
 1. **One exposed schema.** Browsers reach only `api`: three read-only views and ten functions. Tables live in `app`; secrets, rate limits and guest links live in `private`. Row rules still apply under the views, so one mistaken grant does not open the data.
