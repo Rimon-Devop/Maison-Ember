@@ -1,4 +1,5 @@
 import type { PhotoId } from "@/lib/assets";
+import type { Currency } from "@/lib/money";
 
 /** Fictional branches from docs/01. Opening details are sample data. */
 export interface DemoLocation {
@@ -6,7 +7,10 @@ export interface DemoLocation {
   city: string;
   name: string;
   timeZone: string;
+  currency: Currency;
   photo: PhotoId;
+  intro: string;
+  access: string;
   /** 0 = Sunday */
   closedDays: readonly number[];
 }
@@ -19,7 +23,11 @@ export const LOCATIONS = [
     city: "London",
     name: "Ember House",
     timeZone: "Europe/London",
+    currency: "GBP",
     photo: "A01",
+    intro:
+      "Forty-four seats in dark oak and charcoal plaster, with the open hearth in view. A private room next door seats ten.",
+    access: "Step-free from the entrance to the dining room. The private room has one step.",
     closedDays: CLOSED_MON_TUE,
   },
   {
@@ -27,7 +35,11 @@ export const LOCATIONS = [
     city: "Paris",
     name: "Atelier Ember",
     timeZone: "Europe/Paris",
+    currency: "EUR",
     photo: "A15",
+    intro:
+      "A high-ceilinged room of old plaster, pale stone and oak tables. The quietest of the three kitchens.",
+    access: "Two steps at the entrance. Staff can place a ramp if you ask when booking.",
     closedDays: CLOSED_MON_TUE,
   },
   {
@@ -35,11 +47,25 @@ export const LOCATIONS = [
     city: "Amsterdam",
     name: "Canal Ember",
     timeZone: "Europe/Amsterdam",
+    currency: "EUR",
     photo: "A16",
+    intro:
+      "A small room of bare brick and oak beams, with tall windows for the last of the daylight.",
+    access: "Step-free dining room. The toilets are up a flight of stairs.",
     closedDays: CLOSED_MON_TUE,
   },
 ] as const satisfies readonly DemoLocation[];
 
+export const HOURS_TEXT = "Wednesday to Sunday, 17:30 to 22:30";
+
+export function matchLocation(slug: string | null): DemoLocation | undefined {
+  return LOCATIONS.find((location) => location.slug === slug);
+}
+
 export function findLocation(slug: string | null): DemoLocation {
-  return LOCATIONS.find((location) => location.slug === slug) ?? LOCATIONS[0];
+  return matchLocation(slug) ?? LOCATIONS[0];
+}
+
+export function menuPath(slug: string): string {
+  return slug === LOCATIONS[0].slug ? "/menu/" : `/menu/${slug}/`;
 }

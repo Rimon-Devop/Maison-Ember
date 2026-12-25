@@ -1,17 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Photo } from "@/components/shared/photo";
 import {
   ALLERGENS,
-  LONDON_MENU,
   allergenText,
   filterMenu,
+  menuFor,
   type Diet,
   type Dish,
 } from "@/features/menus/menu";
+import { LOCATIONS, menuPath, type DemoLocation } from "@/features/demo/locations";
 import type { PhotoId } from "@/lib/assets";
-import { formatMinor } from "@/lib/money";
+import { formatMinor, type Currency } from "@/lib/money";
 
 const DIETS: { value: Diet; label: string }[] = [
   { value: "vegetarian", label: "Vegetarian" },
@@ -19,11 +21,12 @@ const DIETS: { value: Diet; label: string }[] = [
   { value: "pescatarian", label: "Pescatarian" },
 ];
 
-export function MenuBoard() {
+export function MenuBoard({ location }: { location: DemoLocation }) {
+  const menu = menuFor(location.slug);
   const [diet, setDiet] = useState<Diet | null>(null);
   const [without, setWithout] = useState<string[]>([]);
   const [reading, setReading] = useState<string>("to-begin");
-  const sections = filterMenu(LONDON_MENU, { diet, without });
+  const sections = filterMenu(menu.sections, { diet, without });
   const count = sections.reduce((sum, section) => sum + section.dishes.length, 0);
   const filtered = diet !== null || without.length > 0;
   const visibleIds = sections.map((section) => section.id).join(" ");
@@ -45,7 +48,7 @@ export function MenuBoard() {
 
   // Sections without their own photograph keep the previous one.
   let photo: PhotoId = "A08";
-  for (const section of LONDON_MENU) {
+  for (const section of menu.sections) {
     if (section.photo) photo = section.photo;
     if (section.id === reading) break;
   }
@@ -73,18 +76,44 @@ export function MenuBoard() {
 
       <div className="surface-paper px-5 py-8 md:px-10 lg:py-14 lg:pr-[clamp(1.25rem,5.55vw,6rem)] lg:pl-16">
         <div className="max-w-[58.5rem]">
-          <div className="flex items-center justify-between gap-4">
+          <p className="type-heading hidden print:block">Maison Ember</p>
+          <nav aria-label="Restaurant" className="no-print">
+            <ul className="flex flex-wrap gap-x-6">
+              {LOCATIONS.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={menuPath(item.slug)}
+                    scroll={false}
+                    aria-current={item.slug === location.slug ? "true" : undefined}
+                    className="block py-1 font-display text-3xl font-medium text-ink-soft hover:text-charcoal aria-[current]:text-charcoal aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8"
+                  >
+                    {item.city}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6">
             <p>
-              <strong className="font-semibold">London</strong>, prices in pounds
+              {location.name}, {location.city}. Prices in{" "}
+              {menu.currency === "GBP" ? "pounds" : "euros"}.
             </p>
-            <button type="button" onClick={() => window.print()} className="no-print link min-h-11">
-              Print menu
-            </button>
+            <p className="no-print flex gap-6">
+              <button type="button" onClick={() => window.print()} className="link min-h-11">
+                Print menu
+              </button>
+              <Link
+                href={`/qr-menu/?slug=${location.slug}`}
+                className="link inline-flex min-h-11 items-center"
+              >
+                QR card
+              </Link>
+            </p>
           </div>
 
           <nav aria-label="Menu sections" className="no-print mt-4 border-b border-stone">
             <ul className="flex flex-wrap gap-x-6">
-              {LONDON_MENU.map((section) => {
+              {menu.sections.map((section) => {
                 const available = visibleIds.split(" ").includes(section.id);
                 return (
                   <li key={section.id}>
@@ -186,7 +215,7 @@ export function MenuBoard() {
               </h2>
               <ul className="mt-2">
                 {section.dishes.map((dish) => (
-                  <DishRow key={dish.code} dish={dish} />
+                  <DishRow key={dish.code} dish={dish} currency={menu.currency} />
                 ))}
               </ul>
             </section>
@@ -201,14 +230,14 @@ export function MenuBoard() {
   );
 }
 
-function DishRow({ dish }: { dish: Dish }) {
+function DishRow({ dish, currency }: { dish: Dish; currency: Currency }) {
   const label = DIETS.find((diet) => diet.value === dish.diet)?.label;
   return (
     <li className="break-inside-avoid border-b border-crease py-4">
       <div className="flex items-baseline justify-between gap-6">
         <h3 className={`type-dish ${dish.available ? "" : "text-ink-soft"}`}>{dish.name}</h3>
         <p className="shrink-0 font-semibold tabular-nums">
-          {dish.available ? formatMinor(dish.priceMinor, "GBP") : "Not available"}
+          {dish.available ? formatMinor(dish.priceMinor, currency) : "Not available"}
         </p>
       </div>
       <p className="mt-1 text-ink-soft">{dish.description}</p>

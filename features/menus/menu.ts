@@ -1,4 +1,5 @@
 import type { PhotoId } from "@/lib/assets";
+import type { Currency } from "@/lib/money";
 
 export type Diet = "vegan" | "vegetarian" | "pescatarian";
 
@@ -162,6 +163,73 @@ export const LONDON_MENU: readonly MenuSection[] = [
     ],
   },
 ];
+
+/** Set per restaurant, never converted from the London price. Sample values. */
+const EURO_PRICES: Record<"paris" | "amsterdam", Record<string, number>> = {
+  paris: {
+    S01: 1800,
+    S02: 900,
+    S03: 2400,
+    S04: 1600,
+    F01: 3900,
+    F02: 5400,
+    F03: 3300,
+    F04: 2600,
+    F05: 2900,
+    V01: 950,
+    V02: 1000,
+    V03: 1100,
+    D01: 1600,
+    D02: 1400,
+    D03: 950,
+    T01: 9800,
+    B01: 900,
+    B02: 750,
+    B03: 500,
+  },
+  amsterdam: {
+    S01: 1900,
+    S02: 850,
+    S03: 2300,
+    S04: 1550,
+    F01: 3700,
+    F02: 5200,
+    F03: 3150,
+    F04: 2550,
+    F05: 2850,
+    V01: 900,
+    V02: 950,
+    V03: 1050,
+    D01: 1500,
+    D02: 1350,
+    D03: 900,
+    T01: 9500,
+    B01: 850,
+    B02: 700,
+    B03: 450,
+  },
+};
+
+const UNAVAILABLE: Record<string, readonly string[]> = { paris: ["S03"], amsterdam: ["F02"] };
+
+export interface LocationMenu {
+  currency: Currency;
+  sections: readonly MenuSection[];
+}
+
+export function menuFor(slug: string): LocationMenu {
+  if (slug !== "paris" && slug !== "amsterdam") return { currency: "GBP", sections: LONDON_MENU };
+  const prices = EURO_PRICES[slug];
+  const localDish = (item: Dish): Dish => {
+    const priceMinor = prices[item.code];
+    if (priceMinor === undefined) throw new Error(`No ${slug} price for ${item.code}`);
+    return { ...item, priceMinor, available: !UNAVAILABLE[slug]?.includes(item.code) };
+  };
+  return {
+    currency: "EUR",
+    sections: LONDON_MENU.map((s) => ({ ...s, dishes: s.dishes.map(localDish) })),
+  };
+}
 
 export const ALLERGENS = [
   ...new Set(LONDON_MENU.flatMap((s) => s.dishes.flatMap((d) => d.allergens))),

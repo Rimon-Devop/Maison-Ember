@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LONDON_MENU, allergenText, filterMenu } from "@/features/menus/menu";
+import { LONDON_MENU, allergenText, filterMenu, menuFor } from "@/features/menus/menu";
 import { formatMinor } from "@/lib/money";
 
 const codes = (filter: Parameters<typeof filterMenu>[1]) =>
@@ -64,5 +64,28 @@ describe("formatMinor", () => {
 
   it("rejects fractional minor units", () => {
     expect(() => formatMinor(10.5, "GBP")).toThrow(RangeError);
+  });
+});
+
+describe("menu per restaurant", () => {
+  it("prices every dish in the local currency", () => {
+    for (const slug of ["paris", "amsterdam"]) {
+      const menu = menuFor(slug);
+      expect(menu.currency).toBe("EUR");
+      expect(menu.sections.flatMap((s) => s.dishes)).toHaveLength(19);
+    }
+    expect(menuFor("london").currency).toBe("GBP");
+  });
+
+  it("keeps availability separate", () => {
+    const missing = (slug: string) =>
+      menuFor(slug).sections.flatMap((s) =>
+        s.dishes.filter((d) => !d.available).map((d) => d.code),
+      );
+    expect([missing("london"), missing("paris"), missing("amsterdam")]).toEqual([
+      ["S04"],
+      ["S03"],
+      ["F02"],
+    ]);
   });
 });
