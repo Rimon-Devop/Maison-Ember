@@ -1,5 +1,5 @@
 # ADR-011: Restaurants and staff administration
-Status: **proposed, waiting for the owner's Phase 4 review**.
+Status: **accepted by the owner, 25 Dec 2026** (standing approval for all phases).
 
 ## Decisions
 1. **Who changes what.** Owners add, name, publish and archive restaurants. Owners and managers change guest information, booking rules, hours and staff at their own restaurants. Only owners appoint managers or allow refunds.

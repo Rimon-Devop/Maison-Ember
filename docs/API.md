@@ -1,12 +1,13 @@
 # API contracts
-Phases 3 and 4. The source of truth is `supabase/migrations`; types are generated into `lib/api/database.types.ts` with `npm run db:types`.
+Phases 3 to 5. The source of truth is `supabase/migrations`; types are generated into `lib/api/database.types.ts` with `npm run db:types`.
 
-All calls need the publishable key. Everything except `public_locations` also needs a signed-in session.
+All calls need the publishable key. Everything except `public_locations`, `public_documents` and `get_photo` also needs a signed-in session.
 
 ## Views, read only
 | View | Who | Returns |
 |---|---|---|
 | `public_locations` | Everyone | Published restaurants with hours, guest information and booking rules |
+| `public_documents` | Everyone | The published version of each menu and page, with sold-out dishes |
 | `my_profile` | Signed in | Your own name |
 | `audit_events` | Owners and managers | Changes at branches you manage |
 
@@ -28,12 +29,22 @@ All calls need the publishable key. Everything except `public_locations` also ne
 | `invite_staff(...)`, `list_invitations(p_location_id)`, `revoke_invitation(...)` | `staff.manage` | The secret is returned once |
 | `preview_invitation(p_token)`, `accept_invitation(p_token)` | Signed in | Accepting needs the invited, confirmed address |
 | `deactivate_staff(p_org_id, p_membership_id)` | Owner | Ends access everywhere |
+| `list_documents(p_location_id)`, `get_document(p_document_id)` | `content.read` | Menus and pages with draft, problems and the last 20 versions |
+| `save_document(p_document_id, p_version, p_content)` | `content.write` | Replaces the draft. Unknown fields are dropped |
+| `publish_document(p_document_id, p_version)` | `content.write` | Makes the draft the version guests see |
+| `restore_document(p_document_id, p_version, p_number)` | `content.write` | Publishes an earlier version again |
+| `copy_menu(p_document_id, p_version, p_from_document_id)` | `content.write` | Fills a draft from another published menu |
+| `set_sold_out(p_location_id, p_item_id, p_sold_out)` | `content.write` | Applies at once |
+| `list_photos(p_location_id)` | `content.read` | The photograph register |
+| `upload_photo(p_location_id, p_alt, p_rights_note, p_file)` | `content.write` | JPEG as base64, 20 an hour. Not in demos |
+| `set_photo_status(p_location_id, p_photo_id, p_status)` | Owner | `approved` or `withdrawn` |
+| `get_photo(p_photo_id)` | Everyone | Approved uploads. Staff also get their own waiting ones |
 | `my_demo()` | Signed in | End time and changes left |
 | `start_demo()` | Anonymous session | One private copy; repeated calls return the same one |
 | `switch_demo_role(p_role, p_location_slug)` | Demo visitor | Changes your role in your copy |
 | `reset_demo()`, `end_demo()` | Demo visitor | Restores or deletes your copy |
 
-Every save that takes `p_version` is refused if the restaurant changed since that version. All changes are recorded in `audit_events`.
+Every save that takes `p_version` is refused if the record changed since that version. All changes are recorded in `audit_events`.
 
 ## Errors
 `{ code, message, details }`, where `details` is JSON text holding `correlationId` and `fieldErrors`. Send `x-correlation-id` (a UUID) to choose the ID.
