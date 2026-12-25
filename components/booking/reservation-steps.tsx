@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Photo } from "@/components/shared/photo";
-import { LOCATIONS, findLocation, type DemoLocation } from "@/features/demo/locations";
+import { HOURS_TEXT, LOCATIONS, findLocation, type DemoLocation } from "@/features/demo/locations";
 import {
   BOOKING_WINDOW_DAYS,
   MAX_ONLINE_PARTY,
@@ -95,7 +95,7 @@ function RequestStep({
           <h2 className="type-heading">
             {selected.city}, {selected.name}
           </h2>
-          <p className="mt-4 text-lg text-ash">Open Wednesday to Sunday, 17:30 to 22:30.</p>
+          <p className="mt-4 text-lg text-ash">Open {HOURS_TEXT}.</p>
         </>
       }
     >
@@ -140,7 +140,7 @@ function RequestStep({
             </select>
             <p id="guests-help" className="mt-2 text-ink-soft">
               Seven or more? See{" "}
-              <Link href="/#private-dining" className="link">
+              <Link href="/private-dining/" className="link">
                 private dining
               </Link>
               .

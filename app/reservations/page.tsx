@@ -3,7 +3,10 @@ import { Suspense } from "react";
 import { ReservationSteps } from "@/components/booking/reservation-steps";
 import { SiteShell } from "@/components/public/site-shell";
 
-export const metadata: Metadata = { title: "Reserve a table" };
+export const metadata: Metadata = {
+  title: "Reserve a table",
+  description: "Choose a restaurant, party size and date. Booking is not connected yet.",
+};
 
 export default function ReservationsPage() {
   return (

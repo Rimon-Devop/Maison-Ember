@@ -106,7 +106,11 @@ export default function HomePage() {
             Celebrate a milestone, host a quiet business dinner or plan an evening for a group of up
             to ten.
           </p>
-          <p className="mt-4 text-ink-soft">Private dining inquiries are not open yet.</p>
+          <p className="mt-6">
+            <Link href="/private-dining/" className="link text-lg">
+              See private dining
+            </Link>
+          </p>
         </div>
       </section>
     </SiteShell>

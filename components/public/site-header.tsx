@@ -1,18 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 
 const LINKS = [
   { href: "/menu/", label: "Menu" },
-  { href: "/#experience", label: "Experience" },
-  { href: "/#locations", label: "Locations" },
-  { href: "/#private-dining", label: "Private dining" },
+  { href: "/experience/", label: "Experience" },
+  { href: "/locations/", label: "Locations" },
+  { href: "/private-dining/", label: "Private dining" },
 ];
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const current = (href: string) => (pathname === href ? "page" : undefined);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -40,7 +43,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="py-3 decoration-1 underline-offset-8 hover:underline"
+                  aria-current={current(link.href)}
+                  className="py-3 decoration-1 underline-offset-8 hover:underline aria-[current]:underline"
                 >
                   {link.label}
                 </Link>
@@ -49,6 +53,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <li>
               <Link
                 href="/reservations/"
+                aria-current={current("/reservations/")}
                 className="border-b-2 border-brass py-1 hover:border-ivory"
               >
                 Reserve a table
@@ -82,10 +87,15 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         className="absolute inset-x-0 top-full border-y border-seam bg-pit lg:hidden"
       >
         <ul className="gutter py-4">
-          {[...LINKS, { href: "/reservations/", label: "Reserve a table" }].map((link) => (
+          {[
+            ...LINKS,
+            { href: "/gallery/", label: "Gallery" },
+            { href: "/reservations/", label: "Reserve a table" },
+          ].map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
+                aria-current={current(link.href)}
                 onClick={() => setOpen(false)}
                 className="block py-2.5 font-display text-3xl font-medium"
               >

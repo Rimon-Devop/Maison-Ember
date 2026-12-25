@@ -2,6 +2,35 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "./site-header";
 
+const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
+  {
+    title: "Restaurants",
+    links: [
+      ["/location/?slug=london", "London"],
+      ["/location/?slug=paris", "Paris"],
+      ["/location/?slug=amsterdam", "Amsterdam"],
+      ["/gallery/", "Gallery"],
+    ],
+  },
+  {
+    title: "Your visit",
+    links: [
+      ["/reservations/", "Reserve a table"],
+      ["/manage-booking/", "Manage a booking"],
+      ["/order/", "Order for pickup"],
+      ["/account/", "Your account"],
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      ["/contact/", "Contact and questions"],
+      ["/policies/", "Policies"],
+      ["/admin/", "Staff overview prototype"],
+    ],
+  },
+];
+
 export function SiteShell({
   children,
   overlayHeader,
@@ -18,7 +47,7 @@ export function SiteShell({
         Skip to content
       </a>
       <p className="no-print gutter-wide bg-pit py-2 text-sm text-ash">
-        Design prototype. Booking is not connected yet.
+        Fictional restaurant. Bookings, orders and inquiries are not connected yet.
       </p>
       <div className="relative">
         <SiteHeader overlay={overlayHeader} />
@@ -26,17 +55,29 @@ export function SiteShell({
           {children}
         </main>
       </div>
-      <footer className="no-print gutter-wide flex flex-col gap-4 border-t border-seam py-10 text-ash md:flex-row md:justify-between md:gap-16">
-        <p className="max-w-[62ch]">
-          Maison Ember is a fictional hospitality concept. This prototype takes no reservations,
-          orders or payments.
-        </p>
-        <p className="shrink-0">
+      <footer className="no-print border-t border-seam text-ash">
+        <div className="gutter-wide grid gap-10 py-14 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:py-20">
+          <p className="max-w-[44ch] sm:col-span-3 lg:col-span-1">
+            Maison Ember is a fictional hospitality concept. The site takes no reservations, orders
+            or payments, and no restaurant can be contacted through it.
+          </p>
+          {FOOTER.map((group) => (
+            <nav key={group.title} aria-label={group.title}>
+              <h2 className="font-semibold text-ivory">{group.title}</h2>
+              <ul className="mt-2">
+                {group.links.map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} className="inline-block py-1.5 hover:underline">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <p className="gutter-wide border-t border-seam py-6">
           Independent concept by Sikder Creative Agency.
-          <br />
-          <Link href="/admin/" className="link">
-            Staff overview prototype
-          </Link>
         </p>
       </footer>
     </>
