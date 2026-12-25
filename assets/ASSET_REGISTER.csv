@@ -19,5 +19,5 @@ A17,entrance-detail.webp,Gallery,recommended,,,,,,,,,,PENDING_NO_ASSET
 A18,dining-room-alt.webp,Gallery,recommended,,,,,,,,,,PENDING_NO_ASSET
 A19,mobile-menu-preview.webp,Menu editorial,optional,,,,,,,,,,PENDING_NO_ASSET
 A20,hearth-loop.mp4,Optional hero video,optional,,,,,,,,,,PENDING_NO_ASSET
-A21,wordmark.svg,Wordmark / favicon variants,required,,,,,,,,,,PENDING_NO_ASSET
-A22,fonts/,Approved typography,required,,,,,,,,,,PENDING_NO_ASSET
+A21,wordmark.svg,Wordmark / favicon variants,required,assets/brand/,Original work for this project,Hand-spaced outlines drawn from Cormorant Garamond SemiBold,Own work; source font under SIL OFL 1.1,https://openfontlicense.org,2026-12-25,charcoal and ivory wordmarks; app/icon.svg,Maison Ember,,PENDING_OWNER_APPROVAL
+A22,fonts/,Approved typography,required,assets/fonts/,https://github.com/google/fonts,Cormorant Project Authors; Manrope Project Authors,SIL OFL 1.1; licence files stored beside the fonts,https://openfontlicense.org,2026-12-25,Latin subset converted to WOFF2,,,PENDING_OWNER_APPROVAL
