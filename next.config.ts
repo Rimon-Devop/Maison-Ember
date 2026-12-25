@@ -12,8 +12,9 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   poweredByHeader: false,
   reactStrictMode: true,
-  // Stops `next dev` from writing an AGENTS.md file into the repository.
+  // These two stop `next dev` from writing an AGENTS.md file into the repository.
   agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;
