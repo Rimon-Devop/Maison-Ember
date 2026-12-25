@@ -2,16 +2,8 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { BOOKINGS, SAMPLE_NOW, TABLES, summarize } from "@/features/demo/tonight";
 import { formatMinute } from "@/features/reservations/request";
+import { PLANNED } from "./modules";
 import { TableViews } from "./table-views";
-
-const MODULES: [string, string[]][] = [
-  ["Operations", ["Reservations", "Floor plan", "Waitlist", "Events", "Orders", "POS", "Kitchen"]],
-  ["Menu and content", ["Menu", "Website"]],
-  ["Inventory", ["Stock", "Suppliers"]],
-  ["Guests", ["Guest list", "Vouchers and offers"]],
-  ["Reports", ["Analytics", "Payments"]],
-  ["Administration", ["Locations", "Staff and roles", "Notifications", "Audit"]],
-];
 
 function ModuleList() {
   return (
@@ -23,7 +15,7 @@ function ModuleList() {
         Tonight
       </p>
       <p className="mt-4 text-stone">Planned, not built yet:</p>
-      {MODULES.map(([group, items]) => (
+      {PLANNED.map(([group, items]) => (
         <div key={group} className="mt-4">
           <h2 className="font-semibold">{group}</h2>
           <ul className="mt-1 text-stone">
