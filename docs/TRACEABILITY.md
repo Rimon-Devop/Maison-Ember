@@ -1,11 +1,11 @@
 # Requirements traceability
-Updated: 25 Dec 2026, Phase 2. **No feature is complete.** The public site is built; nothing is connected to a backend. Status values: planned, in progress, passed, blocked.
+Updated: 25 Dec 2026, Phase 3. **No feature is complete.** Accounts, permissions and demos work on a local backend; nothing is hosted. Status values: planned, in progress, passed, blocked.
 "Limitations" records known constraints now, so they are not discovered at release.
 
 ## Features
 | ID | Feature | Phase | Routes / module | Tests | Status | Evidence | Limitations |
 |---|---|---|---|---|---|---|---|
-| P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) | Photographs and wordmark missing |
+| P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) | Photograph rights unconfirmed; wordmark awaits approval |
 | P02 | Menus | 2, 5 | `/menu/`, `/qr-menu/`, `/admin/menu/`; menus | Q03 Q14 Q18 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) | Allergen data is sample only |
 | P03 | Locations | 4 | `/locations/`, `/location/?slug=`, `/admin/locations/`; locations | Q04 Q10 Q16 | Planned | - | Fictional cities, no addresses |
 | P04 | Reservations | 6 | `/reservations/`; reservations | Q05 Q06 Q07 Q08 Q10 | Planned | - | Needs real Postgres |
@@ -14,7 +14,7 @@ Updated: 25 Dec 2026, Phase 2. **No feature is complete.** The public site is bu
 | P07 | Waitlist | 6 | `/reservations/`, `/admin/waitlist/` | Q12 | Planned | - | Offers captured, not sent |
 | P08 | Events | 6 | `/private-dining/`, `/admin/events/` | Q13 | Planned | - | Inquiry never auto-confirms |
 | P09 | CMS | 5 | `/admin/cms/`; cms | Q14 Q33 | Planned | - | Metadata needs rebuild |
-| P10 | Auth | 3-4 | `/login/`, `/auth/*`, `/admin/staff/`; auth | Q15 Q16 Q17 | Planned | - | Hosted signup email needs mail provider |
+| P10 | Auth | 3-4 | `/account/*`, `/auth/callback/`, `/admin/access/`; auth | Q15 Q16 Q17 | In progress | [Phase 3](reports/PHASE-03.md) | Hosted signup email needs mail provider |
 | P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | Planned | - | - |
 | P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | Planned | - | Email accounts tested locally only |
 | P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | Planned | - | Stock dishes gated to Phase 9 |
@@ -28,7 +28,7 @@ Updated: 25 Dec 2026, Phase 2. **No feature is complete.** The public site is bu
 | P21 | Notifications | 11 | `/admin/notifications/`; worker | Q30 | Planned | - | Capture only |
 | P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | Planned | - | Dutch is an unreviewed draft |
 | P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | Planned | - | Currencies kept separate |
-| P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | Planned | - | - |
+| P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | In progress | [Phase 3](reports/PHASE-03.md) | - |
 | P25 | Portfolio | 14 | README, case study, `/demo/` | Q40 Q41 Q42 | Planned | - | Deployment needs approval |
 | P26 | Automation demo | 11 | optional n8n export | Q30 | Planned | - | Untested unless n8n is run |
 | P27 | Operational reliability | all | cross-cutting | Q01-42 as applicable, Q36 Q37 | Planned | - | - |
@@ -50,9 +50,9 @@ Updated: 25 Dec 2026, Phase 2. **No feature is complete.** The public site is bu
 | Q12 | Waitlist | 6 | Planned | - |
 | Q13 | Events and contact | 6 | Planned | - |
 | Q14 | Menu CMS | 5 | Planned | - |
-| Q15 | Role authorization | 3, 4 | Planned | - |
-| Q16 | RLS and forged IDs | 3, 4 | Planned | - |
-| Q17 | Guest token | 3, 6, 7 | Planned | - |
+| Q15 | Role authorization | 3, 4 | In progress | [Phase 3](reports/PHASE-03.md) |
+| Q16 | RLS and forged IDs | 3, 4 | In progress | [Phase 3](reports/PHASE-03.md) |
+| Q17 | Guest token | 3, 6, 7 | In progress | [Phase 3](reports/PHASE-03.md) |
 | Q18 | Cart quote | 7 | Planned | - |
 | Q19 | Online order | 7 | Planned | - |
 | Q20 | POS order | 8 | Planned | - |
@@ -69,13 +69,13 @@ Updated: 25 Dec 2026, Phase 2. **No feature is complete.** The public site is bu
 | Q31 | Language | 11 | Planned | - |
 | Q32 | Analytics | 12 | Planned | - |
 | Q33 | Roles and uploads | 5 | Planned | - |
-| Q34 | Abuse, secrets, security | 3-13 | Planned | - |
-| Q35 | Demo isolation | 4, 13 | Planned | - |
+| Q34 | Abuse, secrets, security | 3-13 | In progress | [Phase 3](reports/PHASE-03.md) |
+| Q35 | Demo isolation | 4, 13 | In progress | [Phase 3](reports/PHASE-03.md) |
 | Q36 | Backend paused or offline | 4, 13 | Planned | - |
-| Q37 | Migration and restore | 3, 13 | Planned | - |
-| Q38 | Accessibility | 1-13 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) |
+| Q37 | Migration and restore | 3, 13 | In progress | [Phase 3](reports/PHASE-03.md) |
+| Q38 | Accessibility | 1-13 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md), [Phase 3](reports/PHASE-03.md) |
 | Q39 | Performance and SEO | 2, 13 | In progress | [Phase 2](reports/PHASE-02.md) |
-| Q40 | Hosting and build | 2, 3, 14 | In progress | [Phase 2](reports/PHASE-02.md) |
+| Q40 | Hosting and build | 2, 3, 14 | In progress | [Phase 2](reports/PHASE-02.md), [Phase 3](reports/PHASE-03.md) |
 | Q41 | End-to-end evidence | 13, 14 | Planned | - |
 | Q42 | Release regression | 13, 14 | Planned | - |
 
@@ -84,25 +84,25 @@ All controls are re-tested in Phase 13.
 
 | ID | Control | First tested | Status | Evidence |
 |---|---|---|---|---|
-| SEC01 | Authentication | 3 | Planned | - |
-| SEC02 | Role and scope enforcement | 3-4 | Planned | - |
-| SEC03 | RLS and grants | 3 | Planned | - |
-| SEC04 | Secret handling | 3 | Planned | - |
-| SEC05 | Input validation | 3 | Planned | - |
-| SEC06 | XSS and CSP | 2, 5 | In progress | [Phase 2](reports/PHASE-02.md) |
-| SEC07 | CORS and CSRF | 3 | Planned | - |
-| SEC08 | Rate limits | 3 | Planned | - |
-| SEC09 | Guest tokens | 3, 6 | Planned | - |
+| SEC01 | Authentication | 3 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC02 | Role and scope enforcement | 3-4 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC03 | RLS and grants | 3 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC04 | Secret handling | 3 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC05 | Input validation | 3 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC06 | XSS and CSP | 2, 5 | In progress | [Phase 2](reports/PHASE-02.md), [Phase 3](reports/PHASE-03.md) |
+| SEC07 | CORS and CSRF | 3 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC08 | Rate limits | 3 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC09 | Guest tokens | 3, 6 | In progress | [Phase 3](reports/PHASE-03.md) |
 | SEC10 | Transactional integrity | 6, 9, 10 | Planned | - |
 | SEC11 | Sandbox payments | 10 | Planned | - |
 | SEC12 | Capture-only outbox | 11 | Planned | - |
 | SEC13 | Media upload | 5 | Planned | - |
-| SEC14 | Privacy and retention | 3, 6 | Planned | - |
+| SEC14 | Privacy and retention | 3, 6 | In progress | [Phase 3](reports/PHASE-03.md) |
 | SEC15 | CSV export | 12 | Planned | - |
-| SEC16 | Audit | 3, 4 | Planned | - |
-| SEC17 | Demo session isolation | 3-4 | Planned | - |
-| SEC18 | Dependencies and CI | 1, 3 | In progress | [Phase 1](reports/PHASE-01.md) |
+| SEC16 | Audit | 3, 4 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC17 | Demo session isolation | 3-4 | In progress | [Phase 3](reports/PHASE-03.md) |
+| SEC18 | Dependencies and CI | 1, 3 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 3](reports/PHASE-03.md) |
 | SEC19 | Headers and cache | 3, 14 | Planned | - |
 | SEC20 | Recovery | 3, 13 | Planned | - |
 | SEC21 | Realtime scope | 8 | Planned | - |
-| SEC22 | API resource limits | 3 | Planned | - |
+| SEC22 | API resource limits | 3 | In progress | [Phase 3](reports/PHASE-03.md) |

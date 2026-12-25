@@ -1,4 +1,6 @@
 # Phase 1 report: 25 December 2026
+> Later note, 25 Dec 2026: the photographs have arrived and were reviewed. See the Phase 3 report.
+
 ## Scope and status
 Goal: visual foundation. Built: toolchain, design tokens, wordmark, licensed fonts, and four review routes (Home, Menu, Reservations, Staff overview).
 **Gate: BLOCKED on photographs and owner sign-off.** All technical checks pass. No feature P01–P27 is complete; P01 and P02 are in progress.

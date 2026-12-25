@@ -1,4 +1,6 @@
 # Phase 2 report: 25 December 2026
+> Later note, 25 Dec 2026: the photographs have arrived and were reviewed. See the Phase 3 report.
+
 ## Scope and status
 Goal: the complete public website, with nothing connected to a backend yet.
 **Build and tests: PASS. Gate: BLOCKED on photographs and owner review.** The owner asked to continue while images are prepared, so the Phase 1 visual gate is still open too.

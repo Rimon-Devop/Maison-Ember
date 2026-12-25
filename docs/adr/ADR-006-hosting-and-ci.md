@@ -37,6 +37,8 @@ Email login, verification and reset are built and tested locally with a captured
 On pull requests and main: clean install, lint, types, unit tests, migrations from empty, database policy and concurrency tests, build, Playwright, accessibility, secret and dependency scans. Read-only token, actions pinned by SHA, no secrets for forks. Deployment is a separate manual workflow added only in Phase 14.
 
 ## Local database blocker
+**Resolved on 25 Dec 2026:** the owner allowed the host, and the database runs in the cloud container.
+
 Docker starts in this cloud container, but pulling Supabase's Postgres image failed because its download host is blocked. Before Phase 3, one of these is needed:
 1. Allow `d2glxqk2uabbnd.cloudfront.net` for this environment, then retest. Other image hosts may surface.
 2. Run database tests in GitHub Actions or on the owner's computer with Docker.
