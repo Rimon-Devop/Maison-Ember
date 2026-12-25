@@ -1,9 +1,16 @@
 // Adds a Content Security Policy to every exported page. Next writes inline scripts, and a static
 // page cannot use per-request nonces, so each page lists the exact hashes of its own scripts.
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// Next reads .env.local by itself; this script has to ask for it.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
+// The browser may talk to the site itself and, when one is configured, to its backend.
+const backend = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? ` ${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin}`
+  : "";
 const pages = readdirSync("out", { recursive: true }).filter((file) => file.endsWith(".html"));
 for (const page of pages) {
   const path = join("out", page);
@@ -19,6 +26,7 @@ for (const page of pages) {
     // React sets a few style attributes, such as positions on the staff timeline.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
+    `connect-src 'self'${backend}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

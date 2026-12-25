@@ -132,7 +132,7 @@ export type Database = {
           p_can_refund?: boolean;
           p_location_id: string;
           p_membership_id: string;
-          p_role: string;
+          p_role?: string;
         };
         Returns: undefined;
       };
