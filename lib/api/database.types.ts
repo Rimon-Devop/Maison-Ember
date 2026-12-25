@@ -82,6 +82,7 @@ export type Database = {
           access_note: string;
           booking_window_days: number;
           city: string;
+          closures: Json;
           confirm_manually: boolean;
           currency: string;
           hours: NonNullable<Json>;
