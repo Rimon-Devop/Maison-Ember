@@ -1,0 +1,23 @@
+asset_id,proposed_filename,use,priority,actual_path,source_url,creator_or_provenance,license_and_rights,license_url,acquired_date,edits_variants,alt_text,approved_by,status
+A01,hero-london-wide.webp,Home hero desktop,required,,,,,,,,,,PENDING_NO_ASSET
+A02,hero-london-mobile.webp,Home hero mobile,required,,,,,,,,,,PENDING_NO_ASSET
+A03,hearth-process.webp,Experience/home,required,,,,,,,,,,PENDING_NO_ASSET
+A04,dining-room-detail.webp,Gallery details,recommended,,,,,,,,,,PENDING_NO_ASSET
+A05,private-dining.webp,Private events,required,,,,,,,,,,PENDING_NO_ASSET
+A06,kitchen-pass.webp,Experience/gallery,recommended,,,,,,,,,,PENDING_NO_ASSET
+A07,seasonal-produce.webp,Editorial story,recommended,,,,,,,,,,PENDING_NO_ASSET
+A08,beetroot.webp,Menu S01,required,,,,,,,,,,PENDING_NO_ASSET
+A09,sea-bass.webp,Menu F01,required,,,,,,,,,,PENDING_NO_ASSET
+A10,ribeye.webp,Menu F02,required,,,,,,,,,,PENDING_NO_ASSET
+A11,aubergine.webp,Menu F04,required,,,,,,,,,,PENDING_NO_ASSET
+A12,chocolate.webp,Menu D01,required,,,,,,,,,,PENDING_NO_ASSET
+A13,scallops.webp,Menu S03,recommended,,,,,,,,,,PENDING_NO_ASSET
+A14,tasting.webp,Tasting menu,recommended,,,,,,,,,,PENDING_NO_ASSET
+A15,branch-paris.webp,Location Paris,required,,,,,,,,,,PENDING_NO_ASSET
+A16,branch-amsterdam.webp,Location Amsterdam,required,,,,,,,,,,PENDING_NO_ASSET
+A17,entrance-detail.webp,Gallery,recommended,,,,,,,,,,PENDING_NO_ASSET
+A18,dining-room-alt.webp,Gallery,recommended,,,,,,,,,,PENDING_NO_ASSET
+A19,mobile-menu-preview.webp,Menu editorial,optional,,,,,,,,,,PENDING_NO_ASSET
+A20,hearth-loop.mp4,Optional hero video,optional,,,,,,,,,,PENDING_NO_ASSET
+A21,wordmark.svg,Wordmark / favicon variants,required,,,,,,,,,,PENDING_NO_ASSET
+A22,fonts/,Approved typography,required,,,,,,,,,,PENDING_NO_ASSET
