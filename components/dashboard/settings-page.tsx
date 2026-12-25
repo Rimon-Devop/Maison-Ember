@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/locations";
 import type { ApiError } from "@/lib/api/errors";
 import { formatMinor } from "@/lib/money";
+import { ClosuresPanel, ConfirmationPanel } from "./booking-settings";
 import { CONTROL, describe, Field, Panel, QuietButton, Saved } from "./controls";
 import { HoursForm } from "./hours-form";
 import { IdentityFields, readIdentity } from "./identity-fields";
@@ -81,6 +82,8 @@ function Settings() {
       </div>
       <div className="grid gap-6">
         <Visibility data={data} save={save} reload={reload} />
+        <ConfirmationPanel data={data} save={save} reload={reload} />
+        <ClosuresPanel />
         <IdentityForm data={data} save={save} reload={reload} />
       </div>
     </div>

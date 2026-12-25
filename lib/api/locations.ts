@@ -22,8 +22,12 @@ const Settings = z.object({
   slot_minutes: z.int(),
   seating_minutes: z.int(),
   turnover_minutes: z.int(),
+  confirm_manually: z.boolean(),
   hours: Hours,
   publish_problems: z.array(z.string()),
+  closures: z.array(
+    z.object({ id: z.uuid(), startsAt: z.string(), endsAt: z.string(), reason: z.string() }),
+  ),
 });
 const Summary = z.object({
   location_id: z.uuid(),
@@ -127,5 +131,17 @@ export const setLocationStatus = (id: string, version: number, status: LocationS
   call(
     (c) =>
       c.rpc("set_location_status", { p_location_id: id, p_version: version, p_status: status }),
+    Nothing,
+  );
+
+/** Chooses whether online bookings wait for a member of staff. */
+export const setManualConfirmation = (id: string, version: number, manual: boolean) =>
+  call(
+    (c) =>
+      c.rpc("set_manual_confirmation", {
+        p_location_id: id,
+        p_version: version,
+        p_manual: manual,
+      }),
     Nothing,
   );

@@ -48,6 +48,9 @@ const AuditEvent = z.object({
     to: z.optional(z.nullable(z.string())),
     page: z.optional(z.string()),
     number: z.optional(z.int()),
+    reference: z.optional(z.string()),
+    name: z.optional(z.string()),
+    code: z.optional(z.string()),
   }),
 });
 export const AUDIT_PAGE = 20;

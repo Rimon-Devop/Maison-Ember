@@ -62,11 +62,6 @@ export function StaffWorkspace({ children }: { children: ReactNode }) {
       <p className="mt-4 max-w-[60ch] border-l-3 border-ember pl-4">
         The staff area is not connected in this copy of the site, so nobody can sign in here.
       </p>
-      <p className="mt-5">
-        <Link href="/admin/" className="link">
-          See the design prototype with invented data
-        </Link>
-      </p>
     </Frame>
   );
 }
@@ -140,6 +135,10 @@ function Navigation({ branch }: { branch: Branch }) {
   const pathname = usePathname();
   const pages = [
     ["/admin/access/", "Overview", true],
+    ["/admin/reservations/", "Reservations", can(branch, "floor.read")],
+    ["/admin/floor/", "Floor", can(branch, "floor.read")],
+    ["/admin/waitlist/", "Waitlist", can(branch, "reservations.write")],
+    ["/admin/events/", "Inquiries", can(branch, "events.write")],
     ["/admin/locations/", "All restaurants", branch.role === "owner"],
     ["/admin/settings/", "Restaurant settings", true],
     ["/admin/menu/", "Menu", true],

@@ -71,6 +71,32 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return "Photograph uploaded";
     case "content.photo_status_changed":
       return `Photograph ${to}`;
+    case "booking.corrected":
+      return `Booking ${event.summary.reference} corrected`;
+    case "floor.area_saved":
+      return `Area ${event.summary.name} saved`;
+    case "floor.table_saved":
+      return `Table ${event.summary.code} saved`;
+    case "floor.group_added":
+      return "Tables joined into a group";
+    case "floor.group_removed":
+      return "Group of tables removed";
+    case "floor.tables_blocked":
+      return "Table blocked";
+    case "floor.block_released":
+      return "Block lifted";
+    case "floor.closure_added":
+      return "Closed dates added";
+    case "floor.closure_removed":
+      return "Closed dates removed";
+    case "waitlist.offered":
+      return "Table offered to a waiting guest";
+    case "waitlist.closed":
+      return "Guest removed from the waitlist";
+    case "inquiry.updated":
+      return `Private dining inquiry moved from ${from} to ${to}`;
+    case "message.updated":
+      return `Guest message marked ${to}`;
     default:
       return event.action;
   }

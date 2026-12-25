@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
@@ -8,7 +9,8 @@ import { getLocation } from "@/lib/api/locations";
 import { resetDemo, type Role, ROLES, switchDemoRole } from "@/lib/api/staff";
 import { CONTROL, Panel, QuietButton } from "./controls";
 import { CAPABILITY_NAMES, ROLE_NAMES } from "./role-names";
-import { useWorkspace } from "./workspace";
+import { TodayBookings } from "./today-bookings";
+import { can, useWorkspace } from "./workspace";
 
 export function Overview() {
   const { branch, demo } = useWorkspace();
@@ -17,7 +19,8 @@ export function Overview() {
       <h1 className="text-2xl font-bold">{branch.city} overview</h1>
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 gap-6">
-          <Today key={branch.location_id} />
+          {can(branch, "floor.read") && <TodayBookings key={branch.location_id} />}
+          <Today key={`${branch.location_id} facts`} />
           <Panel title={`${ROLE_NAMES[branch.role]} permissions`}>
             <ul className="mt-2 gap-x-8 md:columns-2">
               {branch.capabilities.map((capability) => (
@@ -26,7 +29,9 @@ export function Overview() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-stone">Most of these tools arrive in later phases.</p>
+            <p className="mt-3 text-stone">
+              Tools for orders, payments and stock arrive in later phases.
+            </p>
           </Panel>
         </div>
         {demo && <DemoControls key={`${branch.slug}-${branch.role}`} />}
@@ -114,11 +119,17 @@ function DemoControls() {
           Switch role
         </QuietButton>
       </form>
+      <Link
+        href={`/reservations/?demo=${branch.location_id}`}
+        className="link mt-3 flex min-h-11 items-center"
+      >
+        Book a table as a guest
+      </Link>
       <button
         type="button"
         disabled={busy}
         onClick={() => void run(() => change(resetDemo))}
-        className="link mt-3 min-h-11"
+        className="link min-h-11"
       >
         Restore the starting data
       </button>
