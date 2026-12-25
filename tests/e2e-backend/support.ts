@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { fromAddress, newAddress, type Person } from "../integration/support";
+import { fromAddress, newAddress, type Person, totp } from "../integration/support";
 import { expect, test as base, type Page } from "@playwright/test";
 
 const MAIL = "http://127.0.0.1:54324";
@@ -73,4 +73,15 @@ export async function enterStaffArea(page: Page, person: Person, route = "admin/
   await signIn(page, person.email, person.password);
   await expect(page.getByText(`Signed in as ${person.email}`)).toBeVisible();
   await page.goto(route);
+}
+
+/** Sets up the authenticator app on screen and returns its key. */
+export async function setUpApp(page: Page): Promise<string> {
+  await page.getByRole("button", { name: "Set up the app" }).click();
+  await expect(page.getByAltText("QR code for your authenticator app")).toBeVisible();
+  const key = await page.getByText("Type this key into the app").locator("span").innerText();
+  await page.getByLabel("Six-digit code").fill(totp(key));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: /overview$/ })).toBeVisible();
+  return key;
 }

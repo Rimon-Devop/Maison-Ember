@@ -34,6 +34,10 @@ const ROUTES = [
   "admin/cms/",
   "admin/staff/",
   "admin/activity/",
+  "admin/reservations/",
+  "admin/floor/",
+  "admin/waitlist/",
+  "admin/events/",
   "auth/invite/",
   "account/register/",
   "account/reset/",
@@ -111,13 +115,11 @@ test("home booking controls carry the request to the times page", async ({ page 
   await expect(page.getByText("Amsterdam, 4 guests, Friday 15 January 2027.")).toBeVisible();
 });
 
-test("times page explains it is a sample and cannot book", async ({ page }) => {
+test("without a backend the times page shows no times and says why", async ({ page }) => {
   await page.goto(TIMES);
-  await expect(page.getByText("not live availability")).toBeVisible();
-  await expect(page.getByRole("radio", { name: /18:30.*full/ })).toBeDisabled();
-  await page.getByRole("radio", { name: "19:00" }).check();
-  await expect(page.getByRole("button", { name: "Continue with 19:00" })).toBeDisabled();
-  await expect(page.getByText("Nothing has been reserved.")).toBeVisible();
+  await expect(page.getByText("not connected in this copy of the site")).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Continue/ })).toHaveCount(0);
 });
 
 test("a closed day is explained and the form keeps its values", async ({ page }) => {
@@ -125,7 +127,7 @@ test("a closed day is explained and the form keeps its values", async ({ page })
   await page.getByLabel("Guests").selectOption("5");
   await page.getByLabel("Date").fill("2027-01-11");
   await page.getByRole("button", { name: "See times" }).click();
-  await expect(page.getByText("London is closed on Mondays and Tuesdays.")).toBeVisible();
+  await expect(page.getByText("London is closed on Mondays.")).toBeVisible();
   await expect(page.getByLabel("Date")).toBeFocused();
   await expect(page.getByLabel("Guests")).toHaveValue("5");
 });
@@ -215,12 +217,10 @@ test("city picker changes the photograph and booking link", async ({ page }) => 
   await expect(page.getByRole("combobox", { name: "Restaurant" })).toHaveValue("paris");
 });
 
-test("staff overview switches views and disables unfinished actions", async ({ page }) => {
+test("the old staff address explains that nobody can sign in here", async ({ page }) => {
   await page.goto("admin/");
-  await expect(page.getByText("Design prototype with invented data.")).toBeVisible();
-  await page.getByRole("button", { name: "list" }).click();
-  await expect(page.getByText("Free tonight").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add reservation" })).toBeDisabled();
+  await expect(page.getByText("nobody can sign in here")).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveCount(0);
 });
 
 test("reduced motion removes the opening animation", async ({ page }) => {

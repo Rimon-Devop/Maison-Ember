@@ -1,5 +1,4 @@
 import { randomBytes } from "node:crypto";
-import type { Page } from "@playwright/test";
 import type { Client } from "pg";
 import { hire, locationId, newPerson, openDatabase, rpc, totp } from "../integration/support";
 import {
@@ -8,6 +7,7 @@ import {
   expect,
   linkFor,
   open,
+  setUpApp,
   signIn,
   startDemo,
   test,
@@ -19,17 +19,6 @@ test.beforeAll(async () => {
   db = await openDatabase();
 });
 test.afterAll(() => db.end());
-
-/** Sets up the authenticator app on screen and returns its key. */
-async function setUpApp(page: Page): Promise<string> {
-  await page.getByRole("button", { name: "Set up the app" }).click();
-  await expect(page.getByAltText("QR code for your authenticator app")).toBeVisible();
-  const key = await page.getByText("Type this key into the app").locator("span").innerText();
-  await page.getByLabel("Six-digit code").fill(totp(key));
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "London overview" })).toBeVisible();
-  return key;
-}
 
 test("an owner adds a restaurant, publishes it and takes it off again", async ({
   page,

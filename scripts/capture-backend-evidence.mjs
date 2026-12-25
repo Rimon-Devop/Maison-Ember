@@ -1,12 +1,12 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const [folder, group] = process.argv.slice(2);
-if (!folder || !["accounts", "content"].includes(group))
+if (!folder || !["accounts", "content", "bookings"].includes(group))
   throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
 
@@ -23,15 +23,17 @@ try {
   });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.setDefaultTimeout(8_000);
   const capture = async (name) => {
     for (const [width, height] of Object.entries(sizes)) {
       await page.setViewportSize({ width: Number(width), height });
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => (scrollTo(0, 0), document.fonts.ready));
       await page.screenshot({ path: join(folder, `${name}-${width}.png`), fullPage: true });
     }
   };
   if (group === "accounts") await accounts(page, capture);
   if (group === "content") await content(page, capture);
+  if (group === "bookings") await bookings(page, capture);
 } finally {
   await browser?.close();
   server.kill();
@@ -124,4 +126,92 @@ async function content(page, capture) {
   await page.goto(`${origin}/admin/activity/`);
   await page.getByText("Menu: version 2 published").waitFor();
   await capture("staff-changes");
+}
+
+/** The next date on which the seeded restaurants are open, at least three days ahead. */
+function openDate() {
+  const date = new Date(Date.now() + 3 * 86_400_000);
+  while ([1, 2].includes(date.getUTCDay())) date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+async function fillGuest(page) {
+  await page.getByLabel("Name").fill("Ines Moreau");
+  await page.getByLabel("Email").fill("ines.moreau@example.invalid");
+  await page.getByLabel(/^These details are invented/).check();
+}
+
+async function bookings(page, capture) {
+  const date = openDate();
+  const request = `location=paris&guests=2&date=${date}`;
+  await page.goto(`${origin}/reservations/?location=paris`);
+  await page.getByLabel("Date").waitFor();
+  await capture("book-1-request");
+  await page.goto(`${origin}/reservations/?${request}`);
+  await page.getByRole("radio", { name: "19:00" }).check();
+  await capture("book-2-times");
+  await page.getByRole("button", { name: "Continue with 19:00" }).click();
+  await page.getByRole("heading", { name: "Your details" }).waitFor();
+  await fillGuest(page);
+  await page.getByLabel(/^Anything we should know/).fill("A quiet table, if there is one.");
+  await capture("book-3-details");
+  await page.getByRole("button", { name: "Review the booking" }).click();
+  await page.getByRole("heading", { name: "Check and book" }).waitFor();
+  await capture("book-4-review");
+  await page.getByRole("button", { name: "Book this table" }).click();
+  await page.getByRole("heading", { name: "Your table is booked" }).waitFor();
+  await page.evaluate(() => (document.querySelector("#link").value = "Private link, hidden here"));
+  await capture("book-5-booked");
+  await page.getByRole("button", { name: "Change date, time or guests" }).click();
+  await page.getByRole("radio", { name: "20:00" }).check();
+  await capture("book-6-change");
+  await page.goto(`${origin}/private-dining/`);
+  await page.getByRole("button", { name: "Send inquiry" }).waitFor();
+  await capture("inquiry");
+
+  await startDemo(page);
+  await capture("staff-overview");
+  await page.goto(`${origin}/admin/reservations/`);
+  await page.getByRole("button", { name: "week", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Sample/ })
+    .first()
+    .waitFor();
+  const day = page
+    .getByRole("listitem")
+    .filter({ hasText: "Sample" })
+    .first()
+    .getByRole("heading", { level: 2 });
+  await capture("staff-week");
+  await day.getByRole("button").click();
+  await page.getByRole("heading", { name: "Bookings", exact: true }).waitFor();
+  await capture("staff-day");
+  await page.getByRole("region", { name: "Bookings" }).getByRole("button").first().click();
+  await page.getByRole("dialog").getByRole("heading", { name: "History" }).waitFor();
+  await capture("staff-booking");
+  await page.getByRole("button", { name: "Move", exact: true }).click();
+  await page.getByRole("button", { name: "Save the change" }).waitFor();
+  await capture("staff-move");
+  const at = await page.locator("#booking-date").inputValue();
+  await page.goto(`${origin}/admin/floor/`);
+  await page.getByLabel("Show the floor at").fill(`${at}T20:45`);
+  await page
+    .getByText(/^Confirmed: Sample/)
+    .first()
+    .waitFor();
+  await page.getByText("Arrange the floor").click();
+  await capture("staff-floor");
+  await page.getByRole("button", { name: "Table T2" }).click();
+  await page.getByRole("dialog").getByRole("heading", { name: "Edit the table" }).waitFor();
+  await capture("staff-table");
+  await page.goto(`${origin}/admin/waitlist/`);
+  await page.getByRole("button", { name: "Offer a table" }).click();
+  await page.getByLabel("Minutes to answer").waitFor();
+  await capture("staff-waitlist");
+  await page.goto(`${origin}/admin/events/`);
+  await page.getByRole("heading", { name: "Private dining" }).waitFor();
+  await capture("staff-inquiries");
+  await page.goto(`${origin}/admin/settings/`);
+  await page.getByRole("button", { name: "Add the closure" }).waitFor();
+  await capture("staff-settings");
 }
