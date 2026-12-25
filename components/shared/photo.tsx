@@ -25,10 +25,10 @@ export function Photo({
     );
   }
   return (
-    <div className={`photo-pending ${className}`} data-photo-pending={id}>
-      <p className="p-3 text-right text-sm">
+    <span className={`photo-pending ${className}`} data-photo-pending={id}>
+      <span className="p-3 text-right text-sm">
         Photo to come: {photo.subject} ({id})
-      </p>
-    </div>
+      </span>
+    </span>
   );
 }
