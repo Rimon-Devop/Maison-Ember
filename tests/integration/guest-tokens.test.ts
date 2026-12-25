@@ -69,13 +69,13 @@ test("wrong, expired, replaced and malformed links open nothing", async () => {
 
 test("guessing is limited per address, and failed guesses count", async () => {
   const token = await issue(randomUUID());
-  for (let i = 0; i < 20; i += 1)
+  for (let i = 0; i < 60; i += 1)
     expect(await redeem("B".repeat(43), "reservation", "guesser")).toEqual([]);
   await expect(redeem(token, "reservation", "guesser")).rejects.toThrow("rate_limited");
   expect(await redeem(token)).toHaveLength(1);
 });
 
-test("links cannot last longer than 90 days", async () => {
-  await expect(issue(randomUUID(), "91 days")).rejects.toThrow("out of range");
+test("links cannot last longer than 370 days", async () => {
+  await expect(issue(randomUUID(), "371 days")).rejects.toThrow("out of range");
   await expect(issue(randomUUID(), "-1 day")).rejects.toThrow("out of range");
 });

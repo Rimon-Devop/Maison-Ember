@@ -82,16 +82,19 @@ export type Database = {
           access_note: string;
           booking_window_days: number;
           city: string;
+          confirm_manually: boolean;
           currency: string;
           hours: NonNullable<Json>;
           intro: string;
           locale: string;
+          location_id: string;
           max_party: number;
           min_notice_minutes: number;
           name: string;
           seating_minutes: number;
           slot_minutes: number;
           slug: string;
+          takes_bookings: boolean | null;
           time_zone: string;
         };
         ComputedFields: never;
@@ -99,32 +102,38 @@ export type Database = {
           access_note?: string | null;
           booking_window_days?: number | null;
           city?: string | null;
+          confirm_manually?: boolean | null;
           currency?: string | null;
           hours?: never;
           intro?: string | null;
           locale?: string | null;
+          location_id?: string | null;
           max_party?: number | null;
           min_notice_minutes?: number | null;
           name?: string | null;
           seating_minutes?: number | null;
           slot_minutes?: number | null;
           slug?: string | null;
+          takes_bookings?: never;
           time_zone?: string | null;
         };
         Update: {
           access_note?: string | null;
           booking_window_days?: number | null;
           city?: string | null;
+          confirm_manually?: boolean | null;
           currency?: string | null;
           hours?: never;
           intro?: string | null;
           locale?: string | null;
+          location_id?: string | null;
           max_party?: number | null;
           min_notice_minutes?: number | null;
           name?: string | null;
           seating_minutes?: number | null;
           slot_minutes?: number | null;
           slug?: string | null;
+          takes_bookings?: never;
           time_zone?: string | null;
         };
         Relationships: [];
@@ -132,9 +141,69 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: undefined };
+      accept_offer: { Args: { p_token: string }; Returns: Json };
+      add_closure: {
+        Args: {
+          p_from: string;
+          p_keep_bookings: boolean;
+          p_location_id: string;
+          p_reason: string;
+          p_to: string;
+        };
+        Returns: string;
+      };
+      add_reservation: {
+        Args: {
+          p_email: string;
+          p_guests: number;
+          p_key: string;
+          p_location_id: string;
+          p_name: string;
+          p_note: string;
+          p_phone: string;
+          p_starts_at: string;
+          p_table_ids: string[];
+          p_walk_in: boolean;
+        };
+        Returns: string;
+      };
+      add_table_group: {
+        Args: { p_location_id: string; p_max: number; p_min: number; p_table_ids: string[] };
+        Returns: string;
+      };
+      block_tables: {
+        Args: {
+          p_from: string;
+          p_location_id: string;
+          p_reason: string;
+          p_table_ids: string[];
+          p_to: string;
+        };
+        Returns: string;
+      };
+      cancel_booking: { Args: { p_token: string; p_version: number }; Returns: Json };
+      close_waitlist_entry: { Args: { p_entry_id: string; p_version: number }; Returns: undefined };
       copy_menu: {
         Args: { p_document_id: string; p_from_document_id: string; p_version: number };
         Returns: undefined;
+      };
+      correct_reservation: {
+        Args: { p_reason: string; p_reservation_id: string; p_status: string; p_version: number };
+        Returns: undefined;
+      };
+      create_booking: {
+        Args: {
+          p_agreed: boolean;
+          p_email: string;
+          p_guests: number;
+          p_key: string;
+          p_location_id: string;
+          p_name: string;
+          p_note: string;
+          p_phone: string;
+          p_starts_at: string;
+        };
+        Returns: Json;
       };
       create_location: {
         Args: {
@@ -150,6 +219,23 @@ export type Database = {
       };
       deactivate_staff: { Args: { p_membership_id: string; p_org_id: string }; Returns: undefined };
       end_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
+      find_new_times: {
+        Args: { p_date: string; p_guests: number; p_token: string };
+        Returns: Json;
+      };
+      find_staff_times: {
+        Args: {
+          p_date: string;
+          p_guests: number;
+          p_location_id: string;
+          p_reservation_id?: string;
+        };
+        Returns: Json;
+      };
+      find_times: {
+        Args: { p_date: string; p_guests: number; p_location_id: string };
+        Returns: Json;
+      };
       get_document: {
         Args: { p_document_id: string };
         Returns: {
@@ -162,12 +248,14 @@ export type Database = {
           version: number;
         }[];
       };
+      get_floor: { Args: { p_at: string; p_location_id: string }; Returns: Json };
       get_location: {
         Args: { p_location_id: string };
         Returns: {
           access_note: string;
           booking_window_days: number;
           city: string;
+          confirm_manually: boolean;
           currency: string;
           hours: Json;
           identity_locked: boolean;
@@ -193,6 +281,7 @@ export type Database = {
           file: string;
         }[];
       };
+      get_reservation: { Args: { p_reservation_id: string }; Returns: Json };
       invite_staff: {
         Args: {
           p_can_refund?: boolean;
@@ -203,6 +292,21 @@ export type Database = {
         };
         Returns: string;
       };
+      join_waitlist: {
+        Args: {
+          p_agreed: boolean;
+          p_date: string;
+          p_earliest: string;
+          p_email: string;
+          p_guests: number;
+          p_latest: string;
+          p_location_id: string;
+          p_name: string;
+          p_phone: string;
+        };
+        Returns: Json;
+      };
+      leave_waitlist: { Args: { p_token: string }; Returns: undefined };
       list_documents: {
         Args: { p_location_id: string };
         Returns: {
@@ -216,6 +320,7 @@ export type Database = {
           version: number;
         }[];
       };
+      list_inquiries: { Args: { p_location_id: string }; Returns: Json };
       list_invitations: {
         Args: { p_location_id: string };
         Returns: {
@@ -241,6 +346,7 @@ export type Database = {
           version: number;
         }[];
       };
+      list_messages: { Args: { p_location_id: string }; Returns: Json };
       list_photos: {
         Args: { p_location_id: string };
         Returns: {
@@ -253,6 +359,10 @@ export type Database = {
           width: number;
         }[];
       };
+      list_reservations: {
+        Args: { p_days: number; p_from: string; p_location_id: string };
+        Returns: Json;
+      };
       list_staff: {
         Args: { p_location_id: string };
         Returns: {
@@ -263,6 +373,21 @@ export type Database = {
           membership_id: string;
           role: string;
         }[];
+      };
+      list_waitlist: { Args: { p_location_id: string }; Returns: Json };
+      move_booking: {
+        Args: { p_guests: number; p_starts_at: string; p_token: string; p_version: number };
+        Returns: Json;
+      };
+      move_reservation: {
+        Args: {
+          p_guests: number;
+          p_reservation_id: string;
+          p_starts_at: string;
+          p_table_ids: string[];
+          p_version: number;
+        };
+        Returns: undefined;
       };
       my_access: {
         Args: Record<PropertyKey, never>;
@@ -289,7 +414,13 @@ export type Database = {
         }[];
       };
       my_second_step: { Args: Record<PropertyKey, never>; Returns: string };
+      offer_table: {
+        Args: { p_entry_id: string; p_minutes: number; p_starts_at: string; p_version: number };
+        Returns: undefined;
+      };
+      open_booking: { Args: { p_token: string }; Returns: Json };
       open_guest_account: { Args: Record<PropertyKey, never>; Returns: string };
+      open_waitlist: { Args: { p_token: string }; Returns: Json };
       preview_invitation: {
         Args: { p_token: string };
         Returns: {
@@ -300,6 +431,12 @@ export type Database = {
         }[];
       };
       publish_document: { Args: { p_document_id: string; p_version: number }; Returns: number };
+      release_block: { Args: { p_block_id: string; p_location_id: string }; Returns: undefined };
+      remove_closure: { Args: { p_closure_id: string; p_location_id: string }; Returns: undefined };
+      remove_table_group: {
+        Args: { p_group_id: string; p_location_id: string };
+        Returns: undefined;
+      };
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
       restore_document: {
         Args: { p_document_id: string; p_number: number; p_version: number };
@@ -308,6 +445,10 @@ export type Database = {
       revoke_invitation: {
         Args: { p_invitation_id: string; p_location_id: string };
         Returns: undefined;
+      };
+      save_area: {
+        Args: { p_area_id: string; p_location_id: string; p_name: string };
+        Returns: string;
       };
       save_document: {
         Args: { p_content: Json; p_document_id: string; p_version: number };
@@ -348,12 +489,66 @@ export type Database = {
         };
         Returns: undefined;
       };
+      save_table: {
+        Args: {
+          p_active: boolean;
+          p_area_id: string;
+          p_auto_book: boolean;
+          p_code: string;
+          p_location_id: string;
+          p_max: number;
+          p_min: number;
+          p_shape: string;
+          p_table_id: string;
+          p_version: number;
+          p_x: number;
+          p_y: number;
+        };
+        Returns: string;
+      };
+      send_event_inquiry: {
+        Args: {
+          p_agreed: boolean;
+          p_budget_minor: number;
+          p_date: string;
+          p_details: string;
+          p_email: string;
+          p_format: string;
+          p_guests: number;
+          p_location_id: string;
+          p_name: string;
+          p_phone: string;
+        };
+        Returns: undefined;
+      };
+      send_message: {
+        Args: {
+          p_agreed: boolean;
+          p_email: string;
+          p_location_id: string;
+          p_message: string;
+          p_name: string;
+        };
+        Returns: undefined;
+      };
       set_location_status: {
         Args: { p_location_id: string; p_status: string; p_version: number };
         Returns: undefined;
       };
+      set_manual_confirmation: {
+        Args: { p_location_id: string; p_manual: boolean; p_version: number };
+        Returns: undefined;
+      };
+      set_message_status: {
+        Args: { p_location_id: string; p_message_id: string; p_status: string; p_version: number };
+        Returns: undefined;
+      };
       set_photo_status: {
         Args: { p_location_id: string; p_photo_id: string; p_status: string };
+        Returns: undefined;
+      };
+      set_reservation_status: {
+        Args: { p_reason: string; p_reservation_id: string; p_status: string; p_version: number };
         Returns: undefined;
       };
       set_sold_out: {
@@ -371,6 +566,16 @@ export type Database = {
       };
       start_demo: { Args: Record<PropertyKey, never>; Returns: string };
       switch_demo_role: { Args: { p_location_slug: string; p_role: string }; Returns: undefined };
+      update_inquiry: {
+        Args: {
+          p_inquiry_id: string;
+          p_note: string;
+          p_quote_minor: number;
+          p_stage: string;
+          p_version: number;
+        };
+        Returns: undefined;
+      };
       update_my_profile: { Args: { p_display_name: string }; Returns: undefined };
       upload_photo: {
         Args: { p_alt: string; p_file: string; p_location_id: string; p_rights_note: string };
