@@ -1,4 +1,10 @@
-import { LOCATIONS, type DemoLocation } from "@/features/demo/locations";
+import {
+  LOCATIONS,
+  matchLocation,
+  menuPath,
+  qrCardPath,
+  type DemoLocation,
+} from "@/features/demo/locations";
 import type { PhotoId } from "@/lib/assets";
 import type { Currency } from "@/lib/money";
 import type { Service } from "./hours";
@@ -15,7 +21,7 @@ export interface PublicLocation {
   seatingMinutes: number;
   /** Restaurants added later have no approved photograph yet. */
   photo?: PhotoId;
-  /** True when this build holds a menu and booking steps for it. */
+  /** True when this build holds a page and booking steps for it. */
   builtIn: boolean;
 }
 
@@ -40,3 +46,9 @@ const fromBuild = (item: DemoLocation): PublicLocation => ({
 
 /** The details known when the site was built. */
 export const BUILT_LOCATIONS: readonly PublicLocation[] = LOCATIONS.map(fromBuild);
+
+/** Restaurants added after the build have no page of their own, so they share one with ?slug=. */
+export const menuAddress = (slug: string) =>
+  matchLocation(slug) ? menuPath(slug) : `/menu/restaurant/?slug=${encodeURIComponent(slug)}`;
+export const qrCardAddress = (slug: string) =>
+  matchLocation(slug) ? qrCardPath(slug) : `/qr-menu/restaurant/?slug=${encodeURIComponent(slug)}`;

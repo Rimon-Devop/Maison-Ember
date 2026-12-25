@@ -70,3 +70,4 @@ const ALL = {
 } as const satisfies Record<string, Photo>;
 
 export const PHOTOS: Record<PhotoId, Photo> = ALL;
+export const isBuiltPhoto = (id: string): id is PhotoId => id in ALL;

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LocationQrPage({ params }: Props) {
   return (
     <SiteShell>
-      <QrCard location={findLocation((await params).slug)} />
+      <QrCard slug={(await params).slug} />
     </SiteShell>
   );
 }

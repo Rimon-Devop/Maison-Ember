@@ -6,7 +6,7 @@ import { Photo } from "@/components/shared/photo";
 import { findLocation, HOURS_TEXT, LOCATIONS, locationPath } from "@/features/demo/locations";
 import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
 
-export function CityPicker() {
+export function CityPicker({ title }: { title: string }) {
   const [picked, setPicked] = useState<string | null>(null);
   const chosen = useChosenRestaurant();
   const selected = findLocation(picked ?? chosen);
@@ -19,7 +19,7 @@ export function CityPicker() {
     >
       <div className="gutter py-16 lg:py-24 3xl:pl-[calc((100vw-105rem)/2)]">
         <h2 id="locations-title" className="text-lg text-ash">
-          Three restaurants, each with its own room, menu and hours
+          {title}
         </h2>
         <ul className="mt-6 lg:mt-8">
           {LOCATIONS.map((location) => (

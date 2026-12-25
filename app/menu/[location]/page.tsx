@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LocationMenuPage({ params }: Props) {
   return (
     <SiteShell>
-      <MenuBoard location={findLocation((await params).location)} />
+      <MenuBoard slug={(await params).location} />
     </SiteShell>
   );
 }

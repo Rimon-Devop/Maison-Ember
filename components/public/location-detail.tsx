@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Photo } from "@/components/shared/photo";
 import { locationPath, menuPath } from "@/features/demo/locations";
 import { describeHours, toClock } from "@/features/locations/hours";
-import type { PublicLocation } from "@/features/locations/public";
+import { menuAddress, type PublicLocation } from "@/features/locations/public";
 import { usePublicLocations, type PublicLocations } from "@/lib/api/public";
 
 export function publicPath({ slug, builtIn }: PublicLocation): string {
@@ -134,9 +134,16 @@ function LocationDetail({
               </Link>
             </p>
           ) : (
-            <p className="mt-10 border-l-2 border-brass pl-4 text-lg">
-              The menu and online booking for this restaurant are not available yet.
-            </p>
+            <>
+              <p className="mt-10">
+                <Link href={menuAddress(location.slug)} className="link text-lg">
+                  See the {location.city} menu
+                </Link>
+              </p>
+              <p className="mt-6 border-l-2 border-brass pl-4 text-lg">
+                Online booking for this restaurant is not available yet.
+              </p>
+            </>
           )}
         </div>
         <div className="surface-paper gutter py-12 lg:py-20 lg:pl-14">

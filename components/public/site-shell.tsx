@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PHOTOS_READY } from "@/lib/assets";
 import { SiteHeader } from "./site-header";
+import { Announcement, FooterText } from "./site-text";
 
 const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
   {
@@ -53,6 +54,7 @@ export function SiteShell({
       >
         Fictional restaurant. Bookings, orders and inquiries are not connected yet.
       </aside>
+      <Announcement />
       <div className="relative">
         <SiteHeader overlay={overlayHeader} />
         <main id="main" tabIndex={-1} className="outline-none">
@@ -62,8 +64,7 @@ export function SiteShell({
       <footer className="no-print border-t border-seam text-ash">
         <div className="gutter-wide grid gap-10 py-14 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:py-20">
           <p className="max-w-[44ch] sm:col-span-3 lg:col-span-1">
-            Maison Ember is a fictional hospitality concept. The site takes no reservations, orders
-            or payments, and no restaurant can be contacted through it.
+            <FooterText />
           </p>
           {FOOTER.map((group) => (
             <nav key={group.title} aria-label={group.title}>

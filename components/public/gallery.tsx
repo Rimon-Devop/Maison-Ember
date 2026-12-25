@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Photo } from "@/components/shared/photo";
-import { GALLERY, GALLERY_GROUPS, type GalleryGroup } from "@/features/gallery/gallery";
-import { PHOTOS } from "@/lib/assets";
+import { Photo, PhotoCaption } from "@/components/shared/photo";
+import { GALLERY_GROUPS, type GalleryGroup, galleryItems } from "@/features/gallery/gallery";
 
-export function Gallery() {
+export function Gallery({ photos }: { photos: readonly string[] }) {
+  const all = galleryItems(photos);
   const [group, setGroup] = useState<GalleryGroup | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const items = group ? GALLERY.filter((item) => item.group === group) : GALLERY;
+  const items = group ? all.filter((item) => item.group === group) : all;
   const current = open === null ? undefined : items[open];
 
   useEffect(() => {
@@ -101,7 +101,7 @@ export function Gallery() {
             </div>
             <div className="gutter flex min-h-28 items-center justify-between gap-6 py-4">
               <p aria-live="polite">
-                {PHOTOS[current.id].alt}. <span className="text-ash">Concept imagery.</span>
+                <PhotoCaption id={current.id} />
               </p>
               <p className="flex shrink-0 gap-3">
                 <button type="button" onClick={() => step(-1)} className="link min-h-11 px-2">

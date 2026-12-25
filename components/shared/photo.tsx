@@ -1,5 +1,8 @@
-import { PHOTOS, PHOTOS_READY, type PhotoId } from "@/lib/assets";
+import { isBuiltPhoto, PHOTOS, PHOTOS_READY, type PhotoId } from "@/lib/assets";
 import { FALLBACK_WIDTH, PHOTO_WIDTHS } from "@/lib/photo-sizes.mjs";
+import { UploadedPhoto } from "./uploaded-photo";
+
+export { PhotoCaption } from "./uploaded-photo";
 
 const folder = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/photos`;
 
@@ -14,13 +17,15 @@ export function Photo({
   className = "",
   eager = false,
 }: {
-  id: PhotoId;
+  /** A photograph of the build, such as A01, or one that staff uploaded. */
+  id: string;
   /** A taller picture of the same scene for phones. Only the matching file is downloaded. */
   narrowId?: PhotoId;
   sizes?: string;
   className?: string;
   eager?: boolean;
 }) {
+  if (!isBuiltPhoto(id)) return <UploadedPhoto id={id} className={className} />;
   const photo = PHOTOS[id];
   if (!PHOTOS_READY) {
     return (

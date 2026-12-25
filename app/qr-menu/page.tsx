@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function QrMenuPage() {
   return (
     <SiteShell>
-      <QrCard location={LOCATIONS[0]} />
+      <QrCard slug={LOCATIONS[0].slug} />
     </SiteShell>
   );
 }

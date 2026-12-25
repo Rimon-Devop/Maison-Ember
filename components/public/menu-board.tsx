@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Photo } from "@/components/shared/photo";
+import { menuAddress, qrCardAddress } from "@/features/locations/public";
 import {
-  ALLERGENS,
+  allergensOf,
   allergenText,
-  filterMenu,
-  menuFor,
   type Diet,
-  type Dish,
+  filterMenu,
+  type Menu,
+  type MenuItem,
 } from "@/features/menus/menu";
-import { LOCATIONS, menuPath, qrCardPath, type DemoLocation } from "@/features/demo/locations";
-import type { PhotoId } from "@/lib/assets";
+import { usePublicLocations } from "@/lib/api/public";
+import { type PublishedStatus, useMenu } from "@/lib/api/public-documents";
 import { formatMinor, type Currency } from "@/lib/money";
 
 const DIETS: { value: Diet; label: string }[] = [
@@ -21,13 +23,75 @@ const DIETS: { value: Diet; label: string }[] = [
   { value: "pescatarian", label: "Pescatarian" },
 ];
 
-export function MenuBoard({ location }: { location: DemoLocation }) {
-  const menu = menuFor(location.slug);
+/** /menu/restaurant/?slug=, the form that restaurants added after the build use. */
+export function MenuFromQuery() {
+  return <MenuBoard slug={useSearchParams().get("slug") ?? ""} />;
+}
+
+export function MenuBoard({ slug }: { slug: string }) {
+  const { status, value: menu } = useMenu(slug);
+  const places = usePublicLocations();
+  const location = places.locations.find((item) => item.slug === slug);
+  if (menu && location) return <Board menu={menu} status={status} slug={slug} />;
+  const waiting = status === "checking" || places.status === "checking";
+  return (
+    <div className="gutter-wide min-h-[60svh] py-20 lg:py-28">
+      <h1 className="type-title">{waiting ? "Finding this menu" : "Choose a menu"}</h1>
+      <p role="status" className="mt-5 text-lg text-ash">
+        {waiting && "One moment."}
+        {!waiting &&
+          (status === "unavailable"
+            ? "We could not load this menu just now. Try again later, or choose one of these."
+            : location
+              ? `${location.city} has not published a menu yet.`
+              : "This link does not match a restaurant that is open to guests.")}
+      </p>
+      {!waiting && (
+        <div className="mt-8">
+          <Restaurants slug="" address={menuAddress} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Switches between restaurants. Shared by the menu and the printable card. */
+export function Restaurants({
+  slug,
+  address,
+}: {
+  slug: string;
+  address: (slug: string) => string;
+}) {
+  const { locations } = usePublicLocations();
+  return (
+    <nav aria-label="Restaurant" className="no-print">
+      <ul className="flex flex-wrap gap-x-6">
+        {locations.map((item) => (
+          <li key={item.slug}>
+            <Link
+              href={address(item.slug)}
+              scroll={false}
+              aria-current={item.slug === slug ? "true" : undefined}
+              className="block py-1 font-display text-3xl font-medium opacity-80 hover:opacity-100 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 aria-[current]:opacity-100"
+            >
+              {item.city}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Board({ menu, status, slug }: { menu: Menu; status: PublishedStatus; slug: string }) {
+  const { locations } = usePublicLocations();
+  const location = locations.find((item) => item.slug === slug);
   const [diet, setDiet] = useState<Diet | null>(null);
   const [without, setWithout] = useState<string[]>([]);
-  const [reading, setReading] = useState<string>("to-begin");
+  const [reading, setReading] = useState(menu.sections[0]?.id ?? "");
   const sections = filterMenu(menu.sections, { diet, without });
-  const count = sections.reduce((sum, section) => sum + section.dishes.length, 0);
+  const count = sections.reduce((sum, section) => sum + section.items.length, 0);
   const filtered = diet !== null || without.length > 0;
   const visibleIds = sections.map((section) => section.id).join(" ");
 
@@ -47,7 +111,7 @@ export function MenuBoard({ location }: { location: DemoLocation }) {
   }, [visibleIds]);
 
   // Sections without their own photograph keep the previous one.
-  let photo: PhotoId = "A08";
+  let photo = "A08";
   for (const section of menu.sections) {
     if (section.photo) photo = section.photo;
     if (section.id === reading) break;
@@ -82,39 +146,27 @@ export function MenuBoard({ location }: { location: DemoLocation }) {
       <div className="surface-paper px-5 py-8 md:px-10 lg:py-14 lg:pr-[clamp(1.25rem,5.55vw,6rem)] lg:pl-16">
         <div className="max-w-[58.5rem]">
           <p className="type-heading hidden print:block">Maison Ember</p>
-          <nav aria-label="Restaurant" className="no-print">
-            <ul className="flex flex-wrap gap-x-6">
-              {LOCATIONS.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    href={menuPath(item.slug)}
-                    scroll={false}
-                    aria-current={item.slug === location.slug ? "true" : undefined}
-                    className="block py-1 font-display text-3xl font-medium text-ink-soft hover:text-charcoal aria-[current]:text-charcoal aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8"
-                  >
-                    {item.city}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <Restaurants slug={slug} address={menuAddress} />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6">
             <p>
-              {location.name}, {location.city}. Prices in{" "}
+              {location?.name}, {location?.city}. Prices in{" "}
               {menu.currency === "GBP" ? "pounds" : "euros"}.
             </p>
             <p className="no-print flex gap-6">
               <button type="button" onClick={() => window.print()} className="link min-h-11">
                 Print menu
               </button>
-              <Link
-                href={qrCardPath(location.slug)}
-                className="link inline-flex min-h-11 items-center"
-              >
+              <Link href={qrCardAddress(slug)} className="link inline-flex min-h-11 items-center">
                 QR card
               </Link>
             </p>
           </div>
+
+          {status === "unavailable" && (
+            <p role="status" className="mt-4 border-l-3 border-ember pl-4 text-lg">
+              We could not load the latest menu. Prices and dishes may have changed since this copy.
+            </p>
+          )}
 
           <nav aria-label="Menu sections" className="no-print mt-4 border-b border-stone">
             <ul className="flex flex-wrap gap-x-6">
@@ -166,7 +218,7 @@ export function MenuBoard({ location }: { location: DemoLocation }) {
               <fieldset>
                 <legend className="font-semibold">Leave out dishes with</legend>
                 <div className="grid grid-cols-2">
-                  {ALLERGENS.map((allergen) => (
+                  {allergensOf(menu.sections).map((allergen) => (
                     <label key={allergen} className="flex min-h-11 items-center gap-3">
                       <input
                         type="checkbox"
@@ -219,8 +271,13 @@ export function MenuBoard({ location }: { location: DemoLocation }) {
                 {section.title}
               </h2>
               <ul className="mt-2">
-                {section.dishes.map((dish) => (
-                  <DishRow key={dish.code} dish={dish} currency={menu.currency} />
+                {section.items.map((dish) => (
+                  <DishRow
+                    key={dish.code}
+                    dish={dish}
+                    currency={menu.currency}
+                    soldOut={menu.soldOut.includes(dish.code)}
+                  />
                 ))}
               </ul>
             </section>
@@ -235,17 +292,41 @@ export function MenuBoard({ location }: { location: DemoLocation }) {
   );
 }
 
-function DishRow({ dish, currency }: { dish: Dish; currency: Currency }) {
+export function DishRow({
+  dish,
+  currency,
+  soldOut,
+}: {
+  dish: MenuItem;
+  currency: Currency;
+  soldOut: boolean;
+}) {
   const label = DIETS.find((diet) => diet.value === dish.diet)?.label;
   return (
     <li className="break-inside-avoid border-b border-crease py-4">
       <div className="flex items-baseline justify-between gap-6">
-        <h3 className={`type-dish ${dish.available ? "" : "text-ink-soft"}`}>{dish.name}</h3>
+        <h3 className={`type-dish ${soldOut ? "text-ink-soft" : ""}`}>{dish.name}</h3>
         <p className="shrink-0 font-semibold tabular-nums">
-          {dish.available ? formatMinor(dish.priceMinor, currency) : "Not available"}
+          {soldOut
+            ? "Not available"
+            : dish.price === null
+              ? "No price yet"
+              : formatMinor(dish.price, currency)}
         </p>
       </div>
       <p className="mt-1 text-ink-soft">{dish.description}</p>
+      {dish.choices.map((choice) => (
+        <p key={choice.name} className="text-ink-soft">
+          {choice.name}:{" "}
+          {choice.options
+            .map((option) =>
+              option.price > 0
+                ? `${option.name} (${formatMinor(option.price, currency)} more)`
+                : option.name,
+            )
+            .join(", ")}
+        </p>
+      ))}
       <p className="text-sm text-ink-soft">
         {label ? `${label}. ` : ""}
         {allergenText(dish)}

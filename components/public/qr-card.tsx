@@ -1,14 +1,23 @@
 "use client";
 
-import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { encode } from "uqr";
 import { Wordmark } from "@/components/brand/wordmark";
-import { LOCATIONS, menuPath, qrCardPath, type DemoLocation } from "@/features/demo/locations";
+import { menuAddress, qrCardAddress } from "@/features/locations/public";
+import { usePublicLocations } from "@/lib/api/public";
+import { Restaurants } from "./menu-board";
 
 const never = () => () => {};
 
-export function QrCard({ location }: { location: DemoLocation }) {
+/** /qr-menu/restaurant/?slug=, for restaurants added after the build. */
+export function QrCardFromQuery() {
+  return <QrCard slug={useSearchParams().get("slug") ?? ""} />;
+}
+
+export function QrCard({ slug }: { slug: string }) {
+  const { status, locations } = usePublicLocations();
+  const location = locations.find((item) => item.slug === slug);
   const origin = useSyncExternalStore(
     never,
     () => window.location.origin,
@@ -16,9 +25,24 @@ export function QrCard({ location }: { location: DemoLocation }) {
   );
   // The address is only known in the browser; the pre-built page keeps the space for the code.
   const address = origin
-    ? `${origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${menuPath(location.slug)}`
+    ? `${origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${menuAddress(slug)}`
     : null;
 
+  if (!location) {
+    return (
+      <div className="surface-paper gutter-wide min-h-[60svh] py-12 lg:py-20">
+        <h1 className="type-title">Menu card for the table</h1>
+        <p role="status" className="mt-5 text-lg">
+          {status === "checking"
+            ? "Finding this restaurant."
+            : "This link does not match a restaurant that is open to guests. Choose one of these."}
+        </p>
+        <div className="mt-8">
+          <Restaurants slug="" address={qrCardAddress} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="surface-paper gutter-wide py-12 lg:py-20 print:p-0">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
@@ -28,22 +52,9 @@ export function QrCard({ location }: { location: DemoLocation }) {
             Guests scan the code to read the {location.city} menu on their phone. The code opens the
             menu only; it cannot place an order.
           </p>
-          <nav aria-label="Restaurant" className="mt-8">
-            <ul className="flex flex-wrap gap-x-6">
-              {LOCATIONS.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    href={qrCardPath(item.slug)}
-                    scroll={false}
-                    aria-current={item.slug === location.slug ? "true" : undefined}
-                    className="block py-1 font-display text-3xl font-medium text-ink-soft hover:text-charcoal aria-[current]:text-charcoal aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8"
-                  >
-                    {item.city}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="mt-8">
+            <Restaurants slug={slug} address={qrCardAddress} />
+          </div>
           <p className="mt-8">The code points to this address:</p>
           <p className="mt-1 font-semibold break-all">{address ?? "Loading the address"}</p>
           <p className="mt-3 text-ink-soft">

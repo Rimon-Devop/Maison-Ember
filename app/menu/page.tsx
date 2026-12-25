@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function MenuPage() {
   return (
     <SiteShell>
-      <MenuBoard location={LOCATIONS[0]} />
+      <MenuBoard slug={LOCATIONS[0].slug} />
     </SiteShell>
   );
 }
