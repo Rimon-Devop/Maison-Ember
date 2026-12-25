@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteShell } from "@/components/public/site-shell";
+import { BACKEND_READY } from "@/lib/api/client";
 
 export const metadata: Metadata = {
   title: "Policies",
@@ -31,9 +32,19 @@ const POLICIES: { id: string; title: string; points: ReactNode[] }[] = [
     id: "privacy",
     title: "Privacy",
     points: [
-      "The site does not ask for or store personal details today. The contact and inquiry forms are switched off.",
+      ...(BACKEND_READY
+        ? [
+            "An account stores your email address, a scrambled form of your password and the name you enter.",
+            "A staff invitation stores the invited name and email address. They are deleted 30 days after the invitation ends.",
+            "A staff demo stores only what you change in it, for up to two hours. Use invented names there.",
+            "The contact and inquiry forms are switched off.",
+          ]
+        : [
+            "The site does not ask for or store personal details today. The contact and inquiry forms are switched off.",
+          ]),
       "There are no analytics, advertising trackers or cookies set by this site.",
       "Restaurant, party size and date appear in the page address when you try the booking steps. They are not saved by us.",
+      "The restaurant you chose last, and any sign-in, are remembered in your browser. Closing the tab forgets the restaurant, and signing out forgets the sign-in.",
       "The company hosting the site may keep standard technical logs.",
     ],
   },

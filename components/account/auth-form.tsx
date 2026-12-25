@@ -6,6 +6,7 @@ import { ErrorNote, useAction } from "@/components/shared/use-action";
 interface Values {
   email: string;
   password: string;
+  code: string;
 }
 
 /** Email and password form. The browser checks format; the server decides everything else. */
@@ -14,6 +15,7 @@ export function AuthForm({
   action,
   password,
   email = true,
+  code = false,
   onSubmit,
   done,
 }: {
@@ -21,6 +23,8 @@ export function AuthForm({
   action: string;
   password?: "current" | "new";
   email?: boolean;
+  /** Asks for a code from an authenticator app as well. */
+  code?: boolean;
   onSubmit: (values: Values) => Promise<unknown>;
   /** Replaces the form after the server confirms. */
   done?: string;
@@ -35,6 +39,7 @@ export function AuthForm({
     const values = {
       email: String(data.get("email") ?? "").trim(),
       password: String(data.get("password") ?? ""),
+      code: String(data.get("code") ?? ""),
     };
     if (await run(() => onSubmit(values))) setFinished(true);
   }
@@ -85,6 +90,18 @@ export function AuthForm({
                 </p>
               )}
             </div>
+          )}
+          {code && (
+            <label className="block">
+              <span className="mb-2 block font-semibold">Six-digit code from your app</span>
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                className="field"
+              />
+            </label>
           )}
           <ErrorNote error={error} />
           <button type="submit" disabled={busy} className="button-ember justify-self-start">

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
-import { confirmLink, setPassword } from "@/lib/api/session";
+import { toApiError } from "@/lib/api/errors";
+import { confirmLink, setPassword, submitAppCode } from "@/lib/api/session";
 import { AuthForm } from "./auth-form";
 
 type EmailLink = { type: "signup" | "recovery"; hash: string } | "invalid";
@@ -30,6 +31,7 @@ export function EmailLinkPanel() {
   const confirm = useAction();
   const [confirmed, setConfirmed] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
 
   if (!current) return <p role="status">Reading your link</p>;
   if (current === "invalid") {
@@ -66,13 +68,24 @@ export function EmailLinkPanel() {
         action="Change password"
         email={false}
         password="new"
-        onSubmit={async ({ password }) => {
+        code={needsCode}
+        onSubmit={async ({ password, code }) => {
           // The code works once. If only the password is refused, the next try skips this step.
           if (!confirmed) {
             await confirmLink("recovery", current.hash);
             setConfirmed(true);
           }
-          await setPassword(password);
+          if (needsCode) {
+            await submitAppCode(code);
+            setNeedsCode(false);
+          }
+          try {
+            await setPassword(password);
+          } catch (cause) {
+            // An email link alone cannot change a password that an authenticator app protects.
+            if (toApiError(cause).code === "insufficient_aal") setNeedsCode(true);
+            throw cause;
+          }
           setFinished(true);
         }}
       />
