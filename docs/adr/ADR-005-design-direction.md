@@ -43,6 +43,8 @@ One opening sequence on Home: the brass line draws across and the hero photo set
 - **Admin:** `/admin/` plus locations, reservations, floor, waitlist, events, orders, menu, cms, inventory, suppliers, guests, vouchers, promotions, payments, notifications, analytics, staff, settings, audit
 - **Staff:** `/staff/pos/`, `/staff/kitchen/`
 
+- **Phase 2 change:** Paris and Amsterdam menus are built as `/menu/paris/` and `/menu/amsterdam/`, so scanned links show the right prices before scripts load. Phase 4 must decide how branches added later get their menu page.
+
 Private routes are `noindex`. Hiding a route is never treated as security.
 
 ## Assets still missing
