@@ -1,5 +1,5 @@
 # ADR-004: Orders, stock and money
-Status: proposed.
+Status: **accepted by the owner, 25 Dec 2026**.
 
 - **Money:** integer minor units plus currency code. Discounts and tax use basis points. Line remainders go to the largest fractional parts, then line order, so totals always reconcile. GBP and EUR are never added together.
 - **Quotes:** the server returns a versioned quote with an expiry. Placing an order rechecks price, availability, promotion and branch; any change returns a new quote for the guest to accept.

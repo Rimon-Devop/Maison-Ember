@@ -1,5 +1,5 @@
 # ADR-001: Stack, versions and static export
-Status: proposed, awaiting owner approval. Checked against the npm registry and vendor docs on 25 Dec 2026.
+Status: **accepted by the owner, 25 Dec 2026.** Checked against the npm registry and vendor docs on 25 Dec 2026.
 
 ## Decision
 Next.js App Router exported as static files, with all private logic in Supabase. No Next server features are used.
@@ -28,3 +28,8 @@ Exact versions are re-confirmed by a clean install in Phase 1. Peer ranges were 
 ## Alternatives rejected
 - **Server-rendered Next.js:** easier headers and per-branch SEO, but adds a paid-tier or adapter dependency. Revisit only if static limits block a requirement.
 - **Vite single-page app:** simpler, but loses pre-rendered public pages.
+
+## Phase 1 update
+- The pinned versions installed, linted, type-checked and built together.
+- npm now reports ESLint 9 as no longer supported upstream. It stays pinned because Next's React, import and accessibility lint plugins do not list ESLint 10. It is a development tool and is not shipped. Recheck at each phase.
+- supabase-js, Zod and TanStack Query are not installed yet; nothing uses them until Phase 3.

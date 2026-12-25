@@ -1,5 +1,5 @@
 # ADR-005: Design direction, routes and assets
-Status: proposed; needs owner approval as the visual direction. These are layout studies, not screenshots of working software.
+Status: **accepted by the owner, 25 Dec 2026**. Visual sign-off of the built screens is the Phase 1 gate. These are layout studies, not screenshots of working software.
 
 - [Home](layouts/home.png), [Menu](layouts/menu.png), [Reservations](layouts/reserve.png), [Staff overview](layouts/admin.png). Each shows 1440px desktop and 390px mobile.
 

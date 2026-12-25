@@ -1,5 +1,5 @@
 # ADR-007: Notifications, scheduler, n8n and payment adapter
-Status: proposed.
+Status: **accepted by the owner, 25 Dec 2026**.
 
 - Business changes write an outbox row in the same transaction. The dedup key is unique, for example `reservation:{id}:reminder:{version}:{time}`.
 - A worker started by Supabase Cron claims small batches with `FOR UPDATE SKIP LOCKED` and an expiring lease. It checks current status, version and consent before capture, so cancelled or moved bookings do not trigger old reminders.

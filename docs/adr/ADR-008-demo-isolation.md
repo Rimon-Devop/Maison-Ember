@@ -1,5 +1,5 @@
 # ADR-008: Public demo sessions
-Status: proposed. Sizes are planning estimates to measure in Phase 4.
+Status: **accepted by the owner, 25 Dec 2026**. Sizes are planning estimates to measure in Phase 4.
 
 ## Decision
 Each visitor gets a private, temporary copy of the restaurant:

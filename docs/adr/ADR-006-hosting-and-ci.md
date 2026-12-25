@@ -1,5 +1,5 @@
 # ADR-006: Hosting, CI, cost and recovery
-Status: proposed. No account, project or deployment has been created.
+Status: **accepted by the owner, 25 Dec 2026**. No account, project or deployment has been created.
 
 ## Frontend host
 Build one static output that works on either host.

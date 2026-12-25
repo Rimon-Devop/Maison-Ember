@@ -3,6 +3,19 @@
 
 This is the approved expanded product scope and implementation instruction kit, NOT a working website, not deployed software, and not a claim of a security audit. It supersedes the original smaller Maison Ember concept where they conflict. Preserve the original requirements, including n8n as an optional workflow demonstration, and add all approved platform modules.
 
+## Local development
+Phase 1 is a design prototype: four review routes, no backend. Requires Node 22.13 or newer (`.nvmrc` pins 24).
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+`npm run check` runs formatting, lint, types, unit tests, the static build and browser tests. Browser tests need Chromium: run `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed copy. Set `NEXT_PUBLIC_BASE_PATH=/Maison-Ember` to build for a project page.
+
 ## Start
 1. Extract this ZIP. Copy the CONTENTS of this folder into the root of a new dedicated repository/folder named `maison-ember` (GitHub owner: Rimon-Devop). Do not put it inside an unrelated repository. If the repo already contains work, copy only missing documents after reviewing conflicts; do not overwrite code.
 2. Open that folder in Claude Code (local or cloud repo workspace). Keep ordinary permission prompts enabled; never use an unsafe permission bypass. Do not provide secrets in a chat or commit them.

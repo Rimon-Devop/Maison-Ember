@@ -1,5 +1,5 @@
 # ADR-002: Table allocation, double booking and time
-Status: proposed. The constraint pattern matches the PostgreSQL 17 manual (range types chapter) but has **not been executed here**; no database was available in Phase 0.
+Status: **accepted by the owner, 25 Dec 2026**. The constraint pattern matches the PostgreSQL 17 manual (range types chapter) but has **not been executed here**; no database was available in Phase 0.
 
 ## Decision
 One table, `table_occupancy`, records everything that can occupy a dining table: reservations, payment holds and manual blocks. PostgreSQL itself refuses overlaps:

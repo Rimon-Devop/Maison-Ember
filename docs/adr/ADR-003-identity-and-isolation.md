@@ -1,5 +1,5 @@
 # ADR-003: Identity, roles, isolation and threat model
-Status: proposed.
+Status: **accepted by the owner, 25 Dec 2026**.
 
 ## Trust boundary
 The browser is never trusted for role, branch, price, status or totals. Authority comes from a verified JWT user ID plus database membership rows, checked on every request.

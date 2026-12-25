@@ -1,5 +1,5 @@
 # ADR-009: Language, CMS and SEO
-Status: proposed.
+Status: **accepted by the owner, 25 Dec 2026**.
 
 - **Languages:** English first, Dutch second as a draft. Interface text uses typed message keys. A missing translation shows English marked with the correct language attribute. A build check lists missing keys.
 - **Dutch review:** Dutch policies and pages stay labelled "draft" until a fluent reviewer signs off. No claim of professional translation.
