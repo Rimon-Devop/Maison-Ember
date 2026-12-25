@@ -68,6 +68,48 @@ export const setPassword = (password: string) => run((auth) => auth.updateUser({
 export const confirmLink = (type: "signup" | "recovery", tokenHash: string) =>
   run((auth) => auth.verifyOtp({ type, token_hash: tokenHash }));
 
+export interface AppSetup {
+  factorId: string;
+  /** A picture of the code to scan, as a data address. */
+  qrCode: string;
+  secret: string;
+}
+
+/** Starts setting up an authenticator app. It counts only after the first correct code. */
+export async function startAppSetup(): Promise<AppSetup> {
+  let setup: AppSetup | undefined;
+  await run(async (auth) => {
+    // An unfinished earlier attempt would block a new one.
+    const { data } = await auth.mfa.listFactors();
+    for (const factor of data?.all ?? []) {
+      if (factor.status === "unverified") await auth.mfa.unenroll({ factorId: factor.id });
+    }
+    const { data: created, error } = await auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Authenticator app",
+    });
+    if (created) {
+      setup = { factorId: created.id, qrCode: created.totp.qr_code, secret: created.totp.secret };
+    }
+    return { error };
+  });
+  if (!setup) throw toApiError(null);
+  return setup;
+}
+
+/** Checks a code. Without an ID it uses the app that is already set up. */
+export const submitAppCode = (code: string, factorId?: string) =>
+  run(async (auth) => {
+    let id = factorId;
+    if (!id) {
+      const { data, error } = await auth.mfa.listFactors();
+      if (error) return { error };
+      id = data.totp[0]?.id;
+      if (!id) throw toApiError(null);
+    }
+    return auth.mfa.challengeAndVerify({ factorId: id, code: code.replace(/\s/g, "") });
+  });
+
 /** Always clears this browser, even if the server cannot be reached to end the session there. */
 export async function signOut(): Promise<void> {
   try {

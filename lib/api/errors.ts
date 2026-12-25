@@ -14,13 +14,17 @@ export class ApiError extends Error {
 
 /** Codes our own database functions send. Their messages are written for people. */
 const OWN_CODES = new Set([
+  "changed_elsewhere",
   "confirmed_email_required",
   "demo_full",
   "demo_limit",
   "forbidden",
   "invalid",
+  "limit_reached",
   "no_demo",
+  "not_allowed",
   "not_found",
+  "not_ready",
   "rate_limited",
   "sign_in_required",
   "unavailable",
@@ -29,7 +33,10 @@ const OWN_CODES = new Set([
 const AUTH_MESSAGES: Record<string, string> = {
   anonymous_provider_disabled: "Demos are not available right now.",
   email_not_confirmed: "Confirm your email first. Look for our message in your inbox.",
+  insufficient_aal: "Enter the code from your authenticator app to continue.",
   invalid_credentials: "That email and password do not match an account.",
+  mfa_challenge_expired: "That took too long. Enter a new code.",
+  mfa_verification_failed: "That code is not right. Wait for the next one and try again.",
   otp_expired: "This link has expired or was already used. Ask for a new one.",
   over_email_send_rate_limit: "Please wait a minute before asking for another email.",
   over_request_rate_limit: "Too many attempts. Please wait and try again.",
