@@ -1,12 +1,12 @@
 # Requirements traceability
-Updated: 25 Dec 2026, Phase 0. **Nothing is implemented or verified.** Status values: planned, in progress, passed, blocked.
+Updated: 25 Dec 2026, Phase 1. **No feature is complete.** Phase 1 is a visual prototype. Status values: planned, in progress, passed, blocked.
 "Limitations" records known constraints now, so they are not discovered at release.
 
 ## Features
 | ID | Feature | Phase | Routes / module | Tests | Status | Evidence | Limitations |
 |---|---|---|---|---|---|---|---|
-| P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | Planned | - | Photographs and wordmark missing |
-| P02 | Menus | 2, 5 | `/menu/`, `/qr-menu/`, `/admin/menu/`; menus | Q03 Q14 Q18 | Planned | - | Allergen data is sample only |
+| P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | In progress | [Phase 1](reports/PHASE-01.md) | Photographs and wordmark missing |
+| P02 | Menus | 2, 5 | `/menu/`, `/qr-menu/`, `/admin/menu/`; menus | Q03 Q14 Q18 | In progress | [Phase 1](reports/PHASE-01.md) | Allergen data is sample only |
 | P03 | Locations | 4 | `/locations/`, `/location/?slug=`, `/admin/locations/`; locations | Q04 Q10 Q16 | Planned | - | Fictional cities, no addresses |
 | P04 | Reservations | 6 | `/reservations/`; reservations | Q05 Q06 Q07 Q08 Q10 | Planned | - | Needs real Postgres |
 | P05 | Manage bookings | 6 | `/manage-booking/`, `/admin/reservations/` | Q09 Q17 | Planned | - | No online cancel within 24h |
@@ -36,8 +36,8 @@ Updated: 25 Dec 2026, Phase 0. **Nothing is implemented or verified.** Status va
 ## Acceptance gates
 | ID | Gate | Phase | Status | Evidence |
 |---|---|---|---|---|
-| Q01 | Public responsive routes | 1, 2 | Planned | - |
-| Q02 | Assets and gallery | 1, 2 | Planned | - |
+| Q01 | Public responsive routes | 1, 2 | In progress | [Phase 1](reports/PHASE-01.md) |
+| Q02 | Assets and gallery | 1, 2 | In progress | [Phase 1](reports/PHASE-01.md) |
 | Q03 | Menu filter, QR, print | 2, 5 | Planned | - |
 | Q04 | Location creation | 4 | Planned | - |
 | Q05 | Valid booking | 6 | Planned | - |
@@ -73,7 +73,7 @@ Updated: 25 Dec 2026, Phase 0. **Nothing is implemented or verified.** Status va
 | Q35 | Demo isolation | 4, 13 | Planned | - |
 | Q36 | Backend paused or offline | 4, 13 | Planned | - |
 | Q37 | Migration and restore | 3, 13 | Planned | - |
-| Q38 | Accessibility | 1-13 | Planned | - |
+| Q38 | Accessibility | 1-13 | In progress | [Phase 1](reports/PHASE-01.md) |
 | Q39 | Performance and SEO | 2, 13 | Planned | - |
 | Q40 | Hosting and build | 2, 3, 14 | Planned | - |
 | Q41 | End-to-end evidence | 13, 14 | Planned | - |
@@ -101,7 +101,7 @@ All controls are re-tested in Phase 13.
 | SEC15 | CSV export | 12 | Planned | - |
 | SEC16 | Audit | 3, 4 | Planned | - |
 | SEC17 | Demo session isolation | 3-4 | Planned | - |
-| SEC18 | Dependencies and CI | 1, 3 | Planned | - |
+| SEC18 | Dependencies and CI | 1, 3 | In progress | [Phase 1](reports/PHASE-01.md) |
 | SEC19 | Headers and cache | 3, 14 | Planned | - |
 | SEC20 | Recovery | 3, 13 | Planned | - |
 | SEC21 | Realtime scope | 8 | Planned | - |

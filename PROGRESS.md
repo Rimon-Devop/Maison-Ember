@@ -1,21 +1,22 @@
 # Progress: update after each working session
 Project: Maison Ember, by Sikder Creative Agency
-State: **Phase 0 planning complete, awaiting owner approval. No application code exists.**
-Current gate: Phase 0 owner review.
-Branch: `claude/wonderful-newton-db0flv` (check `git log` for the latest commit)
-Approved phases: Phase 0 only.
-Architecture ADRs: 001–009 proposed in `docs/adr/`.
-Asset register: all 22 items missing; no approvals.
+State: **Phase 1 built and tested. Gate blocked on photographs and owner sign-off.** Design prototype only; no backend.
+Current gate: Phase 1 visual approval.
+Branch: `claude/wonderful-newton-db0flv` (check `git log` for the latest commit). No `main` branch exists yet.
+Approved phases: 0 and 1.
+Architecture ADRs: 001–009 accepted.
+Asset register: A21 and A22 made, awaiting approval; all photographs missing.
 
 ## Latest session, 25 Dec 2026
-- Added the starter kit unchanged, nine ADRs, four layout studies, a test and security plan, the traceability matrix and the Phase 0 report.
-- Tests: none; there is no code. Environment checks and contrast calculations are in the report.
-- Blockers before later phases:
-  - Phase 1 gate: photographs and owner approval.
-  - Phase 3: a machine able to run Supabase's database image.
-- Next action: owner reviews `docs/reports/PHASE-00.md`. After explicit approval, start Phase 1 only.
+- Changes: toolchain, tokens, wordmark, fonts, Home, Menu, Reservations and Staff overview prototypes.
+- Tests: `npm run check` passes from a clean clone on Node 24 (34 unit, 57 browser).
+- Report: `docs/reports/PHASE-01.md`. Screenshots: `docs/evidence/phase-01/`.
+- In the cloud container, set `CHROMIUM_PATH=/opt/pw-browsers/chromium` for browser tests.
+- Blockers: photographs (Phase 1 gate); database image access (Phase 3).
+- Next action: owner supplies or approves photographs. Add files under `public/`, set `src` in `lib/assets.ts`, complete the register rows, then re-run checks.
 
 ## Checkpoint history
 | Date | Phase | Completed scope IDs | Tests | Open blockers | Next |
 |---|---|---|---|---|---|
 | 25 Dec 2026 | 0 | None; planning only | Not applicable | Assets, local database image | Owner review |
+| 25 Dec 2026 | 1 | P01, P02 in progress | 34 unit, 57 browser passed | Photographs, sign-off | Close visual gate |
