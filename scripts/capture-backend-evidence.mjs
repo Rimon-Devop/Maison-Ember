@@ -1,12 +1,13 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
-const folder = process.argv[2];
-if (!folder) throw new Error("Pass the output folder");
+const [folder, group] = process.argv.slice(2);
+if (!folder || !["accounts", "content"].includes(group))
+  throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
 
 // The Auth settings expect this port.
@@ -29,6 +30,20 @@ try {
       await page.screenshot({ path: join(folder, `${name}-${width}.png`), fullPage: true });
     }
   };
+  if (group === "accounts") await accounts(page, capture);
+  if (group === "content") await content(page, capture);
+} finally {
+  await browser?.close();
+  server.kill();
+}
+
+async function startDemo(page) {
+  await page.goto(`${origin}/admin/access/`);
+  await page.getByRole("button", { name: "Start a private demo" }).click();
+  await page.getByText("Open today").waitFor();
+}
+
+async function accounts(page, capture) {
   for (const [name, route, heading] of [
     ["account", "/account/", "Sign in"],
     ["register", "/account/register/", "Your sign-in details"],
@@ -77,7 +92,36 @@ try {
     await page.getByRole("heading", { level: 1 }).waitFor();
     await capture(name);
   }
-} finally {
-  await browser?.close();
-  server.kill();
+}
+
+async function content(page, capture) {
+  for (const [name, route] of [
+    ["menu", "/menu/"],
+    ["home", "/"],
+    ["contact", "/contact/"],
+  ]) {
+    await page.goto(origin + route, { waitUntil: "networkidle" });
+    await capture(name);
+  }
+  await startDemo(page);
+  await page.goto(`${origin}/admin/menu/`);
+  await page.getByRole("button", { name: "Mark sold out Hearth bread" }).click();
+  await page.getByText("Hearth bread is sold out.").waitFor();
+  await capture("staff-menu");
+  await page.getByRole("button", { name: "Edit Dry-aged beef ribeye" }).click();
+  await page.getByLabel("Price, £").fill("49.50");
+  await capture("staff-dish");
+  await page.getByRole("button", { name: "Save to the draft" }).click();
+  await page.getByText("Dry-aged beef ribeye saved to the draft.").waitFor();
+  await page.getByRole("button", { name: "Publish the draft" }).click();
+  await page.getByText("Published.", { exact: true }).waitFor();
+  await page.goto(`${origin}/admin/cms/`);
+  await page.getByLabel("Main heading", { exact: true }).waitFor();
+  await capture("staff-website");
+  await page.getByRole("button", { name: "Contact and questions" }).click();
+  await page.getByLabel("Entry 1, heading").waitFor();
+  await capture("staff-website-questions");
+  await page.goto(`${origin}/admin/activity/`);
+  await page.getByText("Menu: version 2 published").waitFor();
+  await capture("staff-changes");
 }

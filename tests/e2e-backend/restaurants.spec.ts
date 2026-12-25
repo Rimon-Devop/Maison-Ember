@@ -1,28 +1,24 @@
 import { randomBytes } from "node:crypto";
 import type { Page } from "@playwright/test";
 import type { Client } from "pg";
+import { hire, locationId, newPerson, openDatabase, rpc, totp } from "../integration/support";
 import {
-  hire,
-  locationId,
-  newPerson,
-  openDatabase,
-  type Person,
-  rpc,
-  totp,
-} from "../integration/support";
-import { checkPage, expect, linkFor, open, signIn, startDemo, test, watch } from "./support";
+  checkPage,
+  enterStaffArea,
+  expect,
+  linkFor,
+  open,
+  signIn,
+  startDemo,
+  test,
+  watch,
+} from "./support";
 
 let db: Client;
 test.beforeAll(async () => {
   db = await openDatabase();
 });
 test.afterAll(() => db.end());
-
-async function enterStaffArea(page: Page, person: Person, route = "admin/access/") {
-  await signIn(page, person.email, person.password);
-  await expect(page.getByText(`Signed in as ${person.email}`)).toBeVisible();
-  await page.goto(route);
-}
 
 /** Sets up the authenticator app on screen and returns its key. */
 async function setUpApp(page: Page): Promise<string> {
@@ -103,7 +99,7 @@ test("an owner adds a restaurant, publishes it and takes it off again", async ({
   for (const again of [true, false]) {
     await expect(guest.getByRole("heading", { name: "Lisbon", level: 1 })).toBeVisible();
     await expect(guest.getByText("Friday, 12:00 to 15:00 and 17:30 to 22:30.")).toBeVisible();
-    await expect(guest.getByText("online booking for this restaurant are not")).toBeVisible();
+    await expect(guest.getByText("Online booking for this restaurant is not")).toBeVisible();
     await expect(guest.getByRole("link", { name: "Reserve in Lisbon" })).toBeHidden();
     if (again) await guest.reload();
   }
@@ -384,6 +380,8 @@ test("staff pages fit and pass axe from 320 to 1920px", async ({ page }) => {
     ["admin/access/", "Open today"],
     ["admin/locations/", "Ember House"],
     ["admin/settings/", "Opening hours"],
+    ["admin/menu/", "Hearth bread"],
+    ["admin/cms/", "Earlier versions"],
     ["admin/staff/", "Tomas Rell"],
     ["admin/activity/", "Record of changes"],
   ] as const) {

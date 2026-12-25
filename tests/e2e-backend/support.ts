@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { fromAddress, newAddress } from "../integration/support";
+import { fromAddress, newAddress, type Person } from "../integration/support";
 import { expect, test as base, type Page } from "@playwright/test";
 
 const MAIL = "http://127.0.0.1:54324";
@@ -68,3 +68,9 @@ export async function open(page: Page, section: string) {
   await page.getByRole("link", { name: section, exact: true }).click();
 }
 export { expect };
+
+export async function enterStaffArea(page: Page, person: Person, route = "admin/access/") {
+  await signIn(page, person.email, person.password);
+  await expect(page.getByText(`Signed in as ${person.email}`)).toBeVisible();
+  await page.goto(route);
+}
