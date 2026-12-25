@@ -9,6 +9,7 @@ import {
   addDays,
   localToday,
 } from "@/features/reservations/request";
+import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
 import { useNow } from "@/lib/use-now";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -17,7 +18,9 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export function PassBooking() {
   const router = useRouter();
   const now = useNow();
-  const [slug, setSlug] = useState<string>(LOCATIONS[0].slug);
+  const [picked, setSlug] = useState<string | null>(null);
+  const chosen = useChosenRestaurant();
+  const slug = picked ?? findLocation(chosen).slug;
   const today = now ? localToday(findLocation(slug).timeZone, now) : undefined;
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -40,7 +43,10 @@ export function PassBooking() {
         <select
           name="location"
           value={slug}
-          onChange={(event) => setSlug(event.target.value)}
+          onChange={(event) => {
+            setSlug(event.target.value);
+            rememberRestaurant(event.target.value);
+          }}
           className="pass-field"
         >
           {LOCATIONS.map((location) => (

@@ -15,6 +15,7 @@ import {
   serviceStartTimes,
   type DiningRequest,
 } from "@/features/reservations/request";
+import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
 import { useNow } from "@/lib/use-now";
 
 /** Fixed so reviewers can see the "full" state. Real availability arrives with the database. */
@@ -25,9 +26,10 @@ const guestLabel = (count: number) => (count === 1 ? "1 guest" : `${count} guest
 export function ReservationSteps() {
   const params = useSearchParams();
   const now = useNow();
+  const chosen = useChosenRestaurant();
   if (!now) return null;
 
-  const location = findLocation(params.get("location"));
+  const location = findLocation(params.get("location") ?? chosen);
   const check = checkRequest(location, params.get("guests"), params.get("date"), now);
   const editing = params.get("change") === "1" || !check.ok;
   const key = params.toString();
@@ -109,6 +111,7 @@ function RequestStep({
             value={slug}
             onChange={(event) => {
               setSlug(event.target.value);
+              rememberRestaurant(event.target.value);
               setError(null);
             }}
             className="field"

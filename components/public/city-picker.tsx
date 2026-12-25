@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Photo } from "@/components/shared/photo";
-import { HOURS_TEXT, LOCATIONS, locationPath } from "@/features/demo/locations";
+import { findLocation, HOURS_TEXT, LOCATIONS, locationPath } from "@/features/demo/locations";
+import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
 
 export function CityPicker() {
-  const [index, setIndex] = useState(0);
-  const selected = LOCATIONS[index] ?? LOCATIONS[0];
+  const [picked, setPicked] = useState<string | null>(null);
+  const chosen = useChosenRestaurant();
+  const selected = findLocation(picked ?? chosen);
 
   return (
     <section
@@ -20,14 +22,17 @@ export function CityPicker() {
           Three restaurants, each with its own room, menu and hours
         </h2>
         <ul className="mt-6 lg:mt-8">
-          {LOCATIONS.map((location, i) => (
+          {LOCATIONS.map((location) => (
             <li key={location.slug}>
               <button
                 type="button"
-                aria-pressed={i === index}
-                onClick={() => setIndex(i)}
+                aria-pressed={location.slug === selected.slug}
+                onClick={() => {
+                  setPicked(location.slug);
+                  rememberRestaurant(location.slug);
+                }}
                 className={`block py-1 text-left font-display text-6xl leading-[1.08] font-medium lg:text-8xl ${
-                  i === index ? "text-ivory" : "text-ash-dim hover:text-ash"
+                  location.slug === selected.slug ? "text-ivory" : "text-ash-dim hover:text-ash"
                 }`}
               >
                 {location.city}
