@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LocationDetail } from "@/components/public/location-detail";
+import { LocationView } from "@/components/public/location-detail";
 import { SiteShell } from "@/components/public/site-shell";
 import { LOCATIONS, findLocation } from "@/features/demo/locations";
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LocationPage({ params }: Props) {
   return (
     <SiteShell>
-      <LocationDetail location={findLocation((await params).slug)} />
+      <LocationView slug={(await params).slug} />
     </SiteShell>
   );
 }

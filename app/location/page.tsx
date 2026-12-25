@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LocationFromQuery } from "@/components/public/location-from-query";
+import { LocationFromQuery } from "@/components/public/location-detail";
 import { SiteShell } from "@/components/public/site-shell";
 
 export const metadata: Metadata = {
