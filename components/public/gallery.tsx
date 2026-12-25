@@ -46,7 +46,7 @@ export function Gallery() {
               flexGrow: item.ratio,
               flexBasis: `calc(${item.ratio} * var(--row))`,
               // Rows fill the width, but a short filtered row must not blow up.
-              maxWidth: `calc(${item.ratio} * var(--row) * 1.6)`,
+              maxWidth: `calc(${item.ratio} * var(--row) * 2)`,
             }}
             className="[--row:11rem] sm:[--row:15rem] lg:[--row:21rem]"
           >
