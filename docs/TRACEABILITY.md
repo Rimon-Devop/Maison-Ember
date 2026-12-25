@@ -7,7 +7,7 @@ Updated: 25 Dec 2026, Phase 3. **No feature is complete.** Accounts, permissions
 |---|---|---|---|---|---|---|---|
 | P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) | Photograph rights unconfirmed; wordmark awaits approval |
 | P02 | Menus | 2, 5 | `/menu/`, `/qr-menu/`, `/admin/menu/`; menus | Q03 Q14 Q18 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) | Allergen data is sample only |
-| P03 | Locations | 4 | `/locations/`, `/location/?slug=`, `/admin/locations/`; locations | Q04 Q10 Q16 | Planned | - | Fictional cities, no addresses |
+| P03 | Locations | 4 | `/locations/`, `/location/?slug=`, `/admin/locations/`; locations | Q04 Q10 Q16 | In progress | [Phase 4](reports/PHASE-04.md) | Fictional cities, no addresses. Closures and tables: Phase 6 |
 | P04 | Reservations | 6 | `/reservations/`; reservations | Q05 Q06 Q07 Q08 Q10 | Planned | - | Needs real Postgres |
 | P05 | Manage bookings | 6 | `/manage-booking/`, `/admin/reservations/` | Q09 Q17 | Planned | - | No online cancel within 24h |
 | P06 | Table floor plan | 6 | `/admin/floor/` | Q08 Q38 | Planned | - | List equivalent required |
@@ -15,7 +15,7 @@ Updated: 25 Dec 2026, Phase 3. **No feature is complete.** Accounts, permissions
 | P08 | Events | 6 | `/private-dining/`, `/admin/events/` | Q13 | Planned | - | Inquiry never auto-confirms |
 | P09 | CMS | 5 | `/admin/cms/`; cms | Q14 Q33 | Planned | - | Metadata needs rebuild |
 | P10 | Auth | 3-4 | `/account/*`, `/auth/callback/`, `/admin/access/`; auth | Q15 Q16 Q17 | In progress | [Phase 3](reports/PHASE-03.md) | Hosted signup email needs mail provider |
-| P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | Planned | - | - |
+| P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | In progress | [Phase 4](reports/PHASE-04.md) | Core only; other modules follow |
 | P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | Planned | - | Email accounts tested locally only |
 | P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | Planned | - | Stock dishes gated to Phase 9 |
 | P14 | POS | 8 | `/staff/pos/`; pos | Q20 Q22 | Planned | - | Not a fiscal device |
@@ -28,7 +28,7 @@ Updated: 25 Dec 2026, Phase 3. **No feature is complete.** Accounts, permissions
 | P21 | Notifications | 11 | `/admin/notifications/`; worker | Q30 | Planned | - | Capture only |
 | P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | Planned | - | Dutch is an unreviewed draft |
 | P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | Planned | - | Currencies kept separate |
-| P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | In progress | [Phase 3](reports/PHASE-03.md) | - |
+| P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | In progress | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md) | - |
 | P25 | Portfolio | 14 | README, case study, `/demo/` | Q40 Q41 Q42 | Planned | - | Deployment needs approval |
 | P26 | Automation demo | 11 | optional n8n export | Q30 | Planned | - | Untested unless n8n is run |
 | P27 | Operational reliability | all | cross-cutting | Q01-42 as applicable, Q36 Q37 | Planned | - | - |
@@ -39,7 +39,7 @@ Updated: 25 Dec 2026, Phase 3. **No feature is complete.** Accounts, permissions
 | Q01 | Public responsive routes | 1, 2 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) |
 | Q02 | Assets and gallery | 1, 2 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) |
 | Q03 | Menu filter, QR, print | 2, 5 | In progress | [Phase 2](reports/PHASE-02.md) |
-| Q04 | Location creation | 4 | Planned | - |
+| Q04 | Location creation | 4 | Local pass; separate menus in Phase 5 | [Phase 4](reports/PHASE-04.md) |
 | Q05 | Valid booking | 6 | Planned | - |
 | Q06 | Invalid booking | 6 | Planned | - |
 | Q07 | Concurrent last table | 6 | Planned | - |
@@ -50,8 +50,8 @@ Updated: 25 Dec 2026, Phase 3. **No feature is complete.** Accounts, permissions
 | Q12 | Waitlist | 6 | Planned | - |
 | Q13 | Events and contact | 6 | Planned | - |
 | Q14 | Menu CMS | 5 | Planned | - |
-| Q15 | Role authorization | 3, 4 | In progress | [Phase 3](reports/PHASE-03.md) |
-| Q16 | RLS and forged IDs | 3, 4 | In progress | [Phase 3](reports/PHASE-03.md) |
+| Q15 | Role authorization | 3, 4 | Local pass; new modules add tests | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md) |
+| Q16 | RLS and forged IDs | 3, 4 | Local pass; new tables add tests | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md) |
 | Q17 | Guest token | 3, 6, 7 | In progress | [Phase 3](reports/PHASE-03.md) |
 | Q18 | Cart quote | 7 | Planned | - |
 | Q19 | Online order | 7 | Planned | - |
@@ -70,8 +70,8 @@ Updated: 25 Dec 2026, Phase 3. **No feature is complete.** Accounts, permissions
 | Q32 | Analytics | 12 | Planned | - |
 | Q33 | Roles and uploads | 5 | Planned | - |
 | Q34 | Abuse, secrets, security | 3-13 | In progress | [Phase 3](reports/PHASE-03.md) |
-| Q35 | Demo isolation | 4, 13 | In progress | [Phase 3](reports/PHASE-03.md) |
-| Q36 | Backend paused or offline | 4, 13 | Planned | - |
+| Q35 | Demo isolation | 4, 13 | Local pass; hosted check in 13 | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md) |
+| Q36 | Backend paused or offline | 4, 13 | Local pass; hosted check in 13 | [Phase 4](reports/PHASE-04.md) |
 | Q37 | Migration and restore | 3, 13 | In progress | [Phase 3](reports/PHASE-03.md) |
 | Q38 | Accessibility | 1-13 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md), [Phase 3](reports/PHASE-03.md) |
 | Q39 | Performance and SEO | 2, 13 | In progress | [Phase 2](reports/PHASE-02.md) |

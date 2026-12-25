@@ -4,7 +4,7 @@
 This is the approved expanded product scope and implementation instruction kit, NOT a working website, not deployed software, and not a claim of a security audit. It supersedes the original smaller Maison Ember concept where they conflict. Preserve the original requirements, including n8n as an optional workflow demonstration, and add all approved platform modules.
 
 ## Local development
-The public site, accounts, staff permissions and private demos work locally. Bookings, orders and inquiries are not connected yet, and nothing is deployed. Requires Node 22.13 or newer (`.nvmrc` pins 24).
+The public site, accounts, restaurant administration, staff permissions and private demos work locally. Bookings, orders and inquiries are not connected yet, and nothing is deployed. Requires Node 22.13 or newer (`.nvmrc` pins 24).
 
 ```bash
 npm ci

@@ -12,10 +12,10 @@ Status: **accepted by the owner, 25 Dec 2026**.
 ## Left for later
 | Item | Phase | Until then |
 |---|---|---|
-| Staff invitations | 4 | Staff members can only be added in the database |
-| Second sign-in step for owners and managers | 4, before any hosted staff account | Do not create real privileged accounts on a hosted project |
+| Staff invitations | Done in 4, ADR-011 | - |
+| Second sign-in step for owners and managers | Done in 4, ADR-011 | The first owner is still added in the database |
 | Platform-wide super admin | Not built | Owners are limited to their own organisation |
-| TanStack Query | 4 | Two small lists do not need a cache |
+| TanStack Query | Not added, ADR-011 | - |
 
 ## Must be verified on the hosted project
 - **The visitor's address.** Limits per address trust `cf-connecting-ip`, then the last forwarded address. Locally a caller can set these headers. If the hosted gateway passes on a caller's own value, the per-address limits can be avoided, and only the cap of 40 demos and Auth's own limits remain.
