@@ -64,27 +64,51 @@ export type Database = {
       };
       public_locations: {
         Row: {
+          access_note: string;
+          booking_window_days: number;
           city: string;
           currency: string;
+          hours: NonNullable<Json>;
+          intro: string;
           locale: string;
+          max_party: number;
+          min_notice_minutes: number;
           name: string;
+          seating_minutes: number;
+          slot_minutes: number;
           slug: string;
           time_zone: string;
         };
         ComputedFields: never;
         Insert: {
+          access_note?: string | null;
+          booking_window_days?: number | null;
           city?: string | null;
           currency?: string | null;
+          hours?: never;
+          intro?: string | null;
           locale?: string | null;
+          max_party?: number | null;
+          min_notice_minutes?: number | null;
           name?: string | null;
+          seating_minutes?: number | null;
+          slot_minutes?: number | null;
           slug?: string | null;
           time_zone?: string | null;
         };
         Update: {
+          access_note?: string | null;
+          booking_window_days?: number | null;
           city?: string | null;
           currency?: string | null;
+          hours?: never;
+          intro?: string | null;
           locale?: string | null;
+          max_party?: number | null;
+          min_notice_minutes?: number | null;
           name?: string | null;
+          seating_minutes?: number | null;
+          slot_minutes?: number | null;
           slug?: string | null;
           time_zone?: string | null;
         };
@@ -92,7 +116,80 @@ export type Database = {
       };
     };
     Functions: {
+      accept_invitation: { Args: { p_token: string }; Returns: undefined };
+      create_location: {
+        Args: {
+          p_city: string;
+          p_currency: string;
+          p_locale: string;
+          p_name: string;
+          p_org_id: string;
+          p_slug: string;
+          p_time_zone: string;
+        };
+        Returns: string;
+      };
+      deactivate_staff: { Args: { p_membership_id: string; p_org_id: string }; Returns: undefined };
       end_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
+      get_location: {
+        Args: { p_location_id: string };
+        Returns: {
+          access_note: string;
+          booking_window_days: number;
+          city: string;
+          currency: string;
+          hours: Json;
+          identity_locked: boolean;
+          intro: string;
+          locale: string;
+          max_party: number;
+          min_notice_minutes: number;
+          name: string;
+          publish_problems: string[];
+          published: boolean;
+          seating_minutes: number;
+          slot_minutes: number;
+          slug: string;
+          time_zone: string;
+          turnover_minutes: number;
+          version: number;
+        }[];
+      };
+      invite_staff: {
+        Args: {
+          p_can_refund?: boolean;
+          p_display_name: string;
+          p_email: string;
+          p_location_id: string;
+          p_role: string;
+        };
+        Returns: string;
+      };
+      list_invitations: {
+        Args: { p_location_id: string };
+        Returns: {
+          display_name: string;
+          email: string;
+          expires_at: string;
+          invitation_id: string;
+          role: string;
+        }[];
+      };
+      list_locations: {
+        Args: { p_org_id: string };
+        Returns: {
+          city: string;
+          currency: string;
+          days_open: number;
+          location_id: string;
+          name: string;
+          slug: string;
+          staff_count: number;
+          status: string;
+          time_zone: string;
+          version: number;
+        }[];
+      };
       list_staff: {
         Args: { p_location_id: string };
         Returns: {
@@ -111,8 +208,11 @@ export type Database = {
           city: string;
           currency: string;
           is_demo: boolean;
+          locale: string;
           location_id: string;
           name: string;
+          org_id: string;
+          published: boolean;
           role: string;
           slug: string;
           time_zone: string;
@@ -125,8 +225,61 @@ export type Database = {
           writes_left: number;
         }[];
       };
+      my_second_step: { Args: Record<PropertyKey, never>; Returns: string };
       open_guest_account: { Args: Record<PropertyKey, never>; Returns: string };
+      preview_invitation: {
+        Args: { p_token: string };
+        Returns: {
+          city: string;
+          restaurant: string;
+          right_account: boolean;
+          role: string;
+        }[];
+      };
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
+      revoke_invitation: {
+        Args: { p_invitation_id: string; p_location_id: string };
+        Returns: undefined;
+      };
+      save_location_details: {
+        Args: {
+          p_access_note: string;
+          p_booking_window_days: number;
+          p_intro: string;
+          p_location_id: string;
+          p_max_party: number;
+          p_min_notice_minutes: number;
+          p_version: number;
+        };
+        Returns: undefined;
+      };
+      save_location_identity: {
+        Args: {
+          p_city: string;
+          p_currency: string;
+          p_locale: string;
+          p_location_id: string;
+          p_name: string;
+          p_time_zone: string;
+          p_version: number;
+        };
+        Returns: undefined;
+      };
+      save_service_hours: {
+        Args: {
+          p_hours: Json;
+          p_location_id: string;
+          p_seating_minutes: number;
+          p_slot_minutes: number;
+          p_turnover_minutes: number;
+          p_version: number;
+        };
+        Returns: undefined;
+      };
+      set_location_status: {
+        Args: { p_location_id: string; p_status: string; p_version: number };
+        Returns: undefined;
+      };
       set_staff_role: {
         Args: {
           p_can_refund?: boolean;
