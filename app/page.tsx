@@ -34,8 +34,8 @@ export default function HomePage() {
     <SiteShell overlayHeader>
       <section className="relative overflow-hidden">
         <div className="hero-settle absolute inset-0">
-          <Photo id="A02" eager className="h-full w-full md:hidden" />
-          <Photo id="A01" eager className="hidden h-full w-full md:flex" />
+          <Photo id="A01" narrowId="A02" eager className="h-full w-full" />
+          <div className="absolute inset-0 bg-linear-to-tr from-pit/80 to-transparent to-55%" />
         </div>
         <div className="gutter-wide relative flex min-h-[31rem] flex-col justify-end pt-32 pb-14 text-bone md:min-h-[min(44rem,calc(100svh-11rem))] md:pb-16">
           <h1 className="type-hero">
@@ -57,7 +57,11 @@ export default function HomePage() {
         id="experience"
         className="gutter-wide grid gap-x-6 gap-y-8 pt-16 lg:grid-cols-12 lg:pt-32"
       >
-        <Photo id="A03" className="h-105 w-full lg:col-span-5 lg:h-160" />
+        <Photo
+          id="A03"
+          sizes="(min-width: 1024px) 42vw, 100vw"
+          className="h-105 w-full lg:col-span-5 lg:h-160"
+        />
         <div className="self-end lg:col-span-5 lg:col-start-7">
           <h2 className="type-heading">The hearth is the starting point</h2>
           <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-ash lg:mt-7">
@@ -80,7 +84,11 @@ export default function HomePage() {
               key={dish.photo}
               className={`group row-span-2 grid grid-rows-subgrid gap-y-0 ${dish.order}`}
             >
-              <Photo id={dish.photo} className={`w-full self-end ${dish.height}`} />
+              <Photo
+                id={dish.photo}
+                sizes="(min-width: 1024px) 33vw, 100vw"
+                className={`w-full self-end ${dish.height}`}
+              />
               <div className="border-t-2 border-brass pt-3 max-lg:group-first:pb-10 lg:-mr-6 lg:pr-6 lg:group-last:mr-0 lg:group-last:pr-0">
                 <h3 className="type-dish">{dish.name}</h3>
                 <p className="mt-1 text-ash">{dish.detail}</p>
@@ -97,7 +105,11 @@ export default function HomePage() {
         className="surface-paper grid lg:grid-cols-[7fr_5fr]"
         aria-labelledby="private-title"
       >
-        <Photo id="A05" className="h-72 w-full lg:h-130" />
+        <Photo
+          id="A05"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="h-72 w-full max-lg:order-2 lg:h-130"
+        />
         <div className="gutter self-end py-14 lg:py-20 lg:pl-14">
           <h2 id="private-title" className="type-heading">
             Gather around one table

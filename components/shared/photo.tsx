@@ -1,34 +1,55 @@
-import { PHOTOS, type PhotoId } from "@/lib/assets";
+import { PHOTOS, PHOTOS_READY, type PhotoId } from "@/lib/assets";
+import { FALLBACK_WIDTH, PHOTO_WIDTHS } from "@/lib/photo-sizes.mjs";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const folder = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/photos`;
 
-/** Shows an approved photograph, or an openly labelled block while it is missing. */
+const srcSet = (id: PhotoId) =>
+  PHOTO_WIDTHS.map((width) => `${folder}/${id}-${width}.avif ${width}w`).join(", ");
+
+/** Shows a photograph, or an openly labelled block while its file is not available. */
 export function Photo({
   id,
+  narrowId,
+  sizes = "100vw",
   className = "",
   eager = false,
 }: {
   id: PhotoId;
+  /** A taller picture of the same scene for phones. Only the matching file is downloaded. */
+  narrowId?: PhotoId;
+  sizes?: string;
   className?: string;
   eager?: boolean;
 }) {
   const photo = PHOTOS[id];
-  if (photo.src) {
+  if (!PHOTOS_READY) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- static export has no image optimizer
-      <img
-        src={`${basePath}${photo.src}`}
-        alt={photo.alt}
-        loading={eager ? "eager" : "lazy"}
-        className={`object-cover ${className}`}
-      />
+      <span className={`photo-pending ${className}`} data-photo-pending={id}>
+        <span className="p-3 text-right text-sm">
+          Photo to come: {photo.subject} ({id})
+        </span>
+      </span>
     );
   }
   return (
-    <span className={`photo-pending ${className}`} data-photo-pending={id}>
-      <span className="p-3 text-right text-sm">
-        Photo to come: {photo.subject} ({id})
-      </span>
-    </span>
+    <picture className="contents">
+      {narrowId && (
+        <source
+          media="(max-width: 767px)"
+          type="image/avif"
+          srcSet={srcSet(narrowId)}
+          sizes={sizes}
+        />
+      )}
+      <source type="image/avif" srcSet={srcSet(id)} sizes={sizes} />
+      <img
+        src={`${folder}/${id}-${FALLBACK_WIDTH}.webp`}
+        alt={photo.alt}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
+        decoding="async"
+        className={`object-cover ${photo.crop ?? ""} ${className}`}
+      />
+    </picture>
   );
 }

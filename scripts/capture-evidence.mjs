@@ -50,7 +50,12 @@ try {
       for (const [name, route] of Object.entries(routes)) {
         await page.goto(origin + route);
         await page.getByRole("heading", { level: 1 }).waitFor();
-        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          // Pictures below the fold load on scroll, which a full-page screenshot never does.
+          for (const image of document.images) image.loading = "eager";
+          await Promise.all([...document.images].map((image) => image.decode()));
+        });
         await page.screenshot({ path: join(folder, `${name}-${width}.png`), fullPage: true });
       }
     }),

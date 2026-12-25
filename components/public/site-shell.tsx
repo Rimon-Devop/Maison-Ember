@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PHOTOS_READY } from "@/lib/assets";
 import { SiteHeader } from "./site-header";
 
 const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
@@ -78,6 +79,7 @@ export function SiteShell({
         </div>
         <p className="gutter-wide border-t border-seam py-6">
           Independent concept by Sikder Creative Agency.
+          {PHOTOS_READY && " Photographs are computer-generated concept images, not a real venue."}
         </p>
       </footer>
     </>

@@ -53,7 +53,11 @@ export function Gallery() {
             <button type="button" onClick={() => setOpen(index)} className="block w-full">
               <span className="sr-only">Enlarge: </span>
               <span className="block" style={{ aspectRatio: item.ratio }}>
-                <Photo id={item.id} className="h-full w-full" />
+                <Photo
+                  id={item.id}
+                  sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
+                  className="h-full w-full"
+                />
               </span>
             </button>
           </li>

@@ -69,7 +69,12 @@ export function MenuBoard({ location }: { location: DemoLocation }) {
             </p>
           </div>
           <div className="lg:pr-14 lg:pb-14 lg:pl-[clamp(1.25rem,5.55vw,6rem)]">
-            <Photo id={photo} className="h-64 w-full lg:h-[min(34rem,calc(100svh-24rem))]" />
+            <Photo
+              id={photo}
+              eager
+              sizes="(min-width: 1024px) 42vw, 100vw"
+              className="h-64 w-full lg:h-[min(34rem,calc(100svh-24rem))]"
+            />
           </div>
         </div>
       </div>

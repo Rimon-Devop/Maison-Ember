@@ -27,6 +27,7 @@ export default function LocationsPage() {
           >
             <Photo
               id={location.photo}
+              sizes="(min-width: 1024px) 58vw, 100vw"
               eager={index === 0}
               className={`h-64 w-full sm:h-88 lg:h-120 ${index % 2 ? "lg:order-2" : ""}`}
             />

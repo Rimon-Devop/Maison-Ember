@@ -43,7 +43,7 @@ function Frame({ summary, children }: { summary: ReactNode; children: ReactNode 
   return (
     <div className="grid lg:grid-cols-[5fr_7fr]">
       <div className="hidden flex-col lg:flex">
-        <Photo id="A04" className="min-h-96 flex-1" />
+        <Photo id="A04" sizes="42vw" className="min-h-96 flex-1" />
         <div className="gutter py-12 3xl:pl-[calc((100vw-105rem)/2)]">{summary}</div>
       </div>
       <div className="surface-paper px-5 py-10 md:px-10 lg:min-h-[46rem] lg:py-16 lg:pr-[clamp(1.25rem,5.55vw,6rem)] lg:pl-16">

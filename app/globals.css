@@ -153,6 +153,10 @@
     margin-left: -0.25rem;
     width: calc(100% + 0.25rem);
   }
+  /* The picture wrapper adds no box, so its source tags must not become grid items. */
+  picture > source {
+    display: none;
+  }
   .photo-pending {
     display: flex;
     align-items: flex-end;

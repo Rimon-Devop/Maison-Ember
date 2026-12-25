@@ -24,7 +24,11 @@ export default function ExperiencePage() {
         aria-labelledby="fire-title"
         className="gutter-wide grid gap-x-6 gap-y-10 pb-20 lg:grid-cols-12 lg:pb-32"
       >
-        <Photo id="A07" className="h-105 w-full lg:col-span-4 lg:h-125 lg:self-end" />
+        <Photo
+          id="A07"
+          sizes="(min-width: 1024px) 33vw, 100vw"
+          className="h-105 w-full lg:col-span-4 lg:h-125 lg:self-end"
+        />
         <div className="self-end lg:col-span-4 lg:px-6">
           <h2 id="fire-title" className="type-heading">
             Ingredients first, then fire
@@ -35,7 +39,11 @@ export default function ExperiencePage() {
             plate, never cover it.
           </p>
         </div>
-        <Photo id="A03" className="h-105 w-full lg:col-span-4 lg:h-170" />
+        <Photo
+          id="A03"
+          sizes="(min-width: 1024px) 33vw, 100vw"
+          className="h-105 w-full lg:col-span-4 lg:h-170"
+        />
       </section>
 
       <section aria-labelledby="room-title" className="border-t border-seam">
@@ -79,7 +87,11 @@ export default function ExperiencePage() {
             </Link>
           </p>
         </div>
-        <Photo id="A14" className="h-72 w-full lg:h-full lg:min-h-130" />
+        <Photo
+          id="A14"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="h-72 w-full lg:h-full lg:min-h-130"
+        />
       </section>
     </SiteShell>
   );
