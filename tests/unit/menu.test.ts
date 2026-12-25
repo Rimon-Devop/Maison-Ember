@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { LONDON_MENU, allergenText, filterMenu, menuFor } from "@/features/menus/menu";
+import { allergenText, builtMenu, filterMenu } from "@/features/menus/menu";
 import { formatMinor } from "@/lib/money";
 
+function menuFor(slug: string) {
+  const menu = builtMenu(slug);
+  if (!menu) throw new Error(`No menu for ${slug}`);
+  return menu;
+}
+const LONDON_MENU = menuFor("london").sections;
+
 const codes = (filter: Parameters<typeof filterMenu>[1]) =>
-  filterMenu(LONDON_MENU, filter).flatMap((s) => s.dishes.map((d) => d.code));
+  filterMenu(LONDON_MENU, filter).flatMap((s) => s.items.map((d) => d.code));
 
 describe("menu filters", () => {
   it("shows the whole menu without filters", () => {
@@ -48,7 +55,7 @@ describe("menu filters", () => {
   });
 
   it("says so when allergens are unverified", () => {
-    const dishes = LONDON_MENU.flatMap((s) => s.dishes);
+    const dishes = LONDON_MENU.flatMap((s) => s.items);
     for (const dish of dishes.filter((d) => d.allergens.length === 0)) {
       expect(dish.allergensVerified).toBe(false);
       expect(allergenText(dish)).toMatch(/not verified/);
@@ -72,16 +79,13 @@ describe("menu per restaurant", () => {
     for (const slug of ["paris", "amsterdam"]) {
       const menu = menuFor(slug);
       expect(menu.currency).toBe("EUR");
-      expect(menu.sections.flatMap((s) => s.dishes)).toHaveLength(19);
+      expect(menu.sections.flatMap((s) => s.items)).toHaveLength(19);
     }
     expect(menuFor("london").currency).toBe("GBP");
   });
 
   it("keeps availability separate", () => {
-    const missing = (slug: string) =>
-      menuFor(slug).sections.flatMap((s) =>
-        s.dishes.filter((d) => !d.available).map((d) => d.code),
-      );
+    const missing = (slug: string) => menuFor(slug).soldOut;
     expect([missing("london"), missing("paris"), missing("amsterdam")]).toEqual([
       ["S04"],
       ["S03"],
