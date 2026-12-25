@@ -25,6 +25,7 @@ Decisions: [ADR-010](../adr/ADR-010-backend-foundation.md). Contracts: [API](../
 | Connected site in a browser, with axe at 320, 390, 768 and 1440px | `npm run test:e2e:backend` | 9 passed |
 | Privileged keys in the 231 built files | same command | None |
 | Known vulnerabilities | `npm audit` | 0 |
+| All of the above except the photograph build, on a clean machine | [GitHub Actions](https://github.com/Rimon-Devop/Maison-Ember/actions/runs/51823632302) | Passed |
 
 Environment: Postgres 17, Supabase Auth and PostgREST in Docker; Chromium. No test was skipped.
 
