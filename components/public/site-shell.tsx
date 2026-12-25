@@ -47,9 +47,12 @@ export function SiteShell({
       >
         Skip to content
       </a>
-      <p className="no-print gutter-wide bg-pit py-2 text-sm text-ash">
+      <aside
+        aria-label="About this site"
+        className="no-print gutter-wide bg-pit py-2 text-sm text-ash"
+      >
         Fictional restaurant. Bookings, orders and inquiries are not connected yet.
-      </p>
+      </aside>
       <div className="relative">
         <SiteHeader overlay={overlayHeader} />
         <main id="main" tabIndex={-1} className="outline-none">
