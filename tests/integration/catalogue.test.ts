@@ -1,0 +1,116 @@
+import type { Client } from "pg";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { openDatabase } from "./support";
+
+/** Reads the database's own catalogue, so a table or grant added later cannot slip through. */
+let db: Client;
+beforeAll(async () => void (db = await openDatabase()));
+afterAll(() => db.end());
+
+const OURS = "('app', 'api', 'private', 'public')";
+const list = async (sql: string) => (await db.query(sql)).rows.map((row) => row.item as string);
+
+test("row level security is on for every table", async () => {
+  const tables = await list(
+    `select c.oid::regclass::text item from pg_class c
+     where c.relkind in ('r', 'p') and c.relnamespace::regnamespace::text in ${OURS}`,
+  );
+  expect(tables.length).toBeGreaterThan(9);
+  expect(
+    await list(
+      `select c.oid::regclass::text item from pg_class c where c.relkind in ('r', 'p')
+       and c.relnamespace::regnamespace::text in ${OURS} and not c.relrowsecurity`,
+    ),
+  ).toEqual([]);
+});
+
+test("views run with the caller's rights", async () => {
+  expect(
+    await list(
+      `select c.oid::regclass::text item from pg_class c where c.relkind in ('v', 'm')
+       and c.relnamespace::regnamespace::text in ${OURS}
+       and not coalesce(c.reloptions @> '{security_invoker=true}', false)`,
+    ),
+  ).toEqual([]);
+});
+
+test("every function fixes its search path", async () => {
+  expect(
+    await list(
+      `select p.oid::regprocedure::text item from pg_proc p
+       where p.pronamespace::regnamespace::text in ${OURS}
+       and not coalesce(p.proconfig @> array['search_path=""'], false)`,
+    ),
+  ).toEqual([]);
+});
+
+test("browser roles can read only the listed relations and write none", async () => {
+  expect(
+    await list(
+      `select grantee || ' ' || privilege_type || ' ' || table_schema || '.' || table_name item
+       from information_schema.role_table_grants
+       where grantee in ('anon', 'authenticated', 'PUBLIC') and table_schema in ${OURS}
+       order by 1`,
+    ),
+  ).toEqual([
+    "anon SELECT api.public_locations",
+    "authenticated SELECT api.audit_events",
+    "authenticated SELECT api.my_profile",
+    "authenticated SELECT api.public_locations",
+  ]);
+  expect(
+    await list(
+      `select distinct grantee || ' ' || privilege_type || ' ' || table_schema || '.' || table_name item
+       from information_schema.role_column_grants
+       where grantee in ('anon', 'authenticated', 'PUBLIC') and table_schema in ('app', 'private')
+       order by 1`,
+    ),
+  ).toEqual([
+    "anon SELECT app.locations",
+    "authenticated SELECT app.audit_events",
+    "authenticated SELECT app.locations",
+    "authenticated SELECT app.profiles",
+  ]);
+});
+
+test("browser roles can run only the listed functions", async () => {
+  const runnable = (role: string) =>
+    list(
+      `select p.pronamespace::regnamespace || '.' || p.proname item from pg_proc p
+       where p.pronamespace::regnamespace::text in ${OURS}
+       and has_function_privilege('${role}', p.oid, 'execute') order by 1`,
+    );
+  expect(await runnable("anon")).toEqual(["private.is_public_org"]);
+  expect(await runnable("authenticated")).toEqual([
+    "api.end_demo",
+    "api.list_staff",
+    "api.my_access",
+    "api.my_demo",
+    "api.open_guest_account",
+    "api.reset_demo",
+    "api.set_staff_role",
+    "api.start_demo",
+    "api.switch_demo_role",
+    "api.update_my_profile",
+    "private.is_public_org",
+    "private.my_branches",
+    "private.my_locations_with",
+    "private.my_owned_orgs",
+    "private.session_user_id",
+  ]);
+  // The policies above need execute rights, but nobody can name anything inside the schema.
+  const { rows } = await db.query(
+    `select has_schema_privilege('anon', 'private', 'usage') a,
+       has_schema_privilege('authenticated', 'private', 'usage') b,
+       has_schema_privilege('anon', 'vault', 'usage') c,
+       has_schema_privilege('authenticated', 'vault', 'usage') d`,
+  );
+  expect(rows[0]).toEqual({ a: false, b: false, c: false, d: false });
+});
+
+test("the cleanup job is scheduled", async () => {
+  const { rows } = await db.query("select jobname, schedule, active from cron.job");
+  expect(rows).toEqual([
+    { jobname: "purge-expired-demos", schedule: "*/10 * * * *", active: true },
+  ]);
+});
