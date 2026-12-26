@@ -20,6 +20,8 @@ const Row = z.object({
   booking_window_days: z.int(),
   takes_bookings: z.boolean(),
   takes_orders: z.boolean(),
+  deposit_minor: z.int(),
+  deposit_from: z.int(),
   hours: Hours,
 });
 
@@ -57,6 +59,8 @@ async function fetchLocations(): Promise<PublicLocation[]> {
       windowDays: row.booking_window_days,
       takesBookings: row.takes_bookings,
       takesOrders: row.takes_orders,
+      deposit: row.deposit_minor,
+      depositFrom: row.deposit_from,
       photo: built?.photo,
       builtIn: built !== undefined,
     };

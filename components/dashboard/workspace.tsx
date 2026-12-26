@@ -141,6 +141,8 @@ function Navigation({ branch }: { branch: Branch }) {
     ["/admin/orders/", "Orders", can(branch, "orders.write")],
     ["/admin/pos/", "Till", can(branch, "orders.write")],
     ["/admin/kitchen/", "Kitchen", can(branch, "kitchen.read")],
+    ["/admin/payments/", "Payments", can(branch, "tender.write")],
+    ["/admin/offers/", "Offers and vouchers", can(branch, "vouchers.write")],
     ["/admin/inventory/", "Stock", can(branch, "stock_reports.read")],
     ["/admin/suppliers/", "Suppliers", can(branch, "stock.write")],
     ["/admin/events/", "Inquiries", can(branch, "events.write")],

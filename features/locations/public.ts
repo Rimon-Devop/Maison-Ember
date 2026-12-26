@@ -26,6 +26,10 @@ export interface PublicLocation {
   windowDays: number;
   takesBookings: boolean;
   takesOrders: boolean;
+  /** For each guest, in pence or cents. Zero means that no deposit is asked for. */
+  deposit: number;
+  /** The smallest group that leaves a deposit. */
+  depositFrom: number;
   /** Restaurants added later have no approved photograph yet. */
   photo?: PhotoId;
   /** True when this build holds a page for it. */
@@ -52,6 +56,9 @@ const fromBuild = (item: DemoLocation): PublicLocation => ({
   windowDays: 45,
   takesBookings: true,
   takesOrders: true,
+  // Known only from the server, and nothing can be booked without it.
+  deposit: 0,
+  depositFrom: 1,
   photo: item.photo,
   builtIn: true,
 });

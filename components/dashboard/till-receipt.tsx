@@ -7,6 +7,7 @@ import { formatDate, localAt } from "@/features/reservations/request";
 import type { Bill } from "@/lib/api/till";
 import { formatMinor } from "@/lib/money";
 import { QuietButton } from "./controls";
+import { METHOD_NAMES } from "./order-words";
 import { useWorkspace } from "./workspace";
 
 /** What a guest would take home. It says plainly that nothing was paid. */
@@ -69,6 +70,15 @@ export function TillReceipt({
             </li>
           ))}
         </ul>
+        {bill.discounts.length > 0 && (
+          <ul className="mt-2 border-t border-hairline pt-2">
+            {bill.discounts.map((item, index) => (
+              <li key={index}>
+                {item.name}: {money(item.amount)} is already taken off.
+              </li>
+            ))}
+          </ul>
+        )}
         <dl className="mt-3 border-t border-charcoal pt-2 tabular-nums">
           <div className="flex justify-between gap-4 text-lg font-bold">
             <dt>Total</dt>
@@ -84,7 +94,7 @@ export function TillReceipt({
           {bill.payments.map((payment) => (
             <div key={payment.id} className="flex justify-between gap-4">
               <dt>
-                {payment.kind === "refund" ? "Given back" : "Paid"} by {payment.method}
+                {payment.kind === "refund" ? "Given back" : "Paid"} {METHOD_NAMES[payment.method]}
                 {payment.received !== null &&
                   payment.received > payment.amount &&
                   `, change ${money(payment.received - payment.amount)}`}

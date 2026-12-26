@@ -10,6 +10,7 @@ import { isOver, orderPath, ratePercent } from "@/features/ordering/order";
 import { formatDate, localAt } from "@/features/reservations/request";
 import { BACKEND_READY } from "@/lib/api/client";
 import { cancelOrder, openOrder, type Order, type OrderStatus } from "@/lib/api/orders";
+import { OrderPayment } from "./order-payment";
 import { type GuestLink, readLink, watchLink } from "@/lib/guest-links";
 import { formatMinor } from "@/lib/money";
 
@@ -62,30 +63,26 @@ function NoOrder({ closed = false }: { closed?: boolean }) {
 /** Asks for news every half minute while the page is open and the order is not finished. */
 function Follow({ first, link }: { first: Order; link: GuestLink }) {
   const tick = useTick();
-  const latest = useRef(first);
-  const [changed, setChanged] = useState<Order | null>(null);
+  const [order, setOrder] = useState(first);
+  const changes = useRef(0);
   const [asked, setAsked] = useState(0);
   const start = useRef(tick);
-  const { data, error } = useLoad(`${tick} ${asked}`, async () => {
+  const { error } = useLoad(`${tick} ${asked}`, async () => {
     // The page has just loaded this one.
-    if (tick === start.current && asked === 0) return first;
-    if (isOver(latest.current.status)) return latest.current;
-    const next = (await openOrder(link.token)) ?? latest.current;
-    latest.current = next;
-    return next;
+    if ((tick === start.current && asked === 0) || isOver(order.status)) return;
+    const before = changes.current;
+    const next = await openOrder(link.token);
+    // Something the guest did in the meantime is newer than this answer.
+    if (next && before === changes.current) setOrder(next);
   });
-  const order = [first, data, changed].reduce<Order>(
-    (best, item) => (item && item.version > best.version ? item : best),
-    first,
-  );
   return (
     <OrderView
       order={order}
       link={link}
       stale={error !== null}
       onChange={(next) => {
-        latest.current = next;
-        setChanged(next);
+        changes.current += 1;
+        setOrder(next);
       }}
       reload={() => setAsked((current) => current + 1)}
     />
@@ -134,7 +131,11 @@ function OrderView({
           {order.status === "placed" &&
             "Staff still have to accept it. This page checks for news every half minute."}
           {order.status === "ready" &&
-            (order.mode === "pickup" ? "Come and collect it. You pay there." : "It is on its way.")}
+            (order.mode === "pickup"
+              ? order.due > 0
+                ? "Come and collect it. You pay there."
+                : "Come and collect it."
+              : "It is on its way.")}
           {stopped && last?.reason && `Reason: ${last.reason}`}
           {stale && " The latest news could not be loaded, so this may be out of date."}
         </p>
@@ -158,12 +159,12 @@ function OrderView({
         </ul>
         {order.discount > 0 && (
           <p className="mt-4 flex justify-between gap-6">
-            <span>Discount</span>
+            <span>{order.offer ?? "Discount"}</span>
             <span className="tabular-nums">−{money(order.discount)}</span>
           </p>
         )}
         <p className="mt-4 flex justify-between gap-6 text-xl font-bold">
-          <span>Total, to pay at the restaurant</span>
+          <span>Total</span>
           <span className="tabular-nums">{money(order.total)}</span>
         </p>
         {order.tax > 0 && (
@@ -171,6 +172,7 @@ function OrderView({
             Includes {money(order.tax)} tax, at an example rate of {ratePercent(order.taxRate)}.
           </p>
         )}
+        <OrderPayment order={order} token={link.token} onChange={onChange} />
         <Facts
           facts={[
             ["Reference", order.reference],

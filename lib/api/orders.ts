@@ -1,7 +1,7 @@
 import * as z from "zod/mini";
 import { MenuContent } from "@/features/menus/menu";
 import type { OrderLine } from "@/features/ordering/order";
-import { type Contact, contactArgs, Times } from "./bookings";
+import { type Contact, contactArgs, GuestPayment, Times } from "./bookings";
 import { call, Nothing } from "./call";
 import { guest } from "./guest-call";
 
@@ -33,6 +33,17 @@ export const OrderMenu = z.object({
   demo: z.boolean(),
   sections: MenuContent.shape.sections,
   soldOut: z.array(z.string()),
+  /** Offers that guests may see. The till's menu has none. */
+  offers: z._default(
+    z.array(
+      z.object({
+        code: z.string(),
+        name: z.string(),
+        channels: z.array(z.enum(["online", "table", "staff"])),
+      }),
+    ),
+    [],
+  ),
 });
 const Picked = z.object({ choice: z.string(), name: z.string(), price: z.int() });
 export const Quote = z.object({
@@ -53,6 +64,8 @@ export const Quote = z.object({
   tax: z.optional(z.int()),
   taxRate: z.optional(z.int()),
   total: z.optional(z.int()),
+  offer: z.nullish(z.object({ code: z.string(), name: z.string() })),
+  offerProblem: z.nullish(z.string()),
 });
 export const OrderItem = z.object({
   id: z.uuid(),
@@ -64,7 +77,7 @@ export const OrderItem = z.object({
   total: z.int(),
   note: z.nullable(z.string()),
 });
-const Order = z.object({
+export const Order = z.object({
   id: z.uuid(),
   reference: z.string(),
   status: z.enum(ORDER_STATUS),
@@ -89,6 +102,10 @@ const Order = z.object({
     z.object({ status: z.enum(ORDER_STATUS), at: z.string(), reason: z.nullable(z.string()) }),
   ),
   canCancel: z.boolean(),
+  offer: z.nullable(z.string()),
+  payments: z.array(GuestPayment),
+  /** What can still be paid online. */
+  due: z.int(),
   inAccount: z.boolean(),
   token: z.optional(z.string()),
 });
@@ -121,8 +138,22 @@ export const toLines = (lines: readonly OrderLine[]) =>
 export const getOrderMenu = (locationId: string) =>
   guest("order_menu", { p_location_id: locationId }, OrderMenu);
 export const openTable = (code: string) => guest("open_table", { p_code: code }, z.nullable(Table));
-export const quoteOrder = (locationId: string, lines: readonly OrderLine[]) =>
-  guest("quote_order", { p_location_id: locationId, p_lines: toLines(lines) }, Quote);
+export const quoteOrder = (
+  locationId: string,
+  lines: readonly OrderLine[],
+  atTable: boolean,
+  code: string,
+) =>
+  guest(
+    "quote_order",
+    {
+      p_location_id: locationId,
+      p_lines: toLines(lines),
+      p_at_table: atTable,
+      p_code: code || null,
+    },
+    Quote,
+  );
 export const findPickupTimes = (locationId: string, date: string) =>
   guest("find_pickup_times", { p_location_id: locationId, p_date: date }, PickupTimes);
 
@@ -133,6 +164,8 @@ export interface OrderRequest {
   pickupAt: string | null;
   table: string | null;
   note: string;
+  /** An offer's code, or empty. */
+  code: string;
 }
 /** Repeating a call with the same key never makes a second order. */
 export const placeOrder = (request: OrderRequest, contact: Contact, key: string) =>
@@ -146,6 +179,7 @@ export const placeOrder = (request: OrderRequest, contact: Contact, key: string)
       p_table: request.table,
       p_note: request.note,
       p_key: key,
+      p_code: request.code || null,
       ...contactArgs(contact),
     },
     Order,

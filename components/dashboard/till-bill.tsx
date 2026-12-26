@@ -5,6 +5,7 @@ import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { localAt } from "@/features/reservations/request";
 import { splitEqually } from "@/features/till/till";
 import { setOrderStatus } from "@/lib/api/staff-orders";
+import { checkVoucher } from "@/lib/api/offers";
 import {
   addPayment,
   type Bill,
@@ -16,7 +17,7 @@ import {
 } from "@/lib/api/till";
 import { formatMinor, toPrice } from "@/lib/money";
 import { CONTROL, describe, Field, QuietButton } from "./controls";
-import { ORDER_NAMES, orderSteps } from "./order-words";
+import { METHOD_NAMES, ORDER_NAMES, orderSteps } from "./order-words";
 import { OrderDrawer } from "./orders-page";
 import { can, useWorkspace } from "./workspace";
 
@@ -55,12 +56,18 @@ export function TillBill({
         ))}
       </ul>
       <dl className="mt-3 tabular-nums">
+        {bill.discounts.map((item, index) => (
+          <Sum key={index} term={`Taken off: ${item.name}`} detail={`−${money(item.amount)}`} />
+        ))}
         <Sum term="Total" detail={money(bill.total)} />
         {bill.payments.length > 0 && <Sum term="Paid, simulated" detail={money(bill.paid)} />}
         <div className="mt-1 flex justify-between gap-4 text-xl font-bold">
           <dt>Still due</dt>
           <dd>{money(bill.due)}</dd>
         </div>
+        {bill.deposit > 0 && (
+          <Sum term="Deposit from the guest, not used yet" detail={money(bill.deposit)} />
+        )}
       </dl>
       {bill.payments.length > 0 && (
         <ul className="mt-3 border-t border-hairline">
@@ -159,7 +166,7 @@ const WAYS = [
 type Way = (typeof WAYS)[number][0];
 
 function Pay({ bill, onSaid }: { bill: Bill; onSaid: (text: string) => void }) {
-  const { change, refresh } = useWorkspace();
+  const { branch, change, refresh } = useWorkspace();
   const { run, busy, error } = useAction();
   const [way, setWay] = useState<Way>("all");
   const [people, setPeople] = useState(Math.max(2, bill.guests ?? 2));
@@ -167,6 +174,11 @@ function Pay({ bill, onSaid }: { bill: Bill; onSaid: (text: string) => void }) {
   const [typed, setTyped] = useState("");
   const [method, setMethod] = useState<Method>("card");
   const [received, setReceived] = useState("");
+  const [code, setCode] = useState("");
+  const [voucher, setVoucher] = useState<{ code: string; lastFour: string; left: number } | null>(
+    null,
+  );
+  const [refused, setRefused] = useState("");
   // One key for one exact payment. Repeating it is safe, and a different payment gets its own.
   const [sent, setSent] = useState({ what: "", key: "" });
   const money = (amount: number) => formatMinor(amount, bill.currency);
@@ -177,15 +189,37 @@ function Pay({ bill, onSaid }: { bill: Bill; onSaid: (text: string) => void }) {
     .filter((line) => !line.paid);
   const chosen = lines.filter((line) => picked.includes(line.id));
   const shares = splitEqually(bill.due, people);
-  const amount = {
+  // A voucher or a deposit pays at most what is left on it.
+  const limit = {
+    card: Infinity,
+    cash: Infinity,
+    voucher: voucher?.left ?? 0,
+    deposit: bill.deposit,
+  }[method];
+  const wanted = {
     all: bill.due,
     equal: shares[0] ?? 0,
     dishes: chosen.reduce((sum, line) => sum + line.due, 0),
     other: toPrice(typed) ?? 0,
   }[way];
+  // Dishes are paid whole, so their price is never cut.
+  const amount = way === "all" || way === "equal" ? Math.min(wanted, limit) : wanted;
   const cash = method === "cash" && received.trim() ? toPrice(received) : null;
-  const valid = amount > 0 && amount <= bill.due;
+  const valid = amount > 0 && amount <= bill.due && amount <= limit;
+  const how = METHOD_NAMES[method];
   const errors = error?.fieldErrors ?? {};
+  const look = () =>
+    run(async () => {
+      const found = await checkVoucher(branch.location_id, code.trim());
+      setRefused(found.problem ?? "");
+      if (!found.problem) {
+        setVoucher({
+          code: code.trim(),
+          lastFour: found.lastFour ?? "",
+          left: found.balance ?? 0,
+        });
+      }
+    });
   return (
     <form
       noValidate
@@ -194,6 +228,7 @@ function Pay({ bill, onSaid }: { bill: Bill; onSaid: (text: string) => void }) {
       onSubmit={async (event) => {
         event.preventDefault();
         const payment = {
+          code: method === "voucher" ? (voucher?.code ?? "") : "",
           method,
           amount,
           received: cash,
@@ -205,10 +240,13 @@ function Pay({ bill, onSaid }: { bill: Bill; onSaid: (text: string) => void }) {
         const done = await run(() => change(() => addPayment(bill, payment, key)));
         if (done) {
           const back = cash !== null ? ` Give back ${money(cash - amount)}.` : "";
-          onSaid(`${money(amount)} recorded as paid by ${method}.${back}`);
+          onSaid(`${money(amount)} recorded as paid ${how}.${back}`);
           setPicked([]);
           setTyped("");
           setReceived("");
+          setCode("");
+          setVoucher(null);
+          if (method === "voucher" || method === "deposit") setMethod("card");
           if (way === "equal" && people > 2) setPeople(people - 1);
           else setWay(way === "dishes" ? "dishes" : "all");
         } else {
@@ -305,8 +343,61 @@ function Pay({ bill, onSaid }: { bill: Bill; onSaid: (text: string) => void }) {
           <Choice name="method" checked={method === "cash"} onChange={() => setMethod("cash")}>
             Cash
           </Choice>
+          <Choice
+            name="method"
+            checked={method === "voucher"}
+            onChange={() => setMethod("voucher")}
+          >
+            Voucher
+          </Choice>
+          {bill.deposit > 0 && (
+            <Choice
+              name="method"
+              checked={method === "deposit"}
+              onChange={() => setMethod("deposit")}
+            >
+              Deposit
+            </Choice>
+          )}
         </div>
       </fieldset>
+      {method === "voucher" && !voucher && (
+        <Field id="voucher" label="Voucher code" error={refused || errors.code}>
+          <div className="flex gap-2">
+            <input
+              {...describe("voucher", refused || errors.code)}
+              value={code}
+              maxLength={40}
+              autoComplete="off"
+              onChange={(event) => setCode(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                void look();
+              }}
+              className={CONTROL}
+            />
+            <QuietButton disabled={busy} onClick={() => void look()} className="shrink-0">
+              Check it
+            </QuietButton>
+          </div>
+        </Field>
+      )}
+      {method === "voucher" && voucher && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <p>
+            Voucher ending in {voucher.lastFour}, {money(voucher.left)} left
+          </p>
+          <button type="button" onClick={() => setVoucher(null)} className="link min-h-11">
+            Another voucher
+          </button>
+        </div>
+      )}
+      {amount > limit && limit > 0 && (
+        <p role="alert" className="font-semibold text-ember">
+          Only {money(limit)} is left on it. Choose another amount.
+        </p>
+      )}
       {method === "cash" && (
         <Field
           id="received"
@@ -330,12 +421,16 @@ function Pay({ bill, onSaid }: { bill: Bill; onSaid: (text: string) => void }) {
         </p>
       ) : (
         <ErrorNote
-          error={error?.code === "invalid" && (errors.amount || errors.received) ? null : error}
+          error={
+            error?.code === "invalid" && (errors.amount || errors.received || errors.code)
+              ? null
+              : error
+          }
         />
       )}
       <div>
         <button type="submit" disabled={busy || !valid} className="button-ember min-h-14 w-full">
-          {valid ? `Record ${money(amount)} by ${method}` : "Choose what to pay"}
+          {valid ? `Record ${money(amount)} ${how}` : "Choose what to pay"}
         </button>
         <p className="mt-2 text-stone">Simulated. No card is charged and no money is collected.</p>
       </div>
@@ -382,7 +477,8 @@ function PaymentLine({
     <li className="border-b border-hairline py-2 last:border-0">
       <div className="flex justify-between gap-4">
         <p className="min-w-0">
-          {back ? "Given back" : "Paid"} by {payment.method}
+          {back ? "Given back" : "Paid"} {METHOD_NAMES[payment.method]}
+          {payment.voucher && ` ending in ${payment.voucher}`}
           <span className="block text-stone">
             {payment.actor}, {time}
             {payment.reason && `: ${payment.reason}`}

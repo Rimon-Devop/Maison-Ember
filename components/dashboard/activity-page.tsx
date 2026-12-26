@@ -117,6 +117,20 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return `Private dining inquiry moved from ${from} to ${to}`;
     case "message.updated":
       return `Guest message marked ${to}`;
+    case "order.discounted":
+      return `Order ${event.summary.reference}: ${event.summary.percent}% taken off`;
+    case "offer.saved":
+      return `Offer ${event.summary.code} saved`;
+    case "voucher.issued":
+      return `Voucher ending in ${event.summary.code} issued`;
+    case "voucher.withdrawn":
+      return `Voucher ending in ${event.summary.code} withdrawn`;
+    case "voucher.restored":
+      return `Voucher ending in ${event.summary.code} works again`;
+    case "payment.refunded":
+      return "Online payment given back";
+    case "location.deposit_changed":
+      return "Deposit rule changed";
     default:
       return event.action;
   }

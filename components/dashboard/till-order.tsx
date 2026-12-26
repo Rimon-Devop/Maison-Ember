@@ -16,6 +16,7 @@ import { quoteTillOrder, sendTillOrder } from "@/lib/api/till";
 import { setCart } from "@/lib/cart";
 import { formatMinor } from "@/lib/money";
 import { CONTROL, describe, Field, QuietButton } from "./controls";
+import { NO_DISCOUNT, TillDiscount } from "./till-discount";
 import { useWorkspace } from "./workspace";
 
 const PROBLEMS = {
@@ -47,7 +48,12 @@ export function TillOrder({
   const { run, busy, error } = useAction();
   const [asked, setAsked] = useState(0);
   const [key, setKey] = useState(() => crypto.randomUUID());
-  const { quote, error: quoteError } = useQuote(branch.location_id, lines, asked, quoteTillOrder);
+  const [discount, setDiscount] = useState(NO_DISCOUNT);
+  const { quote, error: quoteError } = useQuote(
+    [branch.location_id, asked, discount.code, discount.rate],
+    lines,
+    () => quoteTillOrder(branch.location_id, lines, discount),
+  );
   // Without an answer the order may have arrived. It is kept as it is, so sending again is safe.
   const lost = error?.code === "unexpected";
   const errors = error?.fieldErrors ?? {};
@@ -108,6 +114,7 @@ export function TillOrder({
                     lines,
                     quote: agreed,
                     note: String(form.get("note")),
+                    discount: quote.offerProblem ? NO_DISCOUNT : discount,
                   },
                   key,
                 );
@@ -123,6 +130,7 @@ export function TillOrder({
               return;
             }
             setKey(crypto.randomUUID());
+            setDiscount(NO_DISCOUNT);
             onSent(bill);
             setCart(cart, () => []);
           }}
@@ -175,6 +183,21 @@ export function TillOrder({
               className={CONTROL}
             />
           </Field>
+          <TillDiscount
+            key={`${discount.code} ${discount.rate}`}
+            value={discount}
+            problem={quote?.offerProblem ?? null}
+            locked={busy || lost}
+            onChange={setDiscount}
+          />
+          {(quote?.discount ?? 0) > 0 && (
+            <p className="flex justify-between gap-4">
+              <span>Taken off</span>
+              <span className="tabular-nums">
+                −{formatMinor(quote?.discount ?? 0, menu.currency)}
+              </span>
+            </p>
+          )}
           {quote?.total !== undefined && (
             <p className="flex justify-between gap-4 text-lg font-bold">
               <span>This order</span>

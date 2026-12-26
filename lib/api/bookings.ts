@@ -22,7 +22,20 @@ export const RESERVATION_STATUS = [
   "no_show",
   "expired",
 ] as const;
-const Booking = z.object({
+/** A simulated payment as its guest sees it. */
+export const GuestPayment = z.object({
+  id: z.uuid(),
+  method: z.enum(["simulated", "voucher"]),
+  amount: z.int(),
+  status: z.enum(["waiting", "processing", "paid", "expired", "cancelled"]),
+  /** The last attempt was refused. */
+  declined: z.boolean(),
+  expiresAt: z.nullable(z.string()),
+  voucher: z.nullable(z.string()),
+  refunded: z.int(),
+});
+export type GuestPayment = z.infer<typeof GuestPayment>;
+export const Booking = z.object({
   id: z.uuid(),
   reference: z.string(),
   status: z.enum(RESERVATION_STATUS),
@@ -42,6 +55,8 @@ const Booking = z.object({
   inAccount: z.boolean(),
   maxGuests: z.int(),
   windowDays: z.int(),
+  currency: z.enum(["GBP", "EUR"]),
+  payments: z.array(GuestPayment),
   token: z.optional(z.string()),
 });
 const Wait = z.object({
@@ -190,6 +205,9 @@ export async function getDemoPlace(id: string): Promise<PublicLocation | null> {
     windowDays: settings.booking_window_days,
     takesBookings: true,
     takesOrders: true,
+    // Asked for separately, by the page that needs it.
+    deposit: 0,
+    depositFrom: 1,
     builtIn: false,
   };
 }

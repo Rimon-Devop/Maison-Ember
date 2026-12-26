@@ -9,7 +9,7 @@ import { useLoad } from "@/components/shared/use-load";
 import { countDishes, dishCount } from "@/features/ordering/order";
 import { menuAddress, type PublicLocation } from "@/features/locations/public";
 import { BACKEND_READY } from "@/lib/api/client";
-import { getOrderMenu, openTable, type OrderMenu, type Table } from "@/lib/api/orders";
+import { getOrderMenu, openTable, type OrderMenu, quoteOrder, type Table } from "@/lib/api/orders";
 import { usePublicLocations } from "@/lib/api/public";
 import { useCart } from "@/lib/cart";
 import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
@@ -221,7 +221,10 @@ function Desk({
   const cart = `${menu.id}${table ? ` ${table.table}` : ""}`;
   const lines = useCart(cart);
   const [asked, setAsked] = useState(0);
-  const { quote, error } = useQuote(menu.id, lines, asked);
+  const [code, setCode] = useState("");
+  const { quote, error } = useQuote([menu.id, asked, code], lines, () =>
+    quoteOrder(menu.id, lines, table !== undefined, code),
+  );
   const where = new URLSearchParams(
     table ? { table: "1" } : menu.demo ? { demo: menu.id } : { location: menu.slug },
   );
@@ -234,6 +237,8 @@ function Desk({
     lines,
     quote,
     error,
+    code,
+    setCode,
     // Also reads the menu again, because a refused total usually means it changed.
     refresh: () => {
       setAsked((current) => current + 1);
@@ -261,7 +266,7 @@ function Desk({
             {table
               ? `${menu.restaurant}, ${menu.city}. Staff bring the dishes to your table.`
               : `From ${menu.restaurant}, ${menu.city}. Ready ${menu.leadMinutes} minutes after you order, or later.`}{" "}
-            You pay at the restaurant. This site takes no payment.
+            You pay at the restaurant, or try a simulated payment after you order. No money moves.
           </p>
           <DishPicker menu={menu} cart={cart} lines={lines} />
         </div>

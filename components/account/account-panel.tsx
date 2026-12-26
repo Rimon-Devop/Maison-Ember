@@ -7,6 +7,7 @@ import { signIn, signOut, useSession } from "@/lib/api/session";
 import { getProfile, openGuestAccount } from "@/lib/api/staff";
 import { DeleteAccount, Details } from "./account-details";
 import { AuthForm } from "./auth-form";
+import { MyVouchers } from "./my-vouchers";
 import { Visits } from "./visits";
 
 export function AccountPanel() {
@@ -92,6 +93,7 @@ function Profile({ email }: { email: string | null }) {
       {profile && (
         <>
           <Visits />
+          <MyVouchers />
           <Details name={profile.name} />
           <DeleteAccount />
         </>

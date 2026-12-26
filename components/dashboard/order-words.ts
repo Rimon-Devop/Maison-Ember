@@ -12,6 +12,14 @@ export const ORDER_NAMES: Record<OrderStatus, string> = {
   rejected: "Refused",
   cancelled: "Cancelled",
 };
+/** Follows "Paid" or "Given back". */
+export const METHOD_NAMES = {
+  cash: "by cash",
+  card: "by card",
+  voucher: "with a voucher",
+  deposit: "from the deposit",
+  online: "online",
+};
 export const CHANNEL_NAMES: Record<OrderSummary["channel"], string> = {
   online: "Ordered online",
   table: "Ordered from the table",

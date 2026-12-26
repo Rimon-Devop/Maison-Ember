@@ -19,9 +19,11 @@ import {
 } from "@/features/reservations/request";
 import { type Contact, createBooking, findTimes, getDemoPlace } from "@/lib/api/bookings";
 import { BACKEND_READY } from "@/lib/api/client";
+import { getPayments } from "@/lib/api/payments";
 import { usePublicLocations } from "@/lib/api/public";
 import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
 import { keepLink } from "@/lib/guest-links";
+import { formatMinor } from "@/lib/money";
 import { useNow } from "@/lib/use-now";
 import {
   ContactFields,
@@ -53,7 +55,15 @@ function PublicSteps() {
 }
 
 function DemoSteps({ id }: { id: string }) {
-  const { data, error } = useLoad(id, async () => ({ place: await getDemoPlace(id) }));
+  const { data, error } = useLoad(id, async () => {
+    const place = await getDemoPlace(id);
+    if (!place) return { place };
+    // A demo role without payments sees no deposit rule here. The server applies it all the same.
+    const rule = await getPayments(id).catch(() => null);
+    return {
+      place: rule ? { ...place, deposit: rule.deposit, depositFrom: rule.depositFrom } : place,
+    };
+  });
   if (data?.place) return <Steps places={[data.place]} demoId={id} />;
   return (
     <div className="surface-paper gutter-wide min-h-[60svh] py-16">
@@ -564,6 +574,10 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
     ...(contact.phone ? [["Phone", contact.phone]] : []),
     ...(draft.note ? [["Note", draft.note]] : []),
   ];
+  const deposit =
+    location.deposit > 0 && request.guests >= location.depositFrom
+      ? formatMinor(location.deposit * request.guests, location.currency)
+      : null;
   const late = Date.parse(time ?? "") - opened < 86_400_000;
   const lost = error?.code === "unexpected";
   return (
@@ -582,6 +596,12 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
           Change the details
         </Link>
       </p>
+      {deposit && (
+        <p className="mt-6 max-w-[58ch] border-l-3 border-brass pl-4">
+          A group of this size leaves a deposit of {deposit}. The next page holds your table for ten
+          minutes while you pay it. The payment is simulated, so no money moves.
+        </p>
+      )}
       <p className="mt-6 max-w-[58ch]">
         {late
           ? "This booking starts within 24 hours, so you will not be able to change or cancel it online."
@@ -629,7 +649,13 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
             if (done) router.replace("/manage-booking/");
           }}
         >
-          {busy ? "Booking your table" : lost ? "Send it again" : "Book this table"}
+          {busy
+            ? "Booking your table"
+            : lost
+              ? "Send it again"
+              : deposit
+                ? "Hold the table and pay"
+                : "Book this table"}
         </button>
       </div>
     </Frame>

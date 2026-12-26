@@ -69,6 +69,7 @@ export function Checkout(props: OrderState & { menuLink: string }) {
       pickupAt: table ? null : pickupAt,
       table: table?.code ?? null,
       note: String(data.get("note")).trim(),
+      code: quote.offer ? props.code : "",
     };
     // The same order keeps its key, so sending it again after a lost reply is safe.
     const text = JSON.stringify([request, contact]);
@@ -143,8 +144,8 @@ export function Checkout(props: OrderState & { menuLink: string }) {
             </div>
             <div className="grid justify-items-start gap-4">
               <p className="max-w-[58ch]">
-                You pay at the restaurant. The staff accept or refuse the order first, and you can
-                cancel it until then.
+                The staff accept or refuse the order first, and you can cancel it until then. You
+                pay at the restaurant, or try a simulated payment on the next page.
               </p>
               {changed && quote?.total !== undefined ? (
                 <p role="alert" className="border-l-3 border-ember pl-4">

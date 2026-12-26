@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ErrorNote } from "@/components/shared/use-action";
 import {
   dishCount,
@@ -24,6 +25,9 @@ export interface OrderState {
   /** Empty while the server is working out the total. */
   quote: Quote | null;
   error: ApiError | null;
+  /** The offer code that the guest entered, or empty. */
+  code: string;
+  setCode: (code: string) => void;
   refresh: () => void;
 }
 
@@ -42,6 +46,8 @@ export function Docket({
   lines,
   quote,
   error,
+  code,
+  setCode,
   refresh,
   checkoutLink,
 }: OrderState & { checkoutLink?: string }) {
@@ -115,9 +121,26 @@ export function Docket({
       </ul>
       {lines.length > 0 && (
         <>
+          <OfferCode
+            key={code}
+            offers={menu.offers.filter((offer) =>
+              offer.channels.includes(table ? "table" : "online"),
+            )}
+            code={code}
+            problem={quote?.offerProblem ?? null}
+            onChange={setCode}
+          />
           <div aria-live="polite" className="mt-4">
             {quote?.total !== undefined && quote.tax !== undefined ? (
               <>
+                {quote.offer && (
+                  <p className="flex justify-between gap-4 pb-2">
+                    <span>{quote.offer.name}</span>
+                    <span className="shrink-0 tabular-nums">
+                      −{formatMinor(quote.discount ?? 0, menu.currency)}
+                    </span>
+                  </p>
+                )}
                 <p className="flex justify-between gap-4 text-xl font-bold">
                   <span>Total</span>
                   <span className="tabular-nums">{formatMinor(quote.total, menu.currency)}</span>
@@ -158,6 +181,79 @@ export function Docket({
         </>
       )}
     </section>
+  );
+}
+
+/** The code changes nothing by itself. The server says whether it fits this order. */
+function OfferCode({
+  offers,
+  code,
+  problem,
+  onChange,
+}: {
+  offers: OrderMenu["offers"];
+  code: string;
+  problem: string | null;
+  onChange: (code: string) => void;
+}) {
+  const [typed, setTyped] = useState(code);
+  if (code && !problem) {
+    return (
+      <p className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
+        <span>
+          Offer code <strong>{code.toUpperCase()}</strong>
+        </span>
+        <button type="button" onClick={() => onChange("")} className="link min-h-11">
+          Remove the code
+        </button>
+      </p>
+    );
+  }
+  const use = (value: string) => onChange(value.trim());
+  return (
+    <div className="mt-4">
+      <label htmlFor="offer" className="mb-2 block font-semibold">
+        Offer code, optional
+      </label>
+      <div className="flex gap-3">
+        <input
+          id="offer"
+          value={typed}
+          maxLength={40}
+          autoComplete="off"
+          autoCapitalize="characters"
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? "offer-problem" : undefined}
+          onChange={(event) => setTyped(event.target.value)}
+          onKeyDown={(event) => {
+            // Inside the checkout this field must not send the order.
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            use(typed);
+          }}
+          className="field min-w-0"
+        />
+        <button
+          type="button"
+          onClick={() => use(typed)}
+          className="min-h-11 shrink-0 rounded-control border border-charcoal px-4 font-semibold hover:bg-ivory"
+        >
+          Use it
+        </button>
+      </div>
+      {problem && (
+        <p id="offer-problem" role="alert" className="mt-2 font-semibold text-ember-deep">
+          {problem}
+        </p>
+      )}
+      {offers.map((offer) => (
+        <p key={offer.code} className="mt-1">
+          <button type="button" onClick={() => use(offer.code)} className="link min-h-11 text-left">
+            {offer.name}, with code {offer.code}
+          </button>
+        </p>
+      ))}
+    </div>
   );
 }
 

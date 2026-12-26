@@ -38,6 +38,9 @@ const Till = z.object({
 const Bill = z.extend(Summary, {
   restaurant: z.string(),
   taxRates: z.array(z.int()),
+  /** What is left of the deposit for this visit. */
+  deposit: z.int(),
+  discounts: z.array(z.object({ amount: z.int(), name: z.string() })),
   orders: z.array(
     z.object({
       id: z.uuid(),
@@ -57,7 +60,9 @@ const Bill = z.extend(Summary, {
     z.object({
       id: z.uuid(),
       kind: z.enum(["payment", "refund"]),
-      method: z.enum(["cash", "card"]),
+      method: z.enum(["cash", "card", "voucher", "deposit", "online"]),
+      /** The last four characters of a voucher. */
+      voucher: z.nullable(z.string()),
       amount: z.int(),
       received: z.nullable(z.int()),
       reason: z.nullable(z.string()),
@@ -70,15 +75,34 @@ const Bill = z.extend(Summary, {
 export type BillSummary = z.infer<typeof Summary>;
 export type Till = z.infer<typeof Till>;
 export type Bill = z.infer<typeof Bill>;
-export type Method = "cash" | "card";
+export type Method = "cash" | "card" | "voucher" | "deposit";
 
 export const getTill = (locationId: string) =>
   call((c) => c.rpc("get_till", { p_location_id: locationId }), Till);
 export const getTillMenu = (locationId: string) =>
   call((c) => c.rpc("get_till_menu", { p_location_id: locationId }), OrderMenu);
-export const quoteTillOrder = (locationId: string, lines: readonly OrderLine[]) =>
+/** An offer's code, or a manager's own discount in hundredths of a percent. */
+export interface Discount {
+  code: string;
+  rate: number | null;
+  reason: string;
+}
+const discountArgs = ({ code, rate }: Discount) => ({
+  ...(code && { p_code: code }),
+  ...(rate !== null && { p_rate: rate }),
+});
+export const quoteTillOrder = (
+  locationId: string,
+  lines: readonly OrderLine[],
+  discount: Discount,
+) =>
   call(
-    (c) => c.rpc("quote_till_order", { p_location_id: locationId, p_lines: toLines(lines) }),
+    (c) =>
+      c.rpc("quote_till_order", {
+        p_location_id: locationId,
+        p_lines: toLines(lines),
+        ...discountArgs(discount),
+      }),
     Quote,
   );
 export const getBill = (id: string) => call((c) => c.rpc("get_bill", { p_bill_id: id }), Bill);
@@ -93,6 +117,7 @@ export interface TillOrder {
   lines: readonly OrderLine[];
   quote: string;
   note: string;
+  discount: Discount;
 }
 /** Returns the bill. Repeating a call with the same key never makes a second order. */
 export const sendTillOrder = (order: TillOrder, key: string) =>
@@ -110,6 +135,8 @@ export const sendTillOrder = (order: TillOrder, key: string) =>
         p_quote: order.quote,
         p_note: order.note,
         p_key: key,
+        ...discountArgs(order.discount),
+        p_reason: order.discount.reason,
       }),
     z.uuid(),
   );
@@ -120,7 +147,13 @@ export const moveBill = (bill: { id: string; version: number }, tableId: string)
   );
 export const addPayment = (
   bill: { id: string; version: number },
-  payment: { method: Method; amount: number; received: number | null; items: string[] | null },
+  payment: {
+    method: Method;
+    amount: number;
+    received: number | null;
+    items: string[] | null;
+    code: string;
+  },
   key: string,
 ) =>
   call(
@@ -133,6 +166,7 @@ export const addPayment = (
         p_received: payment.received as number,
         p_items: payment.items as string[],
         p_key: key,
+        ...(payment.code && { p_code: payment.code }),
       }),
     Nothing,
   );

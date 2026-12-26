@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { useAction } from "@/components/shared/use-action";
+import { useTick } from "@/components/shared/use-tick";
 import { useLoad } from "@/components/shared/use-load";
 import {
   addDays,
@@ -24,7 +25,10 @@ import {
   type Wait,
 } from "@/lib/api/bookings";
 import { BACKEND_READY } from "@/lib/api/client";
+import { checkBooking, payBooking } from "@/lib/api/payments";
+import { formatMinor } from "@/lib/money";
 import { type GuestLink, keepLink, readLink, watchLink } from "@/lib/guest-links";
+import { PayButton, PaymentList, WaitingForAnswer } from "./payment-parts";
 import { ChangeError, Facts, Opened, PrivateLink } from "./private-link";
 import { NO_TIMES, TimeChoice } from "./time-choice";
 
@@ -93,19 +97,24 @@ const when = (instant: string, timeZone: string) => {
 
 function BookingLink({ link }: { link: GuestLink }) {
   // A change returns the new booking, so the page does not have to ask for it again.
-  const [changed, setChanged] = useState<Booking | null>(null);
+  const [changed, setChanged] = useState<{ booking: Booking; moved: boolean } | null>(null);
   return (
     <Opened link={link} title="Manage a booking" closed={<NoLink closed />} open={openBooking}>
       {(loaded, reload) => {
-        const booking = changed && changed.version > loaded.version ? changed : loaded;
+        const newer = changed && changed.booking.version >= loaded.version ? changed : null;
+        const booking = newer?.booking ?? loaded;
         return (
           <BookingView
             key={booking.version}
             booking={booking}
             link={link}
-            moved={changed === booking}
-            onChange={setChanged}
-            reload={reload}
+            moved={newer?.moved ?? false}
+            onChange={(next) => setChanged({ booking: next, moved: true })}
+            onPaid={(next) => setChanged({ booking: next, moved: false })}
+            reload={() => {
+              setChanged(null);
+              reload();
+            }}
           />
         );
       }}
@@ -118,15 +127,18 @@ function BookingView({
   link,
   moved,
   onChange,
+  onPaid,
   reload,
 }: {
   booking: Booking;
   link: GuestLink;
   moved: boolean;
   onChange: (booking: Booking) => void;
+  onPaid: (booking: Booking) => void;
   reload: () => void;
 }) {
   const [panel, setPanel] = useState<"move" | "cancel" | null>(null);
+  const deposit = booking.payments.some((payment) => payment.status === "paid");
   const open = booking.status === "confirmed" || booking.status === "pending_request";
   return (
     <div className="grid items-start gap-12 lg:grid-cols-[7fr_5fr] lg:gap-20">
@@ -137,7 +149,11 @@ function BookingView({
           {!moved &&
             booking.status === "pending_request" &&
             "The restaurant still has to confirm it. The table is kept for you until then."}
+          {!moved && booking.status === "confirmed" && deposit && "Your deposit is paid."}
         </p>
+        {booking.status === "held" && (
+          <PayDeposit booking={booking} token={link.token} onPaid={onPaid} />
+        )}
         <Facts
           facts={[
             ["Reference", booking.reference],
@@ -148,6 +164,22 @@ function BookingView({
             ...(booking.note ? [["Note", booking.note] as const] : []),
           ]}
         />
+        {deposit && (
+          <section aria-labelledby="deposit" className="mt-8">
+            <h2 id="deposit" className="type-heading">
+              Deposit
+            </h2>
+            <div className="mt-2">
+              <PaymentList payments={booking.payments} currency={booking.currency} />
+            </div>
+            {open && (
+              <p className="mt-3 max-w-[58ch]">
+                It goes towards your bill. If you cancel online, all of it comes back. If you do not
+                come, the restaurant keeps it.
+              </p>
+            )}
+          </section>
+        )}
         {open && (
           <p className="mt-5">
             {booking.canChange
@@ -183,7 +215,7 @@ function BookingView({
             )}
           </>
         )}
-        {!open && booking.status !== "seated" && (
+        {!open && booking.status !== "seated" && booking.status !== "held" && (
           <p className="mt-6 text-lg">
             <Link href="/reservations/" className="link">
               Reserve another table
@@ -191,7 +223,54 @@ function BookingView({
           </p>
         )}
       </div>
-      {open && <PrivateLink link={link} inAccount={booking.inAccount} />}
+      {(open || booking.status === "held") && (
+        <PrivateLink link={link} inAccount={booking.inAccount} />
+      )}
+    </div>
+  );
+}
+
+/** The table stays free for this guest only until the time runs out. */
+function PayDeposit({
+  booking,
+  token,
+  onPaid,
+}: {
+  booking: Booking;
+  token: string;
+  onPaid: (booking: Booking) => void;
+}) {
+  const now = useTick();
+  const payment = booking.payments.find((item) => ["waiting", "processing"].includes(item.status));
+  const check = async () => onPaid(await checkBooking(token));
+  if (!payment || !booking.expiresAt) return null;
+  const left = Date.parse(booking.expiresAt) - now;
+  const until = localAt(booking.expiresAt, booking.timeZone).time;
+  if (payment.status === "processing") return <WaitingForAnswer check={check} />;
+  if (left <= 0) {
+    return (
+      <div className="mt-2">
+        <p role="alert" className="border-l-3 border-ember pl-4 text-lg">
+          The table was held until {until}, and that time is over.
+        </p>
+        <button type="button" onClick={() => void check()} className="link mt-2 min-h-11">
+          Load the latest version
+        </button>
+      </div>
+    );
+  }
+  const minutes = Math.ceil(left / 60_000);
+  return (
+    <div className="mt-2">
+      <p className="mb-5 max-w-[58ch] text-lg">
+        Pay the deposit before {until} to keep it.{" "}
+        {minutes === 1 ? "1 minute is" : `${minutes} minutes are`} left.
+      </p>
+      <PayButton
+        amount={formatMinor(payment.amount, booking.currency)}
+        declined={payment.declined}
+        pay={async (key) => onPaid(await payBooking(token, key))}
+      />
     </div>
   );
 }

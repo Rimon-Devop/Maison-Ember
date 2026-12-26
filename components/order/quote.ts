@@ -2,19 +2,18 @@
 
 import { useLoad } from "@/components/shared/use-load";
 import type { OrderLine } from "@/features/ordering/order";
-import { quoteOrder } from "@/lib/api/orders";
+import type { Quote } from "@/lib/api/orders";
 
-/** Asks the server for prices whenever the list changes. An older reply never counts. */
+/** Asks the server for prices whenever the list or anything in `about` changes. Older replies never count. */
 export function useQuote(
-  locationId: string,
+  about: readonly unknown[],
   lines: readonly OrderLine[],
-  attempt: number,
-  ask = quoteOrder,
+  ask: () => Promise<Quote>,
 ) {
-  const key = `${locationId} ${attempt} ${JSON.stringify(lines)}`;
+  const key = JSON.stringify([about, lines]);
   const { data, error } = useLoad(key, async () => ({
     key,
-    quote: lines.length > 0 ? await ask(locationId, lines) : null,
+    quote: lines.length > 0 ? await ask() : null,
   }));
   return { quote: data?.key === key ? data.quote : null, error };
 }

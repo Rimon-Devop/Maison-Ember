@@ -1,5 +1,5 @@
 /** Planned staff tools, shown so visitors can see what is not built yet. */
 export const PLANNED: readonly [string, readonly string[]][] = [
-  ["Guests", ["Guest list", "Vouchers and offers"]],
-  ["Reports", ["Analytics", "Payments"]],
+  ["Guests", ["Guest list"]],
+  ["Reports", ["Analytics"]],
 ];
