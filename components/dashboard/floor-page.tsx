@@ -10,7 +10,7 @@ import { STATUS_NAMES } from "./booking-words";
 import { CONTROL, describe, Field, QuietButton } from "./controls";
 import { Drawer } from "./drawer";
 import { ArrangeFloor, TableForm } from "./floor-edit";
-import { useTick } from "./use-tick";
+import { useTick } from "@/components/shared/use-tick";
 import { can, NotForRole, useWorkspace } from "./workspace";
 
 export const GRID = { columns: 24, rows: 14 };

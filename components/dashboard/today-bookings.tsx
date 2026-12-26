@@ -17,7 +17,7 @@ import { BookingDrawer, nextSteps } from "./booking-detail";
 import { countDay, plural } from "./booking-words";
 import { Panel, QuietButton } from "./controls";
 import { BookingRow } from "./table-timeline";
-import { useTick } from "./use-tick";
+import { useTick } from "@/components/shared/use-tick";
 import { can, useWorkspace } from "./workspace";
 
 export function TodayBookings() {

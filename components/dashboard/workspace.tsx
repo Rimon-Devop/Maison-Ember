@@ -94,7 +94,7 @@ function Frame({
       {nav && (
         <aside
           aria-label="Staff sections"
-          className="hidden border-r border-hairline bg-white px-4 py-5 lg:block"
+          className="no-print hidden border-r border-hairline bg-white px-4 py-5 lg:block"
         >
           <Link href="/" className="inline-block py-1">
             <Wordmark className="h-6 w-auto" />
@@ -105,7 +105,7 @@ function Frame({
         </aside>
       )}
       <div className="min-w-0">
-        <header className="border-b border-hairline bg-white">
+        <header className="no-print border-b border-hairline bg-white">
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 md:px-7">
             <Link href="/" className={`py-2 ${nav ? "lg:hidden" : ""}`}>
               <Wordmark className="h-6 w-auto" />
@@ -138,9 +138,11 @@ function Navigation({ branch }: { branch: Branch }) {
     ["/admin/reservations/", "Reservations", can(branch, "floor.read")],
     ["/admin/floor/", "Floor", can(branch, "floor.read")],
     ["/admin/waitlist/", "Waitlist", can(branch, "reservations.write")],
+    ["/admin/orders/", "Orders", can(branch, "orders.write")],
     ["/admin/events/", "Inquiries", can(branch, "events.write")],
     ["/admin/locations/", "All restaurants", branch.role === "owner"],
     ["/admin/settings/", "Restaurant settings", true],
+    ["/admin/ordering/", "Ordering", can(branch, "branch.write")],
     ["/admin/menu/", "Menu", true],
     ["/admin/cms/", "Website", true],
     ["/admin/staff/", "Staff", can(branch, "staff.manage")],

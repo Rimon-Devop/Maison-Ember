@@ -18,7 +18,7 @@ import { countDay, isOpen, plural } from "./booking-words";
 import { CONTROL, QuietButton } from "./controls";
 import { Drawer } from "./drawer";
 import { BookingRow, TableTimeline } from "./table-timeline";
-import { useTick } from "./use-tick";
+import { useTick } from "@/components/shared/use-tick";
 import { can, NotForRole, useWorkspace } from "./workspace";
 
 export function ReservationsPage() {

@@ -13,7 +13,7 @@ import {
 } from "@/lib/api/staff-bookings";
 import { ContactLines } from "./booking-detail";
 import { CONTROL, describe, Field, QuietButton } from "./controls";
-import { useTick } from "./use-tick";
+import { useTick } from "@/components/shared/use-tick";
 import { can, NotForRole, useWorkspace } from "./workspace";
 
 export function WaitlistPage() {

@@ -53,6 +53,10 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return "Name or formats changed";
     case "location.details_changed":
       return "Guest information or booking rules changed";
+    case "location.ordering_changed":
+      return "Ordering rules changed";
+    case "floor.table_code_renewed":
+      return "New code made for a table";
     case "location.hours_changed":
       return "Opening hours changed";
     case "location.status_changed":
