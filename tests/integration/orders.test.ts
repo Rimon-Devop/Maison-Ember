@@ -374,11 +374,11 @@ describe("staff", () => {
     expect((await set(kitchen, id, 3, "ready")).status).toBe(204);
     expect((await set(server, id, 4, "served")).body.code).toBe("not_allowed");
     expect((await set(server, id, 4, "collected")).status).toBe(204);
-    expect((await set(server, id, 5, "completed")).status).toBe(204);
-    expect((await set(server, id, 6, "placed")).status).toBe(400);
+    // Closing the bill finishes an order. Nobody can skip the payment.
+    expect((await set(server, id, 5, "completed")).status).toBe(400);
+    expect((await set(server, id, 5, "placed")).status).toBe(400);
     const seen = await rpc("get_order", server.token, { p_order_id: id });
     expect(seen.body.events.map((e: any) => e.to)).toEqual([
-      "completed",
       "collected",
       "ready",
       "preparing",

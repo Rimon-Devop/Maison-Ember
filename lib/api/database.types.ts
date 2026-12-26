@@ -158,6 +158,18 @@ export type Database = {
         };
         Returns: string;
       };
+      add_payment: {
+        Args: {
+          p_amount: number;
+          p_bill_id: string;
+          p_items: string[];
+          p_key: string;
+          p_method: string;
+          p_received: number;
+          p_version: number;
+        };
+        Returns: undefined;
+      };
       add_reservation: {
         Args: {
           p_email: string;
@@ -190,6 +202,7 @@ export type Database = {
       cancel_booking: { Args: { p_token: string; p_version: number }; Returns: Json };
       cancel_order: { Args: { p_token: string; p_version: number }; Returns: Json };
       claim_link: { Args: { p_token: string }; Returns: undefined };
+      close_bill: { Args: { p_bill_id: string; p_version: number }; Returns: undefined };
       close_waitlist_entry: { Args: { p_entry_id: string; p_version: number }; Returns: undefined };
       copy_menu: {
         Args: { p_document_id: string; p_from_document_id: string; p_version: number };
@@ -227,6 +240,7 @@ export type Database = {
       };
       deactivate_staff: { Args: { p_membership_id: string; p_org_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      dismiss_ticket: { Args: { p_order_id: string }; Returns: undefined };
       end_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
       find_new_times: {
         Args: { p_date: string; p_guests: number; p_token: string };
@@ -246,6 +260,7 @@ export type Database = {
         Args: { p_date: string; p_guests: number; p_location_id: string };
         Returns: Json;
       };
+      get_bill: { Args: { p_bill_id: string }; Returns: Json };
       get_document: {
         Args: { p_document_id: string };
         Returns: {
@@ -295,6 +310,8 @@ export type Database = {
         }[];
       };
       get_reservation: { Args: { p_reservation_id: string }; Returns: Json };
+      get_till: { Args: { p_location_id: string }; Returns: Json };
+      get_till_menu: { Args: { p_location_id: string }; Returns: Json };
       invite_staff: {
         Args: {
           p_can_refund?: boolean;
@@ -388,7 +405,13 @@ export type Database = {
           role: string;
         }[];
       };
+      list_tickets: { Args: { p_location_id: string }; Returns: Json };
       list_waitlist: { Args: { p_location_id: string }; Returns: Json };
+      mark_dish: { Args: { p_done: boolean; p_line_id: string }; Returns: undefined };
+      move_bill: {
+        Args: { p_bill_id: string; p_table_id: string; p_version: number };
+        Returns: undefined;
+      };
       move_booking: {
         Args: { p_guests: number; p_starts_at: string; p_token: string; p_version: number };
         Returns: Json;
@@ -467,6 +490,11 @@ export type Database = {
       };
       publish_document: { Args: { p_document_id: string; p_version: number }; Returns: number };
       quote_order: { Args: { p_lines: Json; p_location_id: string }; Returns: Json };
+      quote_till_order: { Args: { p_lines: Json; p_location_id: string }; Returns: Json };
+      refund_payment: {
+        Args: { p_amount: number; p_key: string; p_payment_id: string; p_reason: string };
+        Returns: undefined;
+      };
       release_block: { Args: { p_block_id: string; p_location_id: string }; Returns: undefined };
       remove_closure: { Args: { p_closure_id: string; p_location_id: string }; Returns: undefined };
       remove_table_group: {
@@ -583,6 +611,21 @@ export type Database = {
           p_name: string;
         };
         Returns: undefined;
+      };
+      send_till_order: {
+        Args: {
+          p_bill_id: string;
+          p_guests: number;
+          p_key: string;
+          p_lines: Json;
+          p_location_id: string;
+          p_name: string;
+          p_note: string;
+          p_quote: string;
+          p_ready_minutes: number;
+          p_table_id: string;
+        };
+        Returns: string;
       };
       set_location_status: {
         Args: { p_location_id: string; p_status: string; p_version: number };
