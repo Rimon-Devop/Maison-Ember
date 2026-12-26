@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Maison Ember", template: "%s | Maison Ember" },
   description: "A fictional fire-led restaurant concept by Sikder Creative Agency.",
-  // The prototype stays out of search until the public site is approved.
+  // Staff, account and private pages stay out of search. Public pages opt in with findable().
   robots: { index: false, follow: false },
 };
 
