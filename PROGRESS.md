@@ -1,15 +1,15 @@
 # Progress: update after each working session
 Project: Maison Ember, by Sikder Creative Agency
-State: **Phase 7 orders and guest accounts built and tested locally.** Nothing is hosted or deployed.
+State: **Phase 8 till and kitchen built and tested locally.** Nothing is hosted or deployed.
 Current gate: none. The owner approved all remaining phases on 25 Dec 2026. Image rights are still to be confirmed.
 Branch: `claude/wonderful-newton-db0flv` (check `git log` for the latest commit). No `main` branch exists yet.
 Approved phases: all, 0 to 14 (owner, 25 Dec 2026). Each phase still needs its tests, evidence and report.
-Architecture ADRs: 001–014 accepted.
+Architecture ADRs: 001–015 accepted.
 Asset register: A21 and A22 made, awaiting approval; 18 photographs reviewed, rights to publish not confirmed.
 
 ## Latest session, 26 Dec 2026
-- Changes: pickup and table orders priced by the server, order tracking, staff orders page, table codes, guest accounts with visits and saved details.
-- Tests and results: see `docs/reports/PHASE-07.md`.
+- Changes: till with bills, split and simulated payments, refunds and receipts; kitchen tickets.
+- Tests and results: see `docs/reports/PHASE-08.md`.
 - After changing a migration, run `npm run db:types` and commit its output as it is. CI compares it.
 - Start locally: `npm run db:start`, then `npm run test:db` and `npm run test:e2e:backend`. Both reset the local database.
 - In the cloud container: start Docker first, and set `CHROMIUM_PATH=/opt/pw-browsers/chromium`.
@@ -29,3 +29,4 @@ Asset register: A21 and A22 made, awaiting approval; 18 photographs reviewed, ri
 | 25 Dec 2026 | 5 | P02, P09 in progress | 56 unit, 284 browser, 130 database, 22 connected | Image rights | Phase 6 |
 | 25 Dec 2026 | 6 | P04–P08 in progress | 62 unit, 316 browser, 162 database, 31 connected | Image rights | Phase 7 |
 | 26 Dec 2026 | 7 | P12, P13 in progress | 69 unit, 324 browser, 189 database, 40 connected | Image rights | Phase 8 |
+| 26 Dec 2026 | 8 | P14, P15 in progress | 73 unit, 356 browser, 205 database, 46 connected | Image rights | Phase 9 |

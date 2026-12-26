@@ -1,5 +1,5 @@
 # Requirements traceability
-Updated: 25 Dec 2026, Phase 5. **No feature is complete.** Accounts, restaurants, staff, menus and website content work on a local backend; nothing is hosted. Status values: planned, in progress, passed, blocked.
+Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on a local backend; nothing is hosted. Status values: planned, in progress, passed, blocked.
 "Limitations" records known constraints now, so they are not discovered at release.
 
 ## Features
@@ -17,9 +17,9 @@ Updated: 25 Dec 2026, Phase 5. **No feature is complete.** Accounts, restaurants
 | P10 | Auth | 3-4 | `/account/*`, `/auth/callback/`, `/admin/access/`; auth | Q15 Q16 Q17 | In progress | [Phase 3](reports/PHASE-03.md) | Hosted signup email needs mail provider |
 | P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | In progress | [Phase 4](reports/PHASE-04.md), [Phase 5](reports/PHASE-05.md) | Core only; other modules follow |
 | P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Email accounts tested locally only. Vouchers: Phase 10 |
-| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Kitchen: Phase 8. Stock: Phase 9. Payment: Phase 10 |
-| P14 | POS | 8 | `/staff/pos/`; pos | Q20 Q22 | Planned | - | Not a fiscal device |
-| P15 | KDS | 8 | `/staff/kitchen/`; kitchen | Q21 | Planned | - | - |
+| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Stock: Phase 9. Payment: Phase 10 |
+| P14 | POS | 8 | `/admin/pos/`; till | Q20 Q22 | In progress | [Phase 8](reports/PHASE-08.md) | Simulated payments. Not a fiscal device. Discounts: Phase 10 |
+| P15 | KDS | 8 | `/admin/kitchen/`; kitchen | Q21 | In progress | [Phase 8](reports/PHASE-08.md) | Asks every five seconds, no push |
 | P16 | Inventory | 9 | `/admin/inventory/`; inventory | Q23 Q24 Q25 | Planned | - | Needs real Postgres |
 | P17 | Suppliers | 9 | `/admin/suppliers/` | Q26 | Planned | - | No vendor integration |
 | P18 | Deposits | 10 | `/reservations/`, `/admin/payments/`; finance-demo | Q11 Q29 | Planned | - | Simulator only |
@@ -55,9 +55,9 @@ Updated: 25 Dec 2026, Phase 5. **No feature is complete.** Accounts, restaurants
 | Q17 | Guest token | 3, 6, 7 | Local pass | [Phase 3](reports/PHASE-03.md), [Phase 6](reports/PHASE-06.md), [Phase 7](reports/PHASE-07.md) |
 | Q18 | Cart quote | 7 | Local pass | [Phase 7](reports/PHASE-07.md). Promotions: Phase 10 |
 | Q19 | Online order | 7 | Local pass | [Phase 7](reports/PHASE-07.md) |
-| Q20 | POS order | 8 | Planned | - |
-| Q21 | Kitchen display | 8 | Planned | - |
-| Q22 | Split tender | 8, 10 | Planned | - |
+| Q20 | POS order | 8 | Local pass | [Phase 8](reports/PHASE-08.md) |
+| Q21 | Kitchen display | 8 | Local pass | [Phase 8](reports/PHASE-08.md) |
+| Q22 | Split tender | 8, 10 | Local pass for splitting; vouchers in Phase 10 | [Phase 8](reports/PHASE-08.md) |
 | Q23 | Inventory ledger | 9 | Planned | - |
 | Q24 | Concurrent stock | 9 | Planned | - |
 | Q25 | Cancel, void, waste | 9 | Planned | - |

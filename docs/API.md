@@ -76,6 +76,19 @@ Where a function takes `p_token`, a signed-in guest may send the ID of a record 
 | `set_order_status(...)` | `orders.write`; `kitchen.write` for cooking and ready; `branch.write` to cancel while cooking | One step at a time. Refusing or cancelling needs a reason |
 | `get_ordering(...)`, `save_ordering(...)`, `renew_table_code(...)` | `branch.write` | The rules and the table codes |
 
+### Till and kitchen
+| Function | Who | Effect |
+|---|---|---|
+| `get_till(p_location_id)`, `get_bill(p_bill_id)` | `orders.write` | Tables, open bills and today's closed ones; one bill with orders and payments |
+| `get_till_menu(...)`, `quote_till_order(...)` | `orders.write` | As for guests, also while online ordering is off |
+| `send_till_order(...)` | `orders.write` | Prices again, accepts the order and returns its bill. The same `p_key` returns the same bill |
+| `move_bill(p_bill_id, p_version, p_table_id)` | `orders.write` | To a table without an open bill |
+| `add_payment(...)` | `tender.write` | A simulated payment, up to what is due. `p_items` pays for chosen dishes. The same `p_key` counts once |
+| `refund_payment(...)` | `refund.write` | Up to what is left of one payment. Needs a reason |
+| `close_bill(p_bill_id, p_version)` | `tender.write` | When everything is paid and handed over. Finishes the orders |
+| `list_tickets(p_location_id)` | `kitchen.read` | Tickets with the server's time. No names, contacts or amounts |
+| `mark_dish(...)`, `dismiss_ticket(...)` | `kitchen.write` | Ticks a dish; puts away a cancelled ticket |
+
 ### Staff bookings and floor
 | Function | Who | Effect |
 |---|---|---|
