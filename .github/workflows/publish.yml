@@ -1,0 +1,60 @@
+name: Publish
+
+# Started by hand, from main only. It publishes the public site without a backend: no key, no
+# accounts and no bookings. See docs/adr/ADR-021-publishing.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  NEXT_PUBLIC_BASE_PATH: /Maison-Ember
+  NEXT_TELEMETRY_DISABLED: 1
+  DO_NOT_TRACK: 1
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: The photographs are approved and in the repository
+        run: test -f public/photos/A01-1200.avif && ! grep -q PENDING_RIGHTS assets/ASSET_REGISTER.csv
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - name: Build for the public address
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_ORIGIN: https://rimon-devop.github.io
+          NEXT_PUBLIC_PHOTOS: "on"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: out
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

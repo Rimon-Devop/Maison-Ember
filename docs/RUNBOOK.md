@@ -50,6 +50,14 @@ The site then asks this person to set up the second sign-in step.
 
 For a hosted project use `npx supabase db dump` for the structure and again with `--data-only` for the rows, and restore into a new project before you trust it. This has not been tried, because no hosted project exists.
 
+## Publish the public site
+1. Once: in the repository settings open Pages and choose **GitHub Actions** as the source.
+2. The photographs must be in the repository and marked as approved in `assets/ASSET_REGISTER.csv`.
+3. Open Actions, choose Publish, and run it on `main`. It tests first and stops if anything fails.
+4. Open the address it shows. Check a deep link, a wrong address, the menu, the films and the sitemap.
+
+This publishes no backend. For a hosted one, read ADR-010 and ADR-021 first.
+
 ## When something is wrong
 | What people see | First check |
 |---|---|
@@ -64,4 +72,4 @@ For a hosted project use `npx supabase db dump` for the structure and again with
 Create a new one in the Supabase dashboard, remove the old one, build and publish again, and read the activity list for that time. The publishable key is public by design. The secret key is not used by this site at all.
 
 ## Go back to an earlier version
-Run the publishing workflow for the last good version. Do not force-push.
+Undo the change with a new commit on `main` (`git revert`), then publish again. Do not force-push.
