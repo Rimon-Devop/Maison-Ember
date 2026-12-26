@@ -189,6 +189,17 @@ export type Database = {
         Args: { p_location_id: string; p_max: number; p_min: number; p_table_ids: string[] };
         Returns: string;
       };
+      adjust_stock: {
+        Args: {
+          p_ingredient_id: string;
+          p_key: string;
+          p_kind: string;
+          p_quantity: number;
+          p_reason: string;
+          p_unit: string;
+        };
+        Returns: undefined;
+      };
       block_tables: {
         Args: {
           p_from: string;
@@ -309,7 +320,9 @@ export type Database = {
           file: string;
         }[];
       };
+      get_purchases: { Args: { p_location_id: string }; Returns: Json };
       get_reservation: { Args: { p_reservation_id: string }; Returns: Json };
+      get_stock: { Args: { p_location_id: string }; Returns: Json };
       get_till: { Args: { p_location_id: string }; Returns: Json };
       get_till_menu: { Args: { p_location_id: string }; Returns: Json };
       invite_staff: {
@@ -377,6 +390,10 @@ export type Database = {
         }[];
       };
       list_messages: { Args: { p_location_id: string }; Returns: Json };
+      list_movements: {
+        Args: { p_before: number; p_ingredient_id: string; p_location_id: string };
+        Returns: Json;
+      };
       list_orders: { Args: { p_date: string; p_location_id: string }; Returns: Json };
       list_photos: {
         Args: { p_location_id: string };
@@ -491,6 +508,10 @@ export type Database = {
       publish_document: { Args: { p_document_id: string; p_version: number }; Returns: number };
       quote_order: { Args: { p_lines: Json; p_location_id: string }; Returns: Json };
       quote_till_order: { Args: { p_lines: Json; p_location_id: string }; Returns: Json };
+      receive_purchase: {
+        Args: { p_key: string; p_lines: Json; p_note: string; p_purchase_id: string };
+        Returns: undefined;
+      };
       refund_payment: {
         Args: { p_amount: number; p_key: string; p_payment_id: string; p_reason: string };
         Returns: undefined;
@@ -518,6 +539,18 @@ export type Database = {
       save_document: {
         Args: { p_content: Json; p_document_id: string; p_version: number };
         Returns: undefined;
+      };
+      save_ingredient: {
+        Args: {
+          p_archived: boolean;
+          p_ingredient_id: string;
+          p_location_id: string;
+          p_name: string;
+          p_threshold: number;
+          p_unit: string;
+          p_version: number;
+        };
+        Returns: string;
       };
       save_location_details: {
         Args: {
@@ -559,6 +592,22 @@ export type Database = {
         Args: { p_guests: number; p_location_id: string; p_note: string };
         Returns: undefined;
       };
+      save_purchase: {
+        Args: {
+          p_expected_on: string;
+          p_lines: Json;
+          p_location_id: string;
+          p_note: string;
+          p_purchase_id: string;
+          p_supplier_id: string;
+          p_version: number;
+        };
+        Returns: string;
+      };
+      save_recipe: {
+        Args: { p_item_id: string; p_lines: Json; p_location_id: string; p_number: number };
+        Returns: undefined;
+      };
       save_service_hours: {
         Args: {
           p_hours: Json;
@@ -569,6 +618,19 @@ export type Database = {
           p_version: number;
         };
         Returns: undefined;
+      };
+      save_supplier: {
+        Args: {
+          p_active: boolean;
+          p_email: string;
+          p_location_id: string;
+          p_name: string;
+          p_note: string;
+          p_phone: string;
+          p_supplier_id: string;
+          p_version: number;
+        };
+        Returns: string;
       };
       save_table: {
         Args: {
@@ -645,6 +707,10 @@ export type Database = {
       };
       set_photo_status: {
         Args: { p_location_id: string; p_photo_id: string; p_status: string };
+        Returns: undefined;
+      };
+      set_purchase_status: {
+        Args: { p_purchase_id: string; p_status: string; p_version: number };
         Returns: undefined;
       };
       set_reservation_status: {

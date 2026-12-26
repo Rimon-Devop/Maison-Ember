@@ -16,7 +16,10 @@
     "shadow_port": 54320,
     "major_version": 17,
     "migrations": { "enabled": true },
-    "seed": { "enabled": true, "sql_paths": ["./seed.sql", "./seed-content.sql"] },
+    "seed": {
+      "enabled": true,
+      "sql_paths": ["./seed.sql", "./seed-content.sql", "./seed-stock.sql"],
+    },
   },
 
   // Services this phase does not use stay off, which keeps the exposed surface small.
