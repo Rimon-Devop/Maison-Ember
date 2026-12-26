@@ -1,12 +1,12 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const [folder, group] = process.argv.slice(2);
-if (!folder || !["accounts", "content", "bookings"].includes(group))
+if (!folder || !["accounts", "content", "bookings", "orders"].includes(group))
   throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
 
@@ -34,6 +34,7 @@ try {
   if (group === "accounts") await accounts(page, capture);
   if (group === "content") await content(page, capture);
   if (group === "bookings") await bookings(page, capture);
+  if (group === "orders") await orders(page, capture);
 } finally {
   await browser?.close();
   server.kill();
@@ -214,4 +215,68 @@ async function bookings(page, capture) {
   await page.goto(`${origin}/admin/settings/`);
   await page.getByRole("button", { name: "Add the closure" }).waitFor();
   await capture("staff-settings");
+}
+
+async function orders(page, capture) {
+  const docket = page.getByRole("region", { name: "Your order" });
+  const details = async () => {
+    await page.getByLabel("Name", { exact: true }).fill("Ines Moreau");
+    await page.getByLabel(/^These details are invented/).check();
+  };
+  await page.goto(`${origin}/order/?location=london`);
+  await page.getByRole("button", { name: "Add Hearth bread" }).waitFor();
+  await capture("order-empty");
+  await page.getByRole("button", { name: "Add Hearth bread" }).click();
+  await page.getByRole("button", { name: "Add Ember-roasted beetroot" }).click();
+  await page
+    .getByRole("button", { name: /^Choose for/ })
+    .first()
+    .click();
+  await docket.getByText("Total", { exact: true }).waitFor();
+  await capture("order-menu");
+  await docket.getByRole("link", { name: /^Continue with/ }).click();
+  await page.getByLabel("Pickup day").selectOption({ index: 6 });
+  await page.getByRole("radio").nth(5).check();
+  await details();
+  await page.getByLabel("Email").fill("ines.moreau@example.invalid");
+  await capture("order-checkout");
+  await page.getByRole("button", { name: /^Place the order/ }).click();
+  await page.getByRole("heading", { name: "Your order is with the restaurant" }).waitFor();
+  await capture("order-sent");
+
+  await startDemo(page);
+  await page.goto(`${origin}/admin/orders/`);
+  await page
+    .getByRole("button", { name: /^Accept/ })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /^Start cooking/ })
+    .first()
+    .waitFor();
+  await capture("staff-orders");
+  await page.getByRole("region", { name: "In the kitchen" }).getByRole("button").first().click();
+  await page.getByRole("dialog").getByRole("heading", { name: "History" }).waitFor();
+  await capture("staff-order");
+  await page.goto(`${origin}/admin/ordering/`);
+  const card = page.getByRole("link", { name: /^Open the menu for table F1/ });
+  await card.waitFor();
+  await capture("staff-ordering");
+  await page.goto(new URL(await card.getAttribute("href"), origin).href);
+  await page.getByRole("button", { name: "Add Hearth bread" }).click();
+  await docket.getByText("Total", { exact: true }).waitFor();
+  await capture("table-menu");
+  await docket.getByRole("link", { name: /^Continue with/ }).click();
+  await details();
+  await page.getByRole("button", { name: /^Place the order/ }).click();
+  await page.getByRole("heading", { name: "Your order is with the restaurant" }).waitFor();
+  await page.goto(`${origin}/admin/orders/`);
+  const row = page.getByRole("listitem").filter({ hasText: "Ines Moreau" });
+  for (const step of ["Accept", "Start cooking"]) {
+    await row.getByRole("button", { name: new RegExp(`^${step}`) }).click();
+  }
+  await row.getByRole("button", { name: /^Mark as ready/ }).waitFor();
+  await page.goto(`${origin}/order/status/`);
+  await page.getByRole("heading", { name: "Your order is being cooked" }).waitFor();
+  await capture("table-progress");
 }

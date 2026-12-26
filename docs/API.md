@@ -54,6 +54,28 @@ All calls need the publishable key. The two public views, `get_photo` and the gu
 | `join_waitlist(...)`, `open_waitlist(p_token)`, `accept_offer(p_token)`, `leave_waitlist(p_token)` | The waitlist, with its own private link |
 | `send_event_inquiry(...)`, `send_message(...)` | Stored for the restaurant's staff |
 
+### Guest orders and accounts
+| Function | Effect |
+|---|---|
+| `order_menu(p_location_id)` | The published menu with dish IDs and what is sold out |
+| `quote_order(p_location_id, p_lines)` | Prices the lines. Returns `problems`, or totals with a `quote` fingerprint. No price is accepted |
+| `find_pickup_times(p_location_id, p_date)` | Pickup times for today and the next seven days |
+| `open_table(p_code)` | The table behind a printed code, or nothing |
+| `place_order(...)` | Prices again and refuses with `quote_changed` if anything differs from `p_quote`. The same `p_key` returns the same order. 20 an hour per network, or 30 an hour per table |
+| `open_order(p_token)`, `cancel_order(p_token, p_version)` | The order behind a private link. Cancelling works until staff answer |
+| `claim_link(p_token)` | Adds a booking or an order to the signed-in guest's account. Only the link counts, never a matching email address |
+| `my_visits()`, `my_preferences()`, `save_preferences(...)` | The guest's own records |
+| `delete_my_account()` | Deletes the sign-in and erases contact details. Refused while a booking or an order is open, and for staff |
+
+Where a function takes `p_token`, a signed-in guest may send the ID of a record in their own account instead.
+
+### Orders for staff
+| Function | Who | Effect |
+|---|---|---|
+| `list_orders(...)`, `get_order(...)` | `orders.write` | Open orders, and the closed ones of a day |
+| `set_order_status(...)` | `orders.write`; `kitchen.write` for cooking and ready; `branch.write` to cancel while cooking | One step at a time. Refusing or cancelling needs a reason |
+| `get_ordering(...)`, `save_ordering(...)`, `renew_table_code(...)` | `branch.write` | The rules and the table codes |
+
 ### Staff bookings and floor
 | Function | Who | Effect |
 |---|---|---|
@@ -77,6 +99,6 @@ Every save that takes `p_version` is refused if the record changed since that ve
 | 401 | `sign_in_required` |
 | 403 | `forbidden`, `confirmed_email_required` |
 | 404 | `not_found`, `no_demo`. A branch you cannot access looks the same as one that does not exist |
-| 409 | `changed_elsewhere`, `no_table`, `limit_reached`, `not_allowed`, `not_ready` |
+| 409 | `changed_elsewhere`, `no_table`, `limit_reached`, `not_allowed`, `not_ready`, `quote_changed` |
 | 429 | `rate_limited` with `Retry-After`, `demo_limit` |
 | 503 | `demo_full`, `unavailable` |

@@ -16,8 +16,8 @@ Updated: 25 Dec 2026, Phase 5. **No feature is complete.** Accounts, restaurants
 | P09 | CMS | 5 | `/admin/cms/`; cms | Q14 Q33 | In progress | [Phase 5](reports/PHASE-05.md) | Metadata needs rebuild |
 | P10 | Auth | 3-4 | `/account/*`, `/auth/callback/`, `/admin/access/`; auth | Q15 Q16 Q17 | In progress | [Phase 3](reports/PHASE-03.md) | Hosted signup email needs mail provider |
 | P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | In progress | [Phase 4](reports/PHASE-04.md), [Phase 5](reports/PHASE-05.md) | Core only; other modules follow |
-| P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | Planned | - | Email accounts tested locally only |
-| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | Planned | - | Stock dishes gated to Phase 9 |
+| P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Email accounts tested locally only. Vouchers: Phase 10 |
+| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Kitchen: Phase 8. Stock: Phase 9. Payment: Phase 10 |
 | P14 | POS | 8 | `/staff/pos/`; pos | Q20 Q22 | Planned | - | Not a fiscal device |
 | P15 | KDS | 8 | `/staff/kitchen/`; kitchen | Q21 | Planned | - | - |
 | P16 | Inventory | 9 | `/admin/inventory/`; inventory | Q23 Q24 Q25 | Planned | - | Needs real Postgres |
@@ -52,9 +52,9 @@ Updated: 25 Dec 2026, Phase 5. **No feature is complete.** Accounts, restaurants
 | Q14 | Menu CMS | 5 | Local pass | [Phase 5](reports/PHASE-05.md) |
 | Q15 | Role authorization | 3, 4 | Local pass; new modules add tests | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md) |
 | Q16 | RLS and forged IDs | 3, 4 | Local pass; new tables add tests | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md) |
-| Q17 | Guest token | 3, 6, 7 | In progress | [Phase 3](reports/PHASE-03.md), [Phase 6](reports/PHASE-06.md) |
-| Q18 | Cart quote | 7 | Planned | - |
-| Q19 | Online order | 7 | Planned | - |
+| Q17 | Guest token | 3, 6, 7 | Local pass | [Phase 3](reports/PHASE-03.md), [Phase 6](reports/PHASE-06.md), [Phase 7](reports/PHASE-07.md) |
+| Q18 | Cart quote | 7 | Local pass | [Phase 7](reports/PHASE-07.md). Promotions: Phase 10 |
+| Q19 | Online order | 7 | Local pass | [Phase 7](reports/PHASE-07.md) |
 | Q20 | POS order | 8 | Planned | - |
 | Q21 | Kitchen display | 8 | Planned | - |
 | Q22 | Split tender | 8, 10 | Planned | - |
