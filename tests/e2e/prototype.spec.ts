@@ -2,58 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import jsQR from "jsqr";
 import { PNG } from "pngjs";
 import { expect, test, type Page } from "@playwright/test";
+import { ROUTES, TIMES } from "./routes";
 
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
-const TIMES = "reservations/?location=paris&guests=3&date=2027-01-14";
-const ROUTES = [
-  "",
-  "menu/",
-  "menu/paris/",
-  "menu/restaurant/?slug=unknown",
-  "experience/",
-  "gallery/",
-  "locations/",
-  "location/amsterdam/",
-  "location/?slug=london",
-  "location/?slug=unknown",
-  "private-dining/",
-  "contact/",
-  "policies/",
-  "qr-menu/paris/",
-  "qr-menu/restaurant/?slug=unknown",
-  "order/",
-  "order/status/",
-  "account/",
-  "manage-booking/",
-  "reservations/",
-  TIMES,
-  "admin/",
-  "admin/access/",
-  "admin/locations/",
-  "admin/settings/",
-  "admin/menu/",
-  "admin/cms/",
-  "admin/staff/",
-  "admin/activity/",
-  "admin/reservations/",
-  "admin/floor/",
-  "admin/waitlist/",
-  "admin/events/",
-  "admin/orders/",
-  "admin/ordering/",
-  "admin/pos/",
-  "admin/kitchen/",
-  "admin/payments/",
-  "admin/notifications/",
-  "admin/analytics/",
-  "admin/offers/",
-  "admin/inventory/",
-  "admin/suppliers/",
-  "auth/invite/",
-  "account/register/",
-  "account/reset/",
-  "auth/callback/",
-];
 
 // A Wednesday, so date rules give the same answer whenever the suite runs.
 async function freezeTime(page: Page) {
