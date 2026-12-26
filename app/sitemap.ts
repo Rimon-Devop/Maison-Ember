@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/private-dining/",
     "/reservations/",
     "/order/",
+    "/demo/",
     "/contact/",
     "/policies/",
   ].map((path) => ({ url: publicAddress(path) }));

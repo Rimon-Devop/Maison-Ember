@@ -34,6 +34,7 @@ const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
       ["/contact/", msg("Contact and questions")],
       ["/policies/", msg("Policies")],
       ["/admin/access/", msg("Staff area")],
+      ["/demo/", msg("Behind the scenes")],
     ],
   },
 ];

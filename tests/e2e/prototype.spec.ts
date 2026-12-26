@@ -309,3 +309,25 @@ test("every page has its own title and description", async ({ page }) => {
     seen.set(key, route);
   }
 });
+
+test("the films, their captions and their pictures are part of the site", async ({
+  page,
+  request,
+}) => {
+  await page.goto("demo/");
+  const films = await page
+    .locator("video")
+    .evaluateAll((all) =>
+      all.map((film) => [
+        (film as HTMLVideoElement).poster,
+        film.querySelector("source")!.src,
+        film.querySelector("track")!.src,
+      ]),
+    );
+  expect(films).toHaveLength(2);
+  for (const address of films.flat()) {
+    expect((await request.get(address)).status(), address).toBe(200);
+  }
+  const captions = await (await request.get(films[0]![2]!)).text();
+  expect(captions).toMatch(/^WEBVTT\n/);
+});

@@ -33,7 +33,8 @@ for (const route of PUBLIC) {
       await page.keyboard.press("Tab");
       const stop = await page.evaluate(() => {
         const node = document.activeElement as HTMLElement | null;
-        if (!node || node === document.body) return null;
+        // The buttons of a film belong to the browser.
+        if (!node || node === document.body || node.tagName === "VIDEO") return null;
         node.dataset.stop ??= String(document.querySelectorAll("[data-stop]").length);
         const box = node.getBoundingClientRect();
         const style = getComputedStyle(node);

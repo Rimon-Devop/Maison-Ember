@@ -62,6 +62,11 @@ export function StaffWorkspace({ children }: { children: ReactNode }) {
       <p className="mt-4 max-w-[60ch] border-l-3 border-ember pl-4">
         The staff area is not connected in this copy of the site, so nobody can sign in here.
       </p>
+      <p className="mt-4">
+        <Link href="/demo/" className="link">
+          Watch the staff area at work
+        </Link>
+      </p>
     </Frame>
   );
 }

@@ -29,9 +29,6 @@ export function Overview() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-stone">
-              Tools for vouchers and reports arrive in later phases.
-            </p>
           </Panel>
         </div>
         {demo && <DemoControls key={`${branch.slug}-${branch.role}`} />}

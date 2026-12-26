@@ -26,6 +26,7 @@ const routes = {
   locations: "/locations/",
   location: "/location/london/",
   "private-dining": "/private-dining/",
+  demo: "/demo/",
   contact: "/contact/",
   policies: "/policies/",
   "qr-menu": "/qr-menu/",

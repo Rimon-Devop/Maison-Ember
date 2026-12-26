@@ -12,6 +12,7 @@ export const ROUTES = [
   "location/?slug=london",
   "location/?slug=unknown",
   "private-dining/",
+  "demo/",
   "contact/",
   "policies/",
   "qr-menu/paris/",
