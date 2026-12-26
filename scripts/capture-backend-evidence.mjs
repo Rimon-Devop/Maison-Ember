@@ -1,12 +1,12 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const [folder, group] = process.argv.slice(2);
-if (!folder || !["accounts", "content", "bookings", "orders"].includes(group))
+if (!folder || !["accounts", "content", "bookings", "orders", "till"].includes(group))
   throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
 
@@ -35,6 +35,7 @@ try {
   if (group === "content") await content(page, capture);
   if (group === "bookings") await bookings(page, capture);
   if (group === "orders") await orders(page, capture);
+  if (group === "till") await till(page, capture);
 } finally {
   await browser?.close();
   server.kill();
@@ -279,4 +280,51 @@ async function orders(page, capture) {
   await page.goto(`${origin}/order/status/`);
   await page.getByRole("heading", { name: "Your order is being cooked" }).waitFor();
   await capture("table-progress");
+}
+
+async function till(page, capture) {
+  const table = (code) => page.getByRole("button", { name: new RegExp(`^${code} `) });
+  await startDemo(page);
+  await page.goto(`${origin}/admin/orders/`);
+  await page
+    .getByRole("button", { name: /^Accept/ })
+    .first()
+    .click();
+  await page.goto(`${origin}/admin/pos/`);
+  await table("T1").click();
+  await page.getByRole("button", { name: /^Hearth bread/ }).click();
+  await page.getByRole("button", { name: /^Hearth bread/ }).click();
+  await page.getByRole("button", { name: /^Ember-roasted beetroot/ }).click();
+  await page.getByLabel("Guests, optional").fill("3");
+  await page.getByRole("button", { name: "Send 3 dishes to the kitchen" }).waitFor();
+  await capture("till-new-order");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Send 3 dishes to the kitchen" }).click();
+  await page.getByText("3 dishes sent to the kitchen.").waitFor();
+  await page.getByText("Equal shares").click();
+  await page.getByRole("button", { name: /^Record £.* by card$/ }).click();
+  await page.getByText(/recorded as paid by card/).waitFor();
+  await page.getByText("Cash", { exact: true }).click();
+  await page.getByLabel("Cash received, optional").fill("20");
+  await capture("till-bill");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "All tables" }).click();
+  await table("T1").waitFor();
+  await capture("till-tables");
+  await page.goto(`${origin}/admin/kitchen/`);
+  await page.getByText("Table T1").waitFor();
+  await page
+    .getByRole("region", { name: /^Cooking/ })
+    .getByRole("checkbox")
+    .first()
+    .check();
+  await capture("kitchen");
+  await page.getByRole("button", { name: /^Ready, Table F2/ }).click();
+  await page.getByRole("button", { name: /^Served, Table F2/ }).click();
+  await page.goto(`${origin}/admin/pos/`);
+  await table("F2").click();
+  await page.getByRole("button", { name: /^Record £.* by card$/ }).click();
+  await page.getByRole("button", { name: "Close the bill" }).click();
+  await page.getByRole("heading", { name: "Receipt, Table F2" }).waitFor();
+  await capture("till-receipt");
 }
