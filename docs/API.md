@@ -133,6 +133,14 @@ A job in the database writes the messages. No function starts it. Send `accept-l
 
 Accepting an order takes stock and fails with `out_of_stock` if there is too little. The message names what is missing.
 
+### Reports
+| Function | Who | Effect |
+|---|---|---|
+| `get_report(p_from, p_to, p_location_id or p_currency)` | `reports.read` | Totals, days, restaurants, peak times, orders, payments, dishes and stock. At most 92 days. A currency means every restaurant with that currency in which the person has the right |
+| `export_report(p_table, ...)` | `reports.read` | CSV text of `days`, `dishes` or `stock`. Each export is recorded |
+
+`occupancy`, `cancelRate` and `average` are `null` when there is nothing to divide by. A text cell that starts like a formula gets an apostrophe in front.
+
 ### Staff bookings and floor
 | Function | Who | Effect |
 |---|---|---|

@@ -27,7 +27,7 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | P20 | Promotions | 10 | `/admin/offers/`, `/order/` | Q28 | In progress | [Phase 10](reports/PHASE-10.md) | No stacking |
 | P21 | Notifications | 11 | `/admin/notifications/`; worker | Q30 | In progress | [Phase 11](reports/PHASE-11.md) | Capture only |
 | P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | In progress | [Phase 11](reports/PHASE-11.md) | Dutch is an unreviewed draft |
-| P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | Planned | - | Currencies kept separate |
+| P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | In progress | [Phase 12](reports/PHASE-12.md) | Currencies kept separate |
 | P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | In progress | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md), [Phase 6](reports/PHASE-06.md) | - |
 | P25 | Portfolio | 14 | README, case study, `/demo/` | Q40 Q41 Q42 | Planned | - | Deployment needs approval |
 | P26 | Automation demo | 11 | optional n8n export | Q30 | In progress | [Phase 11](reports/PHASE-11.md) | Run once in n8n 1.123. Sample data only |
@@ -67,7 +67,7 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | Q29 | Sandbox payments | 10 | Local pass with the simulator; no provider account | [Phase 10](reports/PHASE-10.md) |
 | Q30 | Notifications | 11 | Local pass | [Phase 11](reports/PHASE-11.md) |
 | Q31 | Language | 11 | Local pass | [Phase 11](reports/PHASE-11.md) |
-| Q32 | Analytics | 12 | Planned | - |
+| Q32 | Analytics | 12 | Local pass | [Phase 12](reports/PHASE-12.md) |
 | Q33 | Roles and uploads | 5 | Local pass | [Phase 5](reports/PHASE-05.md) |
 | Q34 | Abuse, secrets, security | 3-13 | In progress | [Phase 3](reports/PHASE-03.md), [Phase 6](reports/PHASE-06.md) |
 | Q35 | Demo isolation | 4, 13 | Local pass; hosted check in 13 | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md) |
@@ -98,7 +98,7 @@ All controls are re-tested in Phase 13.
 | SEC12 | Capture-only outbox | 11 | Planned | - |
 | SEC13 | Media upload | 5 | Local pass | [Phase 5](reports/PHASE-05.md) |
 | SEC14 | Privacy and retention | 3, 6 | In progress | [Phase 3](reports/PHASE-03.md) |
-| SEC15 | CSV export | 12 | Planned | - |
+| SEC15 | CSV export | 12 | Local pass | [Phase 12](reports/PHASE-12.md) |
 | SEC16 | Audit | 3, 4 | In progress | [Phase 3](reports/PHASE-03.md) |
 | SEC17 | Demo session isolation | 3-4 | In progress | [Phase 3](reports/PHASE-03.md) |
 | SEC18 | Dependencies and CI | 1, 3 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 3](reports/PHASE-03.md) |
