@@ -151,6 +151,7 @@ test("browser roles can run only the listed functions", async () => {
     "api.get_document",
     "api.get_floor",
     "api.get_location",
+    "api.get_notifications",
     "api.get_offers",
     "api.get_order",
     "api.get_ordering",
@@ -211,6 +212,7 @@ test("browser roles can run only the listed functions", async () => {
     "api.renew_table_code",
     "api.reset_demo",
     "api.restore_document",
+    "api.retry_notification",
     "api.revoke_invitation",
     "api.save_area",
     "api.save_deposit",
@@ -233,6 +235,7 @@ test("browser roles can run only the listed functions", async () => {
     "api.set_location_status",
     "api.set_manual_confirmation",
     "api.set_message_status",
+    "api.set_notifications_failing",
     "api.set_order_status",
     "api.set_payment_scenario",
     "api.set_photo_status",
@@ -272,8 +275,11 @@ test("the cleanup jobs are scheduled", async () => {
   expect(rows).toEqual([
     { jobname: "erase-old-contacts", schedule: "37 3 * * *", active: true },
     { jobname: "expire-holds", schedule: "* * * * *", active: true },
+    { jobname: "plan-summaries", schedule: "*/5 * * * *", active: true },
     { jobname: "purge-expired-demos", schedule: "*/10 * * * *", active: true },
     { jobname: "purge-old-invitations", schedule: "17 3 * * *", active: true },
+    { jobname: "purge-old-messages", schedule: "47 3 * * *", active: true },
     { jobname: "read-payment-answers", schedule: "* * * * *", active: true },
+    { jobname: "run-messages", schedule: "* * * * *", active: true },
   ]);
 });

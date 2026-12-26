@@ -320,6 +320,10 @@ export type Database = {
           version: number;
         }[];
       };
+      get_notifications: {
+        Args: { p_before?: number; p_location_id: string; p_status?: string };
+        Returns: Json;
+      };
       get_offers: { Args: { p_location_id: string }; Returns: Json };
       get_order: { Args: { p_order_id: string }; Returns: Json };
       get_ordering: { Args: { p_location_id: string }; Returns: Json };
@@ -564,6 +568,10 @@ export type Database = {
         Args: { p_document_id: string; p_number: number; p_version: number };
         Returns: number;
       };
+      retry_notification: {
+        Args: { p_location_id: string; p_message_id: number };
+        Returns: string;
+      };
       revoke_invitation: {
         Args: { p_invitation_id: string; p_location_id: string };
         Returns: undefined;
@@ -761,6 +769,10 @@ export type Database = {
       };
       set_message_status: {
         Args: { p_location_id: string; p_message_id: string; p_status: string; p_version: number };
+        Returns: undefined;
+      };
+      set_notifications_failing: {
+        Args: { p_failing: boolean; p_location_id: string };
         Returns: undefined;
       };
       set_order_status: {
