@@ -25,7 +25,7 @@ Goal: publish the site and hand the project over.
 |---|---|
 | A guest who chose a restaurant on the home page before its scripts had loaded was switched back to London. A test in Safari's engine failed because of it, in two of four runs | The choice is kept. A new test slows the scripts down to prove it |
 | Opening a demo took longer with each open demo: from 1.0 to over 2 seconds after a dozen. Each stock change looked at the dishes of all restaurants | Only the dishes concerned are looked at. It takes 0.7 seconds, also with 28 open demos. A new test counts the work |
-| CI could not start the database once, because the runner had used its port | The ports are reserved |
+| CI could not start the database twice, because the runner had used one of its ports | The ports are reserved before the tests begin |
 
 The run with photographs came before the first fix, so it counts 496.
 
