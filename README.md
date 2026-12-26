@@ -5,6 +5,7 @@ Maison Ember is a fictional restaurant. No real booking, order or payment is pos
 
 ![The home page](docs/evidence/phase-14/home-1440.png)
 
+- **Live site: https://rimon-devop.github.io/Maison-Ember/** It has no backend, so forms are switched off and say so
 - [Case study](docs/CASE-STUDY.md): the problem, the hard parts, the tests and the limits
 - Films: [the staff area](public/recordings/house.mp4) and [a guest on a phone](public/recordings/phone.mp4), with a [walkthrough](docs/WALKTHROUGH.md)
 - [Runbook](docs/RUNBOOK.md): start, test, back up, restore
@@ -20,7 +21,7 @@ Maison Ember is a fictional restaurant. No real booking, order or payment is pos
 ![Reports for one restaurant](docs/evidence/phase-12/reports-1440.png)
 
 ## State
-**It works and is tested on a local database. Nothing is hosted yet.** Tests on 26 December 2026: 90 unit, over 480 browser, 284 database and 63 connected. See [Phase 13](docs/reports/PHASE-13.md), the [security review](docs/SECURITY-REVIEW.md) and the [requirements](docs/TRACEABILITY.md).
+**The public site is live. Bookings, orders and the staff area work and are tested on a local database, which is not hosted.** Tests on 26 December 2026: 90 unit, over 480 browser, 284 database and 63 connected. See [Phase 13](docs/reports/PHASE-13.md), the [security review](docs/SECURITY-REVIEW.md) and the [requirements](docs/TRACEABILITY.md).
 
 The photographs are computer-generated concept images. They do not show a real venue or real food. Their origin is in the [register](assets/ASSET_REGISTER.csv).
 

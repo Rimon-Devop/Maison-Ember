@@ -1,5 +1,5 @@
 # ADR-021: Publishing
-Status: **accepted under the owner's permission of 25 Dec 2026**. Nothing is published yet.
+Status: **accepted under the owner's permission of 25 Dec 2026**. First published on 26 Dec 2026: https://rimon-devop.github.io/Maison-Ember/
 
 ## Decisions
 1. **The first public version has no backend.** A hosted database needs the owner's own Supabase account and the checks in ADR-010. Until then forms are switched off and say so, and two films on `/demo/` show the software at work.

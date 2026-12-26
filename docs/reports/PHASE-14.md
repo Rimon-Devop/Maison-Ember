@@ -1,7 +1,7 @@
 # Phase 14 report: 26 December 2026
 ## Scope and status
 Goal: publish the site and hand the project over.
-**Everything is ready to publish. Nothing is published yet**, because the last step belongs to the owner. There is no public address to report.
+**The public site is live: https://rimon-devop.github.io/Maison-Ember/** It has no backend, so bookings, orders and the staff area are shown only in the films.
 
 ## What is ready
 | Item | Where |
@@ -36,14 +36,20 @@ Screenshots: [docs/evidence/phase-14](../evidence/phase-14).
 ## The photographs
 On 26 December 2026 the owner confirmed that Muse's terms allow the 18 images in public. This is the owner's statement; the terms were not found online. The images are now in the repository and in every build. The footer says that they are computer-generated and show no real venue.
 
-## Still needed from the owner
-In the repository settings, under Pages, choose **GitHub Actions** as the source. Then run Publish on `main`.
+## Checked on the public address
+| Check | Result |
+|---|---|
+| 17 pages at 390 and 1440 pixels: errors, broken images, sideways scrolling, automatic accessibility check | No fault |
+| Deep links, wrong addresses, the way back, Dutch after a reload | Work. A wrong address gives the page "This page does not exist" with code 404 |
+| Home page to the booking page | The restaurant, guests and date arrive |
+| Requests to other sites | None |
+| Films, captions, sitemap with 16 pages | Served. The films were not played in a browser |
+| Headers | HTTPS is forced. Files are kept for ten minutes. GitHub Pages cannot forbid framing (ADR-006) |
 
 ## Not done
 | Part | Why |
 |---|---|
 | A public demo with bookings and the staff area | Needs the owner's Supabase account and the hosted checks in ADR-010 |
-| Checks on the public address: headers, deep links, old copies in the cache | Only possible after publishing |
 | A checked Dutch translation | Needs a Dutch speaker |
 
 No critical or high security finding is known. The limits are listed in the [security review](../SECURITY-REVIEW.md).

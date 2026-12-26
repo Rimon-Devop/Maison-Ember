@@ -1,5 +1,5 @@
 # Requirements traceability
-Updated: 26 Dec 2026, Phase 14. "Local pass" means that it works and is tested on a local backend. Nothing is hosted, so nothing is marked as passed. Status values: planned, in progress, local pass, passed, blocked.
+Updated: 26 Dec 2026, Phase 14. "Local pass" means that it works and is tested on a local backend. Only the public site without a backend is hosted. Status values: planned, in progress, local pass, passed, blocked.
 "Limitations" records known constraints now, so they are not discovered at release.
 
 ## Features
@@ -29,7 +29,7 @@ Updated: 26 Dec 2026, Phase 14. "Local pass" means that it works and is tested o
 | P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | In progress | [Phase 11](reports/PHASE-11.md) | Dutch is an unreviewed draft |
 | P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | Local pass | [Phase 12](reports/PHASE-12.md) | Currencies kept separate |
 | P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | Local pass | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md), [Phase 6](reports/PHASE-06.md), [Phase 13](reports/PHASE-13.md) | - |
-| P25 | Portfolio | 14 | README, case study, `/demo/` | Q40 Q41 Q42 | In progress | [Phase 14](reports/PHASE-14.md) | Deployment needs approval |
+| P25 | Portfolio | 14 | README, case study, `/demo/` | Q40 Q41 Q42 | Passed | [Phase 14](reports/PHASE-14.md) | Public site only; the backend is not hosted |
 | P26 | Automation demo | 11 | optional n8n export | Q30 | Local pass | [Phase 11](reports/PHASE-11.md) | Run once in n8n 1.123. Sample data only |
 | P27 | Operational reliability | all | cross-cutting | Q01-42 as applicable, Q36 Q37 | Local pass | [Phase 13](reports/PHASE-13.md) | - |
 
@@ -75,9 +75,9 @@ Updated: 26 Dec 2026, Phase 14. "Local pass" means that it works and is tested o
 | Q37 | Migration and restore | 3, 13 | Local pass | [Phase 3](reports/PHASE-03.md), [Phase 13](reports/PHASE-13.md) |
 | Q38 | Accessibility | 1-13 | Local pass | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md), [Phase 3](reports/PHASE-03.md), [Phase 13](reports/PHASE-13.md) |
 | Q39 | Performance and SEO | 2, 13 | Local pass | [Phase 2](reports/PHASE-02.md), [Phase 13](reports/PHASE-13.md) |
-| Q40 | Hosting and build | 2, 3, 14 | In progress | [Phase 2](reports/PHASE-02.md), [Phase 3](reports/PHASE-03.md), [Phase 14](reports/PHASE-14.md) |
+| Q40 | Hosting and build | 2, 3, 14 | Passed | [Phase 2](reports/PHASE-02.md), [Phase 3](reports/PHASE-03.md), [Phase 14](reports/PHASE-14.md) |
 | Q41 | End-to-end evidence | 13, 14 | Local pass | [Phase 13](reports/PHASE-13.md) |
-| Q42 | Release regression | 13, 14 | In progress | [Phase 14](reports/PHASE-14.md) |
+| Q42 | Release regression | 13, 14 | Passed | [Phase 14](reports/PHASE-14.md) |
 
 ## Security controls
 All controls were tested again in Phase 13.

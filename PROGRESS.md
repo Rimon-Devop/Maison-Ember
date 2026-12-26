@@ -1,7 +1,7 @@
 # Progress: update after each working session
 Project: Maison Ember, by Sikder Creative Agency
-State: **All phases built and tested locally. Ready to publish, not published.**
-Current gate: publishing. The owner must set Pages to GitHub Actions, then run Publish on `main`.
+State: **The public site is live at https://rimon-devop.github.io/Maison-Ember/, without a backend.** The connected system is tested locally.
+Current gate: none. Open: a hosted backend, a Dutch reviewer, tests on real devices.
 Branches: work on `claude/wonderful-newton-db0flv`; `main` holds the same tested state.
 Approved phases: all, 0 to 14 (owner, 25 Dec 2026). Each phase still needs its tests, evidence and report.
 Architecture ADRs: 001–021 accepted.
@@ -35,4 +35,4 @@ Asset register: A21 and A22 made, awaiting approval; 18 photographs approved, pu
 | 26 Dec 2026 | 11 | P21, P22, P26 in progress | 83 unit, 424 browser, 267 database, 60 connected | Image rights, Dutch reviewer | Phase 12 |
 | 26 Dec 2026 | 12 | P23 in progress | 87 unit, 432 browser, 277 database, 62 connected | Image rights, Dutch reviewer | Phase 13 |
 | 26 Dec 2026 | 13 | P24, P27 local pass | 90 unit, 485 browser, 283 database, 63 connected, 944 in other browsers | Image rights, Dutch reviewer | Phase 14 |
-| 26 Dec 2026 | 14 | P25 in progress | 90 unit, 497 browser, 284 database, 63 connected | Pages setting | Publish, then check the address |
+| 26 Dec 2026 | 14 | P25 in progress | 90 unit, 497 browser, 284 database, 63 connected | None | Hosted backend, if wanted |
