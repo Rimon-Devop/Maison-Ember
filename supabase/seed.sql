@@ -54,3 +54,7 @@ insert into app.table_group_members (location_id, group_id, table_id)
 select g.location_id, g.id, t.id from made g
 join app.dining_tables t on t.location_id = g.location_id
   and t.code = any (case g.max_guests when 4 then array['T5', 'T6'] else array['F4', 'F5'] end);
+
+-- Pickup and table orders. The rates are examples, not advice about real tax.
+update app.locations set takes_orders = true, table_orders = true,
+  tax_rate = case slug when 'london' then 2000 when 'paris' then 1000 else 900 end;
