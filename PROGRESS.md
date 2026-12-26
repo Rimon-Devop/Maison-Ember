@@ -1,11 +1,11 @@
 # Progress: update after each working session
 Project: Maison Ember, by Sikder Creative Agency
 State: **All phases built and tested locally. Ready to publish, not published.**
-Current gate: publishing. The owner must confirm the image rights and set Pages to GitHub Actions.
+Current gate: publishing. The owner must set Pages to GitHub Actions, then run Publish on `main`.
 Branches: work on `claude/wonderful-newton-db0flv`; `main` holds the same tested state.
 Approved phases: all, 0 to 14 (owner, 25 Dec 2026). Each phase still needs its tests, evidence and report.
 Architecture ADRs: 001–021 accepted.
-Asset register: A21 and A22 made, awaiting approval; 18 photographs reviewed, rights to publish not confirmed.
+Asset register: A21 and A22 made, awaiting approval; 18 photographs approved, public use confirmed by the owner on 26 Dec 2026.
 
 ## Latest session, 26 Dec 2026
 - Changes: full test round, security review, films, demo page, case study, runbook, publishing workflow.
@@ -13,8 +13,7 @@ Asset register: A21 and A22 made, awaiting approval; 18 photographs reviewed, ri
 - After changing a migration, run `npm run db:types` and commit its output as it is. CI compares it.
 - Start locally: `npm run db:start`, then `npm run test:db` and `npm run test:e2e:backend`. Both reset the local database.
 - In the cloud container: start Docker first, and set `CHROMIUM_PATH=/opt/pw-browsers/chromium`.
-- Photographs: `public/photos/` is ignored by Git. To rebuild it, run `node scripts/optimize-photos.mjs <folder with the originals>` and build with `NEXT_PUBLIC_PHOTOS=on`. After rights are confirmed: remove the ignore line, commit the files, turn them on by default and update the register.
-- Screenshots for this public repository must come from a build without photographs.
+- Photographs: `public/photos/` holds the approved copies, made with `node scripts/optimize-photos.mjs <folder with the originals>`. Build with `NEXT_PUBLIC_PHOTOS=off` to leave them out.
 - Edited content reaches search titles only after `node scripts/pull-content.mjs` and a build. After editing `content/`, run `node scripts/build-seed.mjs`.
 - Every public text needs a Dutch version in `content/nl.json`. A unit test names the missing ones.
 - Before a hosted demo: the checks in ADR-010.
@@ -36,4 +35,4 @@ Asset register: A21 and A22 made, awaiting approval; 18 photographs reviewed, ri
 | 26 Dec 2026 | 11 | P21, P22, P26 in progress | 83 unit, 424 browser, 267 database, 60 connected | Image rights, Dutch reviewer | Phase 12 |
 | 26 Dec 2026 | 12 | P23 in progress | 87 unit, 432 browser, 277 database, 62 connected | Image rights, Dutch reviewer | Phase 13 |
 | 26 Dec 2026 | 13 | P24, P27 local pass | 90 unit, 485 browser, 283 database, 63 connected, 944 in other browsers | Image rights, Dutch reviewer | Phase 14 |
-| 26 Dec 2026 | 14 | P25 in progress | 90 unit, 497 browser, 284 database, 63 connected | Image rights, Pages setting | Publish, then check the address |
+| 26 Dec 2026 | 14 | P25 in progress | 90 unit, 497 browser, 284 database, 63 connected | Pages setting | Publish, then check the address |

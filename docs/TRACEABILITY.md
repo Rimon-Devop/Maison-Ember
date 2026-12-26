@@ -5,7 +5,7 @@ Updated: 26 Dec 2026, Phase 14. "Local pass" means that it works and is tested o
 ## Features
 | ID | Feature | Phase | Routes / module | Tests | Status | Evidence | Limitations |
 |---|---|---|---|---|---|---|---|
-| P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) | Photograph rights unconfirmed; wordmark awaits approval |
+| P01 | Brand & content | 1-2 | `/`, `/experience/`, `/gallery/`, `/contact/`, `/policies/`; brand | Q01 Q02 Q38 Q39 | In progress | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md) | Photographs approved; wordmark awaits approval |
 | P02 | Menus | 2, 5 | `/menu/`, `/qr-menu/`, `/admin/menu/`; menus | Q03 Q14 Q18 | Local pass | [Phase 1](reports/PHASE-01.md), [Phase 2](reports/PHASE-02.md), [Phase 5](reports/PHASE-05.md) | Allergen data is sample only |
 | P03 | Locations | 4 | `/locations/`, `/location/?slug=`, `/admin/locations/`; locations | Q04 Q10 Q16 | Local pass | [Phase 4](reports/PHASE-04.md) | Fictional cities, no addresses. Closures and tables: [Phase 6](reports/PHASE-06.md) |
 | P04 | Reservations | 6 | `/reservations/`; reservations | Q05 Q06 Q07 Q08 Q10 | Local pass | [Phase 6](reports/PHASE-06.md) | Tested on real Postgres. Deposits: Phase 10 |

@@ -3,7 +3,7 @@
 
 Maison Ember is a fictional restaurant. No real booking, order or payment is possible, and no message is sent.
 
-![The booking page: choosing a time](docs/evidence/phase-13/reservations-times-1440.png)
+![The home page](docs/evidence/phase-14/home-1440.png)
 
 - [Case study](docs/CASE-STUDY.md): the problem, the hard parts, the tests and the limits
 - Films: [the staff area](public/recordings/house.mp4) and [a guest on a phone](public/recordings/phone.mp4), with a [walkthrough](docs/WALKTHROUGH.md)
@@ -22,7 +22,7 @@ Maison Ember is a fictional restaurant. No real booking, order or payment is pos
 ## State
 **It works and is tested on a local database. Nothing is hosted yet.** Tests on 26 December 2026: 90 unit, over 480 browser, 284 database and 63 connected. See [Phase 13](docs/reports/PHASE-13.md), the [security review](docs/SECURITY-REVIEW.md) and the [requirements](docs/TRACEABILITY.md).
 
-Photographs are not in this repository, because their public use is not confirmed. Their places say so.
+The photographs are computer-generated concept images. They do not show a real venue or real food. Their origin is in the [register](assets/ASSET_REGISTER.csv).
 
 ## Run it
 Needs Node 22.13 or newer. The public pages work without a database.

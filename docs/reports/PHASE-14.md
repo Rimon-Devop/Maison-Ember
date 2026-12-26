@@ -1,7 +1,7 @@
 # Phase 14 report: 26 December 2026
 ## Scope and status
 Goal: publish the site and hand the project over.
-**Everything is ready to publish. Nothing is published yet**, because two steps belong to the owner. There is no public address to report.
+**Everything is ready to publish. Nothing is published yet**, because the last step belongs to the owner. There is no public address to report.
 
 ## What is ready
 | Item | Where |
@@ -33,9 +33,11 @@ The films were checked picture by picture. They were not played inside a browser
 
 Screenshots: [docs/evidence/phase-14](../evidence/phase-14).
 
+## The photographs
+On 26 December 2026 the owner confirmed that Muse's terms allow the 18 images in public. This is the owner's statement; the terms were not found online. The images are now in the repository and in every build. The footer says that they are computer-generated and show no real venue.
+
 ## Still needed from the owner
-1. **Image rights.** Confirm that Muse's terms allow the 18 images on a public website. A search on 26 December found only terms for other Meta products, and they disagree. After a yes, the images go into the repository and the register is updated. The publishing workflow refuses to run before that.
-2. **One setting.** In the repository settings, under Pages, choose **GitHub Actions** as the source.
+In the repository settings, under Pages, choose **GitHub Actions** as the source. Then run Publish on `main`.
 
 ## Not done
 | Part | Why |
