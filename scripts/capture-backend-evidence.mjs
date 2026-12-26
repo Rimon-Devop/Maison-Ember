@@ -1,12 +1,12 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till|stock>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const [folder, group] = process.argv.slice(2);
-if (!folder || !["accounts", "content", "bookings", "orders", "till"].includes(group))
+if (!folder || !["accounts", "content", "bookings", "orders", "till", "stock"].includes(group))
   throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
 
@@ -36,6 +36,7 @@ try {
   if (group === "bookings") await bookings(page, capture);
   if (group === "orders") await orders(page, capture);
   if (group === "till") await till(page, capture);
+  if (group === "stock") await stock(page, capture);
 } finally {
   await browser?.close();
   server.kill();
@@ -327,4 +328,29 @@ async function till(page, capture) {
   await page.getByRole("button", { name: "Close the bill" }).click();
   await page.getByRole("heading", { name: "Receipt, Table F2" }).waitFor();
   await capture("till-receipt");
+}
+
+async function stock(page, capture) {
+  await startDemo(page);
+  await page.goto(`${origin}/admin/inventory/`);
+  await page.getByRole("button", { name: "Walnuts" }).click();
+  await page.getByLabel("Amount wasted").fill("50");
+  await page.getByLabel("Reason").fill("Spilled");
+  await page.getByRole("button", { name: "Record the waste" }).click();
+  await page.getByText("Waste of Walnuts recorded.").waitFor();
+  await capture("stock");
+  await page.getByRole("button", { name: "Beef ribeye" }).click();
+  await page.getByText(/^Order accepted/).waitFor();
+  await capture("stock-ingredient");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Recipes" }).click();
+  await capture("stock-recipes");
+  await page.getByRole("button", { name: "Dry-aged beef ribeye" }).click();
+  await capture("stock-recipe");
+  await page.goto(`${origin}/admin/suppliers/`);
+  await page.getByRole("button", { name: "New purchase" }).waitFor();
+  await capture("suppliers");
+  await page.getByRole("region", { name: "Open purchases" }).getByRole("button").first().click();
+  await page.getByRole("button", { name: "Add to the stock" }).waitFor();
+  await capture("suppliers-delivery");
 }
