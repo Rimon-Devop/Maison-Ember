@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/shared/language";
 import { AccountPage } from "@/components/account/account-page";
 import { InvitationPanel } from "@/components/account/invitation";
 
@@ -15,10 +16,12 @@ export default function Page() {
       title="Staff invitation"
       intro={
         <>
-          <p>An owner or manager gave you this link. It works once.</p>
+          <p>
+            <T>An owner or manager gave you this link. It works once.</T>
+          </p>
           <p className="mt-6">
             <Link href="/account/" className="link">
-              Back to sign in
+              <T>Back to sign in</T>
             </Link>
           </p>
         </>

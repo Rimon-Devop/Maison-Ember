@@ -1,7 +1,9 @@
 "use client";
 
 import { type ReactNode, type RefObject, useEffect } from "react";
+import { useLanguage } from "@/components/shared/language";
 import type { Contact } from "@/lib/api/bookings";
+import { fromServer, t } from "@/lib/words";
 
 /** Fields shared by the forms that guests fill in. */
 
@@ -33,7 +35,7 @@ export function GuestField({
       )}
       {error && (
         <p id={`${id}-error`} className="mt-2 font-semibold text-ember-deep">
-          {error}
+          {fromServer(error)}
         </p>
       )}
     </div>
@@ -66,9 +68,10 @@ export function ContactFields({
   /** Further fields, placed before the consent. */
   children?: ReactNode;
 }) {
+  useLanguage();
   return (
     <>
-      <GuestField id="name" label="Name" error={errors.name}>
+      <GuestField id="name" label={t("Name")} error={errors.name}>
         <input
           {...fieldProps("name", errors.name)}
           maxLength={80}
@@ -77,19 +80,19 @@ export function ContactFields({
         />
       </GuestField>
       {email && (
-        <GuestField id="email" label="Email" error={errors.email}>
+        <GuestField id="email" label={t("Email")} error={errors.email}>
           <input
             {...fieldProps("email", errors.email)}
             type="email"
             maxLength={254}
             autoComplete="off"
-            placeholder="name@example.com"
+            placeholder={t("name@example.com")}
             defaultValue={value?.email}
           />
         </GuestField>
       )}
       {phone && (
-        <GuestField id="phone" label="Phone, optional" error={errors.phone}>
+        <GuestField id="phone" label={t("Phone, optional")} error={errors.phone}>
           <input
             {...fieldProps("phone", errors.phone)}
             type="tel"
@@ -111,13 +114,15 @@ export function ContactFields({
             className="mt-1 size-5 shrink-0 accent-charcoal"
           />
           <span>
-            These details are invented, and they may be stored {keptFor}. This restaurant is
-            fictional and contacts nobody.
+            {t(
+              "These details are invented, and they may be stored {keptFor}. This restaurant is fictional and contacts nobody.",
+              { keptFor },
+            )}
           </span>
         </label>
         {errors.agreed && (
           <p id="agreed-error" className="mt-2 font-semibold text-ember-deep">
-            {errors.agreed}
+            {fromServer(errors.agreed)}
           </p>
         )}
       </div>

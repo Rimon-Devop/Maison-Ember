@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { joinWaitlist, type Time } from "@/lib/api/bookings";
 import { keepLink } from "@/lib/guest-links";
+import { t } from "@/lib/words";
 import {
   ContactFields,
   fieldProps,
@@ -24,6 +26,7 @@ export function WaitlistForm({
   guests: number;
   times: readonly Time[];
 }) {
+  useLanguage();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const { run, busy, error } = useAction();
@@ -33,11 +36,12 @@ export function WaitlistForm({
   return (
     <section aria-labelledby="waitlist" className="mt-10 border-t border-stone pt-8">
       <h2 id="waitlist" className="type-heading">
-        Join the waitlist
+        {t("Join the waitlist")}
       </h2>
       <p className="mt-3 max-w-[56ch]">
-        If a table comes free, the restaurant can offer it to you. A place on the list is not a
-        booking.
+        {t(
+          "If a table comes free, the restaurant can offer it to you. A place on the list is not a booking.",
+        )}
       </p>
       <form
         ref={form}
@@ -57,7 +61,7 @@ export function WaitlistForm({
           if (done) router.push("/manage-booking/");
         }}
       >
-        <GuestField id="earliest" label="Earliest start" error={errors.window}>
+        <GuestField id="earliest" label={t("Earliest start")} error={errors.window}>
           <select
             {...fieldProps("earliest", errors.window)}
             value={earliest}
@@ -70,7 +74,7 @@ export function WaitlistForm({
             ))}
           </select>
         </GuestField>
-        <GuestField id="latest" label="Latest start">
+        <GuestField id="latest" label={t("Latest start")}>
           <select {...fieldProps("latest")} key={earliest} defaultValue={times.at(-1)?.startsAt}>
             {times
               .filter((time) => time.startsAt >= earliest)
@@ -81,11 +85,11 @@ export function WaitlistForm({
               ))}
           </select>
         </GuestField>
-        <ContactFields errors={errors} keptFor="until 7 days after this date" />
+        <ContactFields errors={errors} keptFor={t("until 7 days after this date")} />
         <div className="grid justify-items-start gap-4 sm:col-span-2">
           <ErrorNote error={error?.code === "invalid" ? null : error} />
           <button type="submit" disabled={busy} className="button-ember">
-            {busy ? "Joining" : "Join the waitlist"}
+            {busy ? t("Joining") : t("Join the waitlist")}
           </button>
         </div>
       </form>

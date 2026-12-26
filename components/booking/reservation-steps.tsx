@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AccountFill } from "@/components/account/account-fill";
+import { useLanguage } from "@/components/shared/language";
+import { Photo } from "@/components/shared/photo";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
-import { Photo } from "@/components/shared/photo";
 import { describeHours } from "@/features/locations/hours";
 import type { PublicLocation } from "@/features/locations/public";
 import {
@@ -25,6 +26,7 @@ import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant
 import { keepLink } from "@/lib/guest-links";
 import { formatMinor } from "@/lib/money";
 import { useNow } from "@/lib/use-now";
+import { t } from "@/lib/words";
 import {
   ContactFields,
   fieldProps,
@@ -55,6 +57,7 @@ function PublicSteps() {
 }
 
 function DemoSteps({ id }: { id: string }) {
+  useLanguage();
   const { data, error } = useLoad(id, async () => {
     const place = await getDemoPlace(id);
     if (!place) return { place };
@@ -67,14 +70,16 @@ function DemoSteps({ id }: { id: string }) {
   if (data?.place) return <Steps places={[data.place]} demoId={id} />;
   return (
     <div className="surface-paper gutter-wide min-h-[60svh] py-16">
-      <h1 className="type-title">Demo booking</h1>
+      <h1 className="type-title">{t("Demo booking")}</h1>
       <p role="status" className="mt-5 text-lg">
-        {error || data ? "This demo is not open in this browser any more." : "Opening your demo"}
+        {error || data
+          ? t("This demo is not open in this browser any more.")
+          : t("Opening your demo")}
       </p>
       {(error || data) && (
         <p className="mt-5 text-lg">
           <Link href="/admin/access/" className="link">
-            Go to the staff area
+            {t("Go to the staff area")}
           </Link>
         </p>
       )}
@@ -84,7 +89,7 @@ function DemoSteps({ id }: { id: string }) {
 
 const Loading = ({ text }: { text: string }) => (
   <div className="surface-paper gutter-wide min-h-[60svh] py-16">
-    <h1 className="type-title">Reserve a table</h1>
+    <h1 className="type-title">{t("Reserve a table")}</h1>
     <p role="status" className="mt-4 text-lg">
       {text}
     </p>
@@ -102,6 +107,7 @@ function Steps({
   checking?: boolean;
   down?: boolean;
 }) {
+  useLanguage();
   const params = useSearchParams();
   const now = useNow();
   const chosen = useChosenRestaurant();
@@ -110,8 +116,8 @@ function Steps({
   const wanted = params.get("location") ?? chosen;
   const location = places.find((item) => item.slug === wanted) ?? places[0];
   // A newer restaurant is only known once the server has answered.
-  if (checking && wanted && location?.slug !== wanted) return <Loading text="One moment." />;
-  if (!location) return <Loading text="No restaurant takes online bookings right now." />;
+  if (checking && wanted && location?.slug !== wanted) return <Loading text={t("One moment.")} />;
+  if (!location) return <Loading text={t("No restaurant takes online bookings right now.")} />;
 
   const check = checkRequest(location, params.get("guests"), params.get("date"), now);
   const step = params.get("step");
@@ -154,13 +160,14 @@ const address = (
 
 /** Puts the focus on the new heading, so keyboard and screen reader users notice each step. */
 function StepTitle({ step, children }: { step: number; children: ReactNode }) {
+  useLanguage();
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (step > 1) title.current?.focus({ preventScroll: false });
   }, [step]);
   return (
     <>
-      <p>Step {step} of 4</p>
+      <p>{t("Step {step} of 4", { step })}</p>
       <h1 ref={title} tabIndex={-1} className="type-title mt-1 outline-none">
         {children}
       </h1>
@@ -177,6 +184,7 @@ function Frame({
   demoId?: string;
   children: ReactNode;
 }) {
+  useLanguage();
   return (
     <div className="grid lg:grid-cols-[5fr_7fr]">
       <div className="hidden flex-col lg:flex">
@@ -187,9 +195,9 @@ function Frame({
         <div className="max-w-[46rem]">
           {demoId && (
             <p className="mb-6 border-l-3 border-ember pl-4">
-              This books in your private demo.{" "}
+              {t("This books in your private demo.")}{" "}
               <Link href="/admin/reservations/" className="link">
-                Back to the staff area
+                {t("Back to the staff area")}
               </Link>
             </p>
           )}
@@ -209,18 +217,19 @@ const clock = (time: string | null, timeZone: string) => {
 };
 
 function Summary({ location, request, time }: RequestedProps) {
+  useLanguage();
   const label = clock(time, location.timeZone);
   return (
     <>
-      <h2 className="type-heading">Your table</h2>
+      <h2 className="type-heading">{t("Your table")}</h2>
       <p className="mt-4 text-lg leading-loose">
-        {location.city}, {location.name}
+        {t(location.city)}, {location.name}
         <br />
         {guestCount(request.guests)}
         <br />
         {formatDate(request.date)}
         <br />
-        <span className={label ? "" : "text-ash"}>{label ?? "Time not chosen yet"}</span>
+        <span className={label ? "" : "text-ash"}>{label ?? t("Time not chosen yet")}</span>
       </p>
     </>
   );
@@ -233,6 +242,7 @@ function RequestStep({
   params,
   now,
 }: StepProps & { params: URLSearchParams }) {
+  useLanguage();
   const router = useRouter();
   const [slug, setSlug] = useState(location.slug);
   const [error, setError] = useState<{ field: "guests" | "date"; message: string } | null>(() => {
@@ -268,20 +278,20 @@ function RequestStep({
       summary={
         <>
           <h2 className="type-heading">
-            {selected.city}, {selected.name}
+            {t(selected.city)}, {selected.name}
           </h2>
           {describeHours(selected.hours).map((line) => (
             <p key={line} className="mt-4 text-lg text-ash">
-              Open {line}.
+              {t("Open {hours}.", { hours: line })}
             </p>
           ))}
         </>
       }
     >
-      <StepTitle step={1}>Reserve a table</StepTitle>
+      <StepTitle step={1}>{t("Reserve a table")}</StepTitle>
       <form onSubmit={submit} noValidate className="mt-8 grid gap-6">
         <label className="block">
-          <span className="mb-2 block font-semibold">Restaurant</span>
+          <span className="mb-2 block font-semibold">{t("Restaurant")}</span>
           <select
             name="location"
             value={slug}
@@ -294,7 +304,7 @@ function RequestStep({
           >
             {places.map((item) => (
               <option key={item.slug} value={item.slug}>
-                {item.city}, {item.name}
+                {t(item.city)}, {item.name}
               </option>
             ))}
           </select>
@@ -302,7 +312,7 @@ function RequestStep({
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor="guests" className="mb-2 block font-semibold">
-              Guests
+              {t("Guests")}
             </label>
             <select
               id="guests"
@@ -318,16 +328,16 @@ function RequestStep({
               ))}
             </select>
             <p id="guests-help" className="mt-2 text-ink-soft">
-              More than {selected.maxParty}? See{" "}
+              {t("More than {maxParty}? See", { maxParty: selected.maxParty })}{" "}
               <Link href="/private-dining/" className="link">
-                private dining
+                {t("private dining")}
               </Link>
               .
             </p>
           </div>
           <div>
             <label htmlFor="date" className="mb-2 block font-semibold">
-              Date
+              {t("Date")}
             </label>
             <input
               id="date"
@@ -342,15 +352,17 @@ function RequestStep({
             />
             <p id="date-help" role="status" className="mt-2">
               {error ? (
-                <span className="font-semibold text-ember-deep">{error.message}</span>
+                <span className="font-semibold text-ember-deep">{t(error.message)}</span>
               ) : (
-                <span className="text-ink-soft">Up to {selected.windowDays} days ahead.</span>
+                <span className="text-ink-soft">
+                  {t("Up to {windowDays} days ahead.", { windowDays: selected.windowDays })}
+                </span>
               )}
             </p>
           </div>
         </div>
         <button type="submit" className="button-ember justify-self-stretch sm:justify-self-start">
-          See times
+          {t("See times")}
         </button>
       </form>
     </Frame>
@@ -358,26 +370,30 @@ function RequestStep({
 }
 
 function TimeStep(props: RequestedProps & { checking: boolean; down: boolean }) {
+  useLanguage();
   const { location, request, demoId, checking, down } = props;
   return (
     <Frame demoId={demoId} summary={<Summary {...props} />}>
-      <StepTitle step={2}>Choose a time</StepTitle>
+      <StepTitle step={2}>{t("Choose a time")}</StepTitle>
       <p className="mt-4 text-lg">
-        {location.city}, {guestCount(request.guests)}, {formatDate(request.date)}.{" "}
+        {t(location.city)}, {guestCount(request.guests)}, {formatDate(request.date)}.{" "}
         <Link href={address(props, { change: "1" })} className="link">
-          Change
+          {t("Change")}
         </Link>
       </p>
-      <p className="mt-1 text-ink-soft">Times are local to {location.city}.</p>
+      <p className="mt-1 text-ink-soft">
+        {t("Times are local to {city}.", { city: t(location.city) })}
+      </p>
       {!BACKEND_READY && (
         <p className="mt-8 border-l-3 border-ember pl-4 text-lg">
-          Free tables are not connected in this copy of the site, so no times can be shown and
-          nothing can be reserved here.
+          {t(
+            "Free tables are not connected in this copy of the site, so no times can be shown and nothing can be reserved here.",
+          )}
         </p>
       )}
       {checking && (
         <p role="status" className="mt-8 text-lg">
-          Looking for free tables
+          {t("Looking for free tables")}
         </p>
       )}
       {down && <Unavailable />}
@@ -389,19 +405,20 @@ function TimeStep(props: RequestedProps & { checking: boolean; down: boolean }) 
 const Unavailable = () => (
   <div role="alert" className="mt-8">
     <p className="border-l-3 border-ember pl-4 text-lg">
-      Availability is temporarily unavailable. Try again before continuing.
+      {t("Availability is temporarily unavailable. Try again before continuing.")}
     </p>
     <button
       type="button"
       onClick={() => window.location.reload()}
       className="link mt-3 min-h-11 text-lg"
     >
-      Try again
+      {t("Try again")}
     </button>
   </div>
 );
 
 function LiveTimes(props: RequestedProps & { id: string }) {
+  useLanguage();
   const { id, request, time } = props;
   const router = useRouter();
   const [chosen, setChosen] = useState(time);
@@ -423,7 +440,7 @@ function LiveTimes(props: RequestedProps & { id: string }) {
   if (!data) {
     return (
       <p role="status" className="mt-8 text-lg">
-        Looking for free tables
+        {t("Looking for free tables")}
       </p>
     );
   }
@@ -432,8 +449,8 @@ function LiveTimes(props: RequestedProps & { id: string }) {
     <>
       {data.reason && (
         <p role="status" className="mt-8 border-l-3 border-ember pl-4 text-lg">
-          {NO_TIMES[data.reason]}{" "}
-          {data.reason === "full" ? "Try a different time or join the waitlist." : ""}
+          {t(NO_TIMES[data.reason] ?? "")}{" "}
+          {data.reason === "full" ? t("Try a different time or join the waitlist.") : ""}
         </p>
       )}
       {data.times.length > 0 && data.reason !== "no_tables" && (
@@ -453,7 +470,9 @@ function LiveTimes(props: RequestedProps & { id: string }) {
               disabled={!picked}
               className="button-ember mt-10 w-full sm:w-auto"
             >
-              {picked ? `Continue with ${picked.label}` : "Choose a time to continue"}
+              {picked
+                ? t("Continue with {label}", { label: picked.label })
+                : t("Choose a time to continue")}
             </button>
           )}
         </form>
@@ -473,6 +492,7 @@ function LiveTimes(props: RequestedProps & { id: string }) {
 function DetailsStep(
   props: RequestedProps & { draft: Draft | null; save: (draft: Draft) => void },
 ) {
+  useLanguage();
   const { draft, save, demoId, location, time } = props;
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
@@ -482,7 +502,7 @@ function DetailsStep(
   useFocusProblem(form, errors);
   return (
     <Frame demoId={demoId} summary={<Summary {...props} />}>
-      <StepTitle step={3}>Your details</StepTitle>
+      <StepTitle step={3}>{t("Your details")}</StepTitle>
       <Chosen {...props} />
       <form
         ref={form}
@@ -493,11 +513,11 @@ function DetailsStep(
           const data = new FormData(event.currentTarget);
           const contact = readContact(data);
           const problems: Record<string, string> = {
-            ...(!contact.name && { name: "Enter a name of up to 80 characters." }),
+            ...(!contact.name && { name: t("Enter a name of up to 80 characters.") }),
             ...(!/^\S+@\S+\.\S+$/.test(contact.email) && {
-              email: "Enter an email address such as name@example.com.",
+              email: t("Enter an email address such as name@example.com."),
             }),
-            ...(!contact.agreed && { agreed: "Confirm this to continue." }),
+            ...(!contact.agreed && { agreed: t("Confirm this to continue.") }),
           };
           setErrors(problems);
           if (Object.keys(problems).length > 0) return;
@@ -521,12 +541,14 @@ function DetailsStep(
           key={filled ? "filled" : "typed"}
           errors={errors}
           value={start?.contact}
-          keptFor={`until 30 days after your visit to ${location.city}`}
+          keptFor={t("until 30 days after your visit to {city}", { city: t(location.city) })}
         >
           <GuestField
             id="note"
-            label="Anything we should know, optional"
-            help="Such as a high chair or step-free access. Please leave out private health details."
+            label={t("Anything we should know, optional")}
+            help={t(
+              "Such as a high chair or step-free access. Please leave out private health details.",
+            )}
             wide
           >
             <textarea
@@ -538,7 +560,7 @@ function DetailsStep(
           </GuestField>
         </ContactFields>
         <button type="submit" className="button-ember justify-self-stretch sm:justify-self-start">
-          Review the booking
+          {t("Review the booking")}
         </button>
       </form>
     </Frame>
@@ -546,33 +568,35 @@ function DetailsStep(
 }
 
 function Chosen(props: RequestedProps) {
+  useLanguage();
   const { location, request, time } = props;
   return (
     <p className="mt-4 text-lg">
-      {location.city}, {guestCount(request.guests)}, {formatDate(request.date)},{" "}
+      {t(location.city)}, {guestCount(request.guests)}, {formatDate(request.date)},{" "}
       {clock(time, location.timeZone)}.{" "}
       <Link href={address(props, { time: time ?? "" })} className="link">
-        Change the time
+        {t("Change the time")}
       </Link>
     </p>
   );
 }
 
 function ReviewStep(props: RequestedProps & { draft: Draft }) {
+  useLanguage();
   const { location, request, time, draft, demoId } = props;
   const router = useRouter();
   const { run, busy, error } = useAction();
   const [opened] = useState(() => Date.now());
   const { contact } = draft;
   const facts = [
-    ["Restaurant", `${location.name}, ${location.city}`],
-    ["Date", formatDate(request.date)],
-    ["Time", `${clock(time, location.timeZone)}, local time`],
-    ["Table for", guestCount(request.guests)],
-    ["Name", contact.name],
-    ["Email", contact.email],
-    ...(contact.phone ? [["Phone", contact.phone]] : []),
-    ...(draft.note ? [["Note", draft.note]] : []),
+    [t("Restaurant"), `${location.name}, ${t(location.city)}`],
+    [t("Date"), formatDate(request.date)],
+    [t("Time"), t("{time}, local time", { time: clock(time, location.timeZone) ?? "" })],
+    [t("Table for"), guestCount(request.guests)],
+    [t("Name"), contact.name],
+    [t("Email"), contact.email],
+    ...(contact.phone ? [[t("Phone"), contact.phone]] : []),
+    ...(draft.note ? [[t("Note"), draft.note]] : []),
   ];
   const deposit =
     location.deposit > 0 && request.guests >= location.depositFrom
@@ -582,7 +606,7 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
   const lost = error?.code === "unexpected";
   return (
     <Frame demoId={demoId} summary={<Summary {...props} />}>
-      <StepTitle step={4}>Check and book</StepTitle>
+      <StepTitle step={4}>{t("Check and book")}</StepTitle>
       <dl className="mt-8">
         {facts.map(([term, detail]) => (
           <div key={term} className="border-b border-crease py-3 sm:grid sm:grid-cols-[9rem_1fr]">
@@ -593,28 +617,33 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
       </dl>
       <p className="mt-3">
         <Link href={address(props, { time: time ?? "", step: "details" })} className="link">
-          Change the details
+          {t("Change the details")}
         </Link>
       </p>
       {deposit && (
         <p className="mt-6 max-w-[58ch] border-l-3 border-brass pl-4">
-          A group of this size leaves a deposit of {deposit}. The next page holds your table for ten
-          minutes while you pay it. The payment is simulated, so no money moves.
+          {t(
+            "A group of this size leaves a deposit of {deposit}. The next page holds your table for ten minutes while you pay it. The payment is simulated, so no money moves.",
+            { deposit },
+          )}
         </p>
       )}
       <p className="mt-6 max-w-[58ch]">
         {late
-          ? "This booking starts within 24 hours, so you will not be able to change or cancel it online."
-          : "You can change or cancel online until 24 hours before."}{" "}
+          ? t(
+              "This booking starts within 24 hours, so you will not be able to change or cancel it online.",
+            )
+          : t("You can change or cancel online until 24 hours before.")}{" "}
         <Link href="/policies/#cancellation" className="link">
-          Read the policy
+          {t("Read the policy")}
         </Link>
       </p>
       <div className="mt-8 grid justify-items-start gap-4">
         {lost ? (
           <p role="alert" className="border-l-3 border-ember pl-4">
-            The restaurant system did not answer, so we do not know if your table is booked. Send it
-            again. The same request never books twice.
+            {t(
+              "The restaurant system did not answer, so we do not know if your table is booked. Send it again. The same request never books twice.",
+            )}
           </p>
         ) : (
           <ErrorNote error={error} />
@@ -624,7 +653,7 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
         ))}
         {(error?.code === "no_table" || error?.fieldErrors.time) && (
           <Link href={address(props)} className="link text-lg">
-            See the times that are free now
+            {t("See the times that are free now")}
           </Link>
         )}
         <button
@@ -650,12 +679,12 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
           }}
         >
           {busy
-            ? "Booking your table"
+            ? t("Booking your table")
             : lost
-              ? "Send it again"
+              ? t("Send it again")
               : deposit
-                ? "Hold the table and pay"
-                : "Book this table"}
+                ? t("Hold the table and pay")
+                : t("Book this table")}
         </button>
       </div>
     </Frame>

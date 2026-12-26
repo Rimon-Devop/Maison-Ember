@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { T } from "@/components/shared/language";
 import { ReservationSteps } from "@/components/booking/reservation-steps";
 import { SiteShell } from "@/components/public/site-shell";
 
@@ -14,8 +15,12 @@ export default function ReservationsPage() {
       <Suspense
         fallback={
           <div className="surface-paper gutter-wide min-h-[60svh] py-16">
-            <h1 className="type-title">Reserve a table</h1>
-            <p className="mt-4 text-lg">Loading the reservation form.</p>
+            <h1 className="type-title">
+              <T>Reserve a table</T>
+            </h1>
+            <p className="mt-4 text-lg">
+              <T>Loading the reservation form.</T>
+            </p>
           </div>
         }
       >

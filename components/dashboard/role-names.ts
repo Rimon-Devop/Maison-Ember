@@ -1,14 +1,15 @@
+import { msg } from "@/lib/words";
 import type { Role } from "@/lib/api/staff";
 
 export const ROLE_NAMES: Record<Role, string> = {
-  owner: "Owner",
-  manager: "Manager",
-  host: "Host",
-  server: "Server",
-  cashier: "Cashier",
-  kitchen: "Kitchen",
-  inventory: "Inventory",
-  content: "Content editor",
+  owner: msg("Owner"),
+  manager: msg("Manager"),
+  host: msg("Host"),
+  server: msg("Server"),
+  cashier: msg("Cashier"),
+  kitchen: msg("Kitchen"),
+  inventory: msg("Inventory"),
+  content: msg("Content editor"),
 };
 
 /** Plain words for each capability. The list on screen comes from the server. */

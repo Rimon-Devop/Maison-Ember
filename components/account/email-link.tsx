@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { toApiError } from "@/lib/api/errors";
 import { confirmLink, setPassword, submitAppCode } from "@/lib/api/session";
+import { t } from "@/lib/words";
 import { AuthForm } from "./auth-form";
 
 type EmailLink = { type: "signup" | "recovery"; hash: string } | "invalid";
@@ -27,21 +29,24 @@ const subscribe = () => () => {};
 
 /** Waits for a click, because mail scanners open links and would use up the code. */
 export function EmailLinkPanel() {
+  useLanguage();
   const current = useSyncExternalStore(subscribe, readLink, () => null);
   const confirm = useAction();
   const [confirmed, setConfirmed] = useState(false);
   const [finished, setFinished] = useState(false);
   const [needsCode, setNeedsCode] = useState(false);
 
-  if (!current) return <p role="status">Reading your link</p>;
+  if (!current) return <p role="status">{t("Reading your link")}</p>;
   if (current === "invalid") {
     return (
       <section>
-        <h2 className="type-heading">This link is not complete</h2>
-        <p className="mt-5 text-lg">Open the link from your email again, or ask for a new one.</p>
+        <h2 className="type-heading">{t("This link is not complete")}</h2>
+        <p className="mt-5 text-lg">
+          {t("Open the link from your email again, or ask for a new one.")}
+        </p>
         <p className="mt-5 text-lg">
           <Link href="/account/reset/" className="link">
-            Ask for a new link
+            {t("Ask for a new link")}
           </Link>
         </p>
       </section>
@@ -51,11 +56,11 @@ export function EmailLinkPanel() {
     return (
       <section role="status">
         <h2 className="type-heading">
-          {current.type === "signup" ? "Your email is confirmed" : "Your password is changed"}
+          {current.type === "signup" ? t("Your email is confirmed") : t("Your password is changed")}
         </h2>
         <p className="mt-5 text-lg">
           <Link href="/account/" className="link">
-            Go to your account
+            {t("Go to your account")}
           </Link>
         </p>
       </section>
@@ -64,8 +69,8 @@ export function EmailLinkPanel() {
   if (current.type === "recovery") {
     return (
       <AuthForm
-        title="Choose a new password"
-        action="Change password"
+        title={t("Choose a new password")}
+        action={t("Change password")}
         email={false}
         password="new"
         code={needsCode}
@@ -93,8 +98,8 @@ export function EmailLinkPanel() {
   }
   return (
     <section>
-      <h2 className="type-heading">Confirm your email</h2>
-      <p className="mt-5 mb-6 text-lg">One more step opens your account.</p>
+      <h2 className="type-heading">{t("Confirm your email")}</h2>
+      <p className="mt-5 mb-6 text-lg">{t("One more step opens your account.")}</p>
       <ErrorNote error={confirm.error} />
       <button
         type="button"
@@ -104,7 +109,7 @@ export function EmailLinkPanel() {
           if (await confirm.run(() => confirmLink("signup", current.hash))) setFinished(true);
         }}
       >
-        Confirm my account
+        {t("Confirm my account")}
       </button>
     </section>
   );

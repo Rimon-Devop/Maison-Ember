@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
 import { storedSession } from "@/lib/api/guest-call";
 import { claimLink } from "@/lib/api/orders";
 import { type GuestLink, isSecret, keepLink, linkAddress } from "@/lib/guest-links";
+import { t } from "@/lib/words";
 
 /** Parts shared by the pages behind a private link. */
 
@@ -25,6 +27,7 @@ export function Opened<T>({
   open: (token: string) => Promise<T | null>;
   children: (value: T, reload: () => void) => ReactNode;
 }) {
+  useLanguage();
   const [attempt, setAttempt] = useState(0);
   const { data, error } = useLoad(`${link.token} ${attempt}`, async () => ({
     value: await open(link.token),
@@ -37,7 +40,7 @@ export function Opened<T>({
         <div className="mt-6 text-lg">
           <ErrorNote error={error} />
           <button type="button" onClick={reload} className="link mt-3 min-h-11">
-            Try again
+            {t("Try again")}
           </button>
         </div>
       </>
@@ -48,7 +51,7 @@ export function Opened<T>({
       <>
         <h1 className="type-title">{title}</h1>
         <p role="status" className="mt-5 text-lg">
-          Opening your link
+          {t("Opening your link")}
         </p>
       </>
     );
@@ -76,19 +79,22 @@ export function PrivateLink({ link, inAccount = false }: { link: GuestLink; inAc
 }
 
 function SecretLink({ link, inAccount }: { link: GuestLink; inAccount: boolean }) {
+  useLanguage();
   const [copied, setCopied] = useState<boolean | null>(null);
   const address = linkAddress(link);
   return (
     <section aria-labelledby="private-link" className="bg-bone px-6 py-7 lg:px-8">
       <h2 id="private-link" className="type-heading">
-        Keep this link
+        {t("Keep this link")}
       </h2>
       <p className="mt-3">
-        {inAccount ? "This is also in your account. " : "It is the only way back to this page. "}
-        Anyone who has it can change or cancel, so do not share it. No email is sent.
+        {inAccount
+          ? t("This is also in your account.") + " "
+          : t("It is the only way back to this page.") + " "}
+        {t("Anyone who has it can change or cancel, so do not share it. No email is sent.")}
       </p>
       <label htmlFor="link" className="mt-5 mb-2 block font-semibold">
-        Private link
+        {t("Private link")}
       </label>
       <input
         id="link"
@@ -108,14 +114,14 @@ function SecretLink({ link, inAccount }: { link: GuestLink; inAccount: boolean }
           }
           className="link min-h-11 font-semibold"
         >
-          Copy the link
+          {t("Copy the link")}
         </button>
         <button type="button" onClick={() => keepLink(null)} className="link min-h-11">
-          Forget it in this tab
+          {t("Forget it in this tab")}
         </button>
         <p role="status">
-          {copied === true && "Copied."}
-          {copied === false && "Copying did not work. Select the link above instead."}
+          {copied === true && t("Copied.")}
+          {copied === false && t("Copying did not work. Select the link above instead.")}
         </p>
       </div>
       {!inAccount && <AddToAccount token={link.token} />}
@@ -130,6 +136,7 @@ export function ChangeError({
   error: ReturnType<typeof useAction>["error"];
   reload: () => void;
 }) {
+  useLanguage();
   return (
     <div className="grid justify-items-start gap-2 empty:hidden">
       <ErrorNote error={error?.code === "invalid" ? null : error} />
@@ -140,7 +147,7 @@ export function ChangeError({
       ))}
       {error?.code === "changed_elsewhere" && (
         <button type="button" onClick={reload} className="link min-h-11">
-          Load the latest version
+          {t("Load the latest version")}
         </button>
       )}
     </div>
@@ -148,11 +155,12 @@ export function ChangeError({
 }
 
 function FromAccount() {
+  useLanguage();
   return (
     <p className="bg-bone px-6 py-7 text-lg lg:px-8">
-      This is in your account, so only you can open it here.{" "}
+      {t("This is in your account, so only you can open it here.")}{" "}
       <Link href="/account/" className="link">
-        Back to your account
+        {t("Back to your account")}
       </Link>
     </p>
   );
@@ -162,6 +170,7 @@ const never = () => () => {};
 
 /** Holding the link proves the visit is yours, so it can join your account. */
 function AddToAccount({ token }: { token: string }) {
+  useLanguage();
   const guest = useSyncExternalStore(
     never,
     () => storedSession()?.isDemo === false,
@@ -180,10 +189,10 @@ function AddToAccount({ token }: { token: string }) {
           onClick={async () => setAdded(await run(() => claimLink(token)))}
           className="link min-h-11 font-semibold"
         >
-          Add this to my account
+          {t("Add this to my account")}
         </button>
       )}
-      <p role="status">{added && "Added to your account."}</p>
+      <p role="status">{added && t("Added to your account.")}</p>
     </div>
   );
 }

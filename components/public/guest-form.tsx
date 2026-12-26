@@ -2,8 +2,10 @@
 
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useFocusProblem } from "@/components/booking/guest-fields";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { BACKEND_READY } from "@/lib/api/client";
+import { t } from "@/lib/words";
 
 /** A form that sends one message to the restaurant and says plainly what happened. */
 export function GuestForm({
@@ -22,6 +24,7 @@ export function GuestForm({
   onSend: (form: FormData) => Promise<unknown>;
   children: (errors: Record<string, string>) => ReactNode;
 }) {
+  useLanguage();
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const { run, busy, error } = useAction();
@@ -34,8 +37,9 @@ export function GuestForm({
       </h2>
       {!BACKEND_READY && (
         <p id={`${id}-notice`} className="mt-5 border-l-3 border-ember pl-4 text-lg">
-          This form is switched off, because this copy of the site is not connected to a restaurant
-          system.
+          {t(
+            "This form is switched off, because this copy of the site is not connected to a restaurant system.",
+          )}
         </p>
       )}
       <div role="status">
@@ -47,7 +51,7 @@ export function GuestForm({
               onClick={() => setSent(false)}
               className="link mt-3 min-h-11 text-lg"
             >
-              Send another
+              {t("Send another")}
             </button>
           </>
         )}
@@ -71,7 +75,7 @@ export function GuestForm({
             <div className="grid justify-items-start gap-4 sm:col-span-2">
               <ErrorNote error={error?.code === "invalid" ? null : error} />
               <button type="submit" disabled={busy || !ready} className="button-ember">
-                {busy ? "Sending" : action}
+                {busy ? t("Sending") : action}
               </button>
             </div>
           </fieldset>

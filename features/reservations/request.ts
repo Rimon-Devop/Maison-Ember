@@ -1,5 +1,6 @@
 import { DAY_NAMES } from "@/features/locations/hours";
 import type { PublicLocation } from "@/features/locations/public";
+import { currentLocale, t } from "@/lib/words";
 
 export interface DiningRequest {
   guests: number;
@@ -35,7 +36,7 @@ function isCalendarDate(value: string): boolean {
 export function formatDate(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
   const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options }).format(date);
+    new Intl.DateTimeFormat(currentLocale(), { timeZone: "UTC", ...options }).format(date);
   const month = part({ month: "long" });
   return `${part({ weekday: "long" })} ${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`;
 }
@@ -52,21 +53,21 @@ export function checkRequest(
     return {
       ok: false,
       field: "guests",
-      message: `Choose between 1 and ${location.maxParty} guests.`,
+      message: t("Choose between 1 and {n} guests.", { n: location.maxParty }),
     };
   }
   if (!dateValue || !isCalendarDate(dateValue)) {
-    return { ok: false, field: "date", message: "Choose a date." };
+    return { ok: false, field: "date", message: t("Choose a date.") };
   }
   const today = localToday(location.timeZone, now);
   if (dateValue < today) {
-    return { ok: false, field: "date", message: "That date has passed. Choose a later one." };
+    return { ok: false, field: "date", message: t("That date has passed. Choose a later one.") };
   }
   if (dateValue > addDays(today, location.windowDays)) {
     return {
       ok: false,
       field: "date",
-      message: `Tables open ${location.windowDays} days ahead. Choose an earlier date.`,
+      message: t("Tables open {n} days ahead. Choose an earlier date.", { n: location.windowDays }),
     };
   }
   const day = new Date(`${dateValue}T00:00:00Z`).getUTCDay();
@@ -74,13 +75,17 @@ export function checkRequest(
     return {
       ok: false,
       field: "date",
-      message: `${location.city} is closed on ${DAY_NAMES[day]}s. Choose another day.`,
+      message: t("{city} is closed on {day}s. Choose another day.", {
+        city: t(location.city),
+        day: t(DAY_NAMES[day]!),
+      }),
     };
   }
   return { ok: true, request: { guests, date: dateValue } };
 }
 
-export const guestCount = (count: number) => (count === 1 ? "1 guest" : `${count} guests`);
+export const guestCount = (count: number) =>
+  count === 1 ? t("1 guest") : t("{n} guests", { n: count });
 
 const partsAt = (instant: number, timeZone: string) =>
   Object.fromEntries(

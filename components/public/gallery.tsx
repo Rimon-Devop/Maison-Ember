@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { Photo, PhotoCaption } from "@/components/shared/photo";
 import { GALLERY_GROUPS, type GalleryGroup, galleryItems } from "@/features/gallery/gallery";
+import { t } from "@/lib/words";
 
 export function Gallery({ photos }: { photos: readonly string[] }) {
+  useLanguage();
   const all = galleryItems(photos);
   const [group, setGroup] = useState<GalleryGroup | null>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -22,7 +25,7 @@ export function Gallery({ photos }: { photos: readonly string[] }) {
 
   return (
     <>
-      <div role="group" aria-label="Show photographs of" className="flex flex-wrap gap-x-7">
+      <div role="group" aria-label={t("Show photographs of")} className="flex flex-wrap gap-x-7">
         {[null, ...GALLERY_GROUPS].map((value) => (
           <button
             key={value ?? "all"}
@@ -31,12 +34,12 @@ export function Gallery({ photos }: { photos: readonly string[] }) {
             onClick={() => setGroup(value)}
             className="min-h-11 text-lg text-ash hover:text-ivory aria-pressed:text-ivory aria-pressed:underline aria-pressed:decoration-brass aria-pressed:decoration-2 aria-pressed:underline-offset-8"
           >
-            {value ?? "Everything"}
+            {t(value ?? "Everything")}
           </button>
         ))}
       </div>
       <p role="status" className="sr-only">
-        {items.length} photographs
+        {t("{n} photographs", { n: items.length })}
       </p>
       <ul className="mt-6 flex flex-wrap gap-3 lg:gap-4">
         {items.map((item, index) => (
@@ -51,7 +54,7 @@ export function Gallery({ photos }: { photos: readonly string[] }) {
             className="[--row:11rem] sm:[--row:15rem] lg:[--row:21rem]"
           >
             <button type="button" onClick={() => setOpen(index)} className="block w-full">
-              <span className="sr-only">Enlarge: </span>
+              <span className="sr-only">{t("Enlarge:")} </span>
               <span className="block" style={{ aspectRatio: item.ratio }}>
                 <Photo
                   id={item.id}
@@ -66,7 +69,7 @@ export function Gallery({ photos }: { photos: readonly string[] }) {
 
       <dialog
         ref={dialog}
-        aria-label="Photograph"
+        aria-label={t("Photograph")}
         onClose={() => setOpen(null)}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") step(1);
@@ -78,14 +81,14 @@ export function Gallery({ photos }: { photos: readonly string[] }) {
           <div className="flex h-full flex-col">
             <div className="gutter flex min-h-16 items-center justify-between gap-4">
               <p className="tabular-nums">
-                {open + 1} of {items.length}
+                {t("{n} of {items}", { n: open + 1, items: items.length })}
               </p>
               <button
                 type="button"
                 onClick={() => dialog.current?.close()}
                 className="link min-h-11 px-2"
               >
-                Close
+                {t("Close")}
               </button>
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center px-4">
@@ -105,10 +108,10 @@ export function Gallery({ photos }: { photos: readonly string[] }) {
               </p>
               <p className="flex shrink-0 gap-3">
                 <button type="button" onClick={() => step(-1)} className="link min-h-11 px-2">
-                  Previous
+                  {t("Previous")}
                 </button>
                 <button type="button" onClick={() => step(1)} className="link min-h-11 px-2">
-                  Next
+                  {t("Next")}
                 </button>
               </p>
             </div>

@@ -1,17 +1,20 @@
+import { useLanguage } from "@/components/shared/language";
 import type { Time } from "@/lib/api/bookings";
+import { msg, t } from "@/lib/words";
 
 /** Start times as large radio buttons. Full times stay visible and cannot be chosen. */
 export function TimeChoice({
   times,
   value,
   onChange,
-  legend = "Start time",
+  legend = t("Start time"),
 }: {
   times: readonly Time[];
   value: string | null;
   onChange: (startsAt: string) => void;
   legend?: string;
 }) {
+  useLanguage();
   return (
     <fieldset>
       <legend className="sr-only">{legend}</legend>
@@ -35,19 +38,21 @@ export function TimeChoice({
               className="absolute inset-0 cursor-[inherit] opacity-0"
             />
             <span className={available ? "" : "line-through"}>{label}</span>
-            {!available && <span className="sr-only">, full</span>}
+            {!available && <span className="sr-only">{t(", full")}</span>}
           </label>
         ))}
       </div>
-      {times.some((time) => !time.available) && <p className="mt-4">Crossed-out times are full.</p>}
+      {times.some((time) => !time.available) && (
+        <p className="mt-4">{t("Crossed-out times are full.")}</p>
+      )}
     </fieldset>
   );
 }
 
 export const NO_TIMES: Record<string, string> = {
-  closed: "The restaurant is closed on this day.",
-  closed_that_day: "The restaurant is closed on this date.",
-  too_late: "It is too late to book online for this day.",
-  no_tables: "Online booking for this restaurant is not available yet.",
-  full: "No tables match this date and party size.",
+  closed: msg("The restaurant is closed on this day."),
+  closed_that_day: msg("The restaurant is closed on this date."),
+  too_late: msg("It is too late to book online for this day."),
+  no_tables: msg("Online booking for this restaurant is not available yet."),
+  full: msg("No tables match this date and party size."),
 };

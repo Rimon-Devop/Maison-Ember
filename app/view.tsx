@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { PassBooking } from "@/components/booking/pass-booking";
 import { CityPicker } from "@/components/public/city-picker";
+import { useLanguage, Words } from "@/components/shared/language";
 import { Photo } from "@/components/shared/photo";
 import { usePage } from "@/lib/api/public-documents";
+import { t } from "@/lib/words";
 
 export function HomeView() {
+  useLanguage();
   const page = usePage("home");
   const dishes = [
     {
@@ -44,8 +47,12 @@ export function HomeView() {
           <div className="absolute inset-0 bg-linear-to-tr from-pit/80 to-transparent to-55%" />
         </div>
         <div className="gutter-wide relative flex min-h-[31rem] flex-col justify-end pt-32 pb-14 text-bone md:min-h-[min(44rem,calc(100svh-11rem))] md:pb-16">
-          <h1 className="type-hero max-w-[8em] text-balance">{page.heroTitle}</h1>
-          <p className="mt-5 max-w-[30rem] text-lg md:mt-7">{page.heroText}</p>
+          <h1 className="type-hero max-w-[8em] text-balance">
+            <Words>{page.heroTitle}</Words>
+          </h1>
+          <p className="mt-5 max-w-[30rem] text-lg md:mt-7">
+            <Words>{page.heroText}</Words>
+          </p>
         </div>
       </section>
       <div className="bg-pit">
@@ -63,19 +70,21 @@ export function HomeView() {
           className="h-105 w-full lg:col-span-5 lg:h-160"
         />
         <div className="self-end lg:col-span-5 lg:col-start-7">
-          <h2 className="type-heading">{page.storyTitle}</h2>
+          <h2 className="type-heading">
+            <Words>{page.storyTitle}</Words>
+          </h2>
           <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-ash lg:mt-7">
-            {page.storyText}
+            <Words>{page.storyText}</Words>
           </p>
           <p className="mt-6">
             <Link href="/menu/" className="link">
-              Explore the menu
+              {t("Explore the menu")}
             </Link>
           </p>
         </div>
       </section>
 
-      <section aria-label="From the menu" className="gutter-wide py-16 lg:py-32">
+      <section aria-label={t("From the menu")} className="gutter-wide py-16 lg:py-32">
         <ul className="grid grid-cols-2 gap-x-4 lg:grid-cols-[5fr_3fr_4fr] lg:gap-x-6">
           {dishes.map((dish) => (
             <li
@@ -88,8 +97,12 @@ export function HomeView() {
                 className={`w-full self-end ${dish.height}`}
               />
               <div className="border-t-2 border-brass pt-3 max-lg:group-first:pb-10 lg:-mr-6 lg:pr-6 lg:group-last:mr-0 lg:group-last:pr-0">
-                <h3 className="type-dish">{dish.name}</h3>
-                <p className="mt-1 text-ash">{dish.detail}</p>
+                <h3 className="type-dish">
+                  <Words>{dish.name}</Words>
+                </h3>
+                <p className="mt-1 text-ash">
+                  <Words>{dish.detail}</Words>
+                </p>
               </div>
             </li>
           ))}
@@ -110,12 +123,14 @@ export function HomeView() {
         />
         <div className="gutter self-end py-14 lg:py-20 lg:pl-14">
           <h2 id="private-title" className="type-heading">
-            {page.privateTitle}
+            <Words>{page.privateTitle}</Words>
           </h2>
-          <p className="mt-5 max-w-[52ch] text-lg">{page.privateText}</p>
+          <p className="mt-5 max-w-[52ch] text-lg">
+            <Words>{page.privateText}</Words>
+          </p>
           <p className="mt-6">
             <Link href="/private-dining/" className="link text-lg">
-              See private dining
+              {t("See private dining")}
             </Link>
           </p>
         </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/shared/language";
 import { AccountPage } from "@/components/account/account-page";
 import { ResetForm } from "@/components/account/forms";
 
@@ -15,10 +16,12 @@ export default function Page() {
       title="Forgot your password?"
       intro={
         <>
-          <p>We will email you a link to choose a new one.</p>
+          <p>
+            <T>We will email you a link to choose a new one.</T>
+          </p>
           <p className="mt-6">
             <Link href="/account/" className="link">
-              Back to sign in
+              <T>Back to sign in</T>
             </Link>
           </p>
         </>

@@ -1,3 +1,5 @@
+import { msg, t } from "@/lib/words";
+
 export interface Service {
   /** 0 = Sunday */
   day: number;
@@ -7,13 +9,13 @@ export interface Service {
 }
 
 export const DAY_NAMES = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
+  msg("Sunday"),
+  msg("Monday"),
+  msg("Tuesday"),
+  msg("Wednesday"),
+  msg("Thursday"),
+  msg("Friday"),
+  msg("Saturday"),
 ] as const;
 /** The week as guests read it, starting on Monday. */
 export const WEEK = [1, 2, 3, 4, 5, 6, 0] as const;
@@ -35,8 +37,10 @@ export function timesOn(hours: readonly Service[], day: number): string {
   return hours
     .filter((service) => service.day === day)
     .toSorted((a, b) => a.start - b.start)
-    .map((service) => `${toClock(service.start)} to ${toClock(service.end)}`)
-    .join(" and ");
+    .map((service) =>
+      t("{start} to {end}", { start: toClock(service.start), end: toClock(service.end) }),
+    )
+    .join(` ${t("and")} `);
 }
 
 /** One line per run of days with the same times, such as "Wednesday to Sunday, 17:30 to 22:30". */
@@ -52,8 +56,11 @@ export function describeHours(hours: readonly Service[]): string[] {
     }
   }
   return runs.map(({ days, times }) => {
-    const names = days.map((day) => DAY_NAMES[day]);
-    const span = names.length > 2 ? `${names[0]} to ${names.at(-1)}` : names.join(" and ");
+    const names = days.map((day) => t(DAY_NAMES[day]!));
+    const span =
+      names.length > 2
+        ? t("{from} to {until}", { from: names[0]!, until: names.at(-1)! })
+        : names.join(` ${t("and")} `);
     return `${span}, ${times}`;
   });
 }

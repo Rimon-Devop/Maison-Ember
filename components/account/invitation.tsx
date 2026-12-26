@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ROLE_NAMES } from "@/components/dashboard/role-names";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { signOut, useSession } from "@/lib/api/session";
 import { acceptInvitation, type Offer, previewInvitation } from "@/lib/api/staff";
+import { t } from "@/lib/words";
 
 let token: string | undefined;
 
@@ -21,31 +23,33 @@ function readToken(): string {
 const subscribe = () => () => {};
 
 export function InvitationPanel() {
+  useLanguage();
   const secret = useSyncExternalStore(subscribe, readToken, () => null);
   const session = useSession();
   if (secret === null || session.status === "loading") {
-    return <p role="status">Reading your invitation</p>;
+    return <p role="status">{t("Reading your invitation")}</p>;
   }
   if (!secret) {
     return (
-      <Message title="This link is not complete">
-        <p>Open the whole link you were given, or ask for a new one.</p>
+      <Message title={t("This link is not complete")}>
+        <p>{t("Open the whole link you were given, or ask for a new one.")}</p>
       </Message>
     );
   }
   if (session.status === "signed-out") {
     return (
-      <Message title="Sign in first">
+      <Message title={t("Sign in first")}>
         <p>
-          Use the email address that was invited. Then open your invitation link again, because it
-          is not stored on this device.
+          {t(
+            "Use the email address that was invited. Then open your invitation link again, because it is not stored on this device.",
+          )}
         </p>
         <p className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
           <Link href="/account/" className="link">
-            Sign in
+            {t("Sign in")}
           </Link>
           <Link href="/account/register/" className="link">
-            Create an account
+            {t("Create an account")}
           </Link>
         </p>
       </Message>
@@ -64,6 +68,7 @@ function Message({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Answer({ secret, email }: { secret: string; email: string | null }) {
+  useLanguage();
   const [offer, setOffer] = useState<Offer | null>();
   const [joined, setJoined] = useState(false);
   const load = useAction();
@@ -76,11 +81,11 @@ function Answer({ secret, email }: { secret: string; email: string | null }) {
 
   if (joined && offer) {
     return (
-      <Message title={`Welcome to ${offer.restaurant}`}>
-        <p role="status">Your staff access is ready.</p>
+      <Message title={t("Welcome to {restaurant}", { restaurant: offer.restaurant })}>
+        <p role="status">{t("Your staff access is ready.")}</p>
         <p className="mt-5">
           <Link href="/admin/access/" className="link">
-            Go to the staff area
+            {t("Go to the staff area")}
           </Link>
         </p>
       </Message>
@@ -90,23 +95,29 @@ function Answer({ secret, email }: { secret: string; email: string | null }) {
     return (
       <div>
         <ErrorNote error={load.error} />
-        {!load.error && <p role="status">Reading your invitation</p>}
+        {!load.error && <p role="status">{t("Reading your invitation")}</p>}
       </div>
     );
   }
   if (offer === null) {
     return (
-      <Message title="This invitation is not open">
-        <p>It has expired, was withdrawn or was already used. Ask for a new one.</p>
+      <Message title={t("This invitation is not open")}>
+        <p>{t("It has expired, was withdrawn or was already used. Ask for a new one.")}</p>
       </Message>
     );
   }
   return (
-    <Message title={`Join ${offer.restaurant}, ${offer.city}`}>
-      <p>Your role will be {ROLE_NAMES[offer.role].toLowerCase()}.</p>
+    <Message
+      title={t("Join {restaurant}, {city}", { restaurant: offer.restaurant, city: t(offer.city) })}
+    >
+      <p>
+        {t("Your role will be {role}.", {
+          role: t(ROLE_NAMES[offer.role]).toLowerCase(),
+        })}
+      </p>
       {offer.right_account ? (
         <>
-          <p className="mt-2 break-words">You are signed in as {email}.</p>
+          <p className="mt-2 break-words">{t("You are signed in as {email}.", { email })}</p>
           <div className="mt-6 grid justify-items-start gap-4">
             <ErrorNote error={answer.error} />
             <button
@@ -117,14 +128,16 @@ function Answer({ secret, email }: { secret: string; email: string | null }) {
                 if (await answer.run(() => acceptInvitation(secret))) setJoined(true);
               }}
             >
-              Accept
+              {t("Accept")}
             </button>
           </div>
         </>
       ) : (
         <>
           <p className="mt-2">
-            This invitation was made for another email address. Sign in with that one to accept it.
+            {t(
+              "This invitation was made for another email address. Sign in with that one to accept it.",
+            )}
           </p>
           <div className="mt-6 grid justify-items-start gap-4">
             <ErrorNote error={answer.error} />
@@ -134,7 +147,7 @@ function Answer({ secret, email }: { secret: string; email: string | null }) {
               className="link min-h-11"
               onClick={() => void answer.run(signOut)}
             >
-              Sign out
+              {t("Sign out")}
             </button>
           </div>
         </>

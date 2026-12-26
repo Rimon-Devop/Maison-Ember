@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { fieldProps, GuestField } from "@/components/booking/guest-fields";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
 import { formatDate } from "@/features/reservations/request";
 import { getMyVouchers, keepVoucher } from "@/lib/api/offers";
 import { formatMinor } from "@/lib/money";
+import { t } from "@/lib/words";
 
 /** What is left on the guest's vouchers. The full code is never stored, so it cannot be shown. */
 export function MyVouchers() {
+  useLanguage();
   const [saves, setSaves] = useState(0);
   const { data, error: loadError } = useLoad(`${saves}`, async () => ({
     vouchers: await getMyVouchers(),
@@ -20,33 +23,43 @@ export function MyVouchers() {
   return (
     <section aria-labelledby="vouchers">
       <h2 id="vouchers" className="type-heading">
-        Your vouchers
+        {t("Your vouchers")}
       </h2>
       <p className="mt-3 max-w-[58ch]">
-        Keep the code of each voucher. You need it to pay, and only its last four characters are
-        shown here.
+        {t(
+          "Keep the code of each voucher. You need it to pay, and only its last four characters are shown here.",
+        )}
       </p>
       <ErrorNote error={loadError} />
-      {!data && !loadError && <p role="status">Loading your vouchers</p>}
+      {!data && !loadError && <p role="status">{t("Loading your vouchers")}</p>}
       <ul className="mt-2">
         {data?.vouchers.map((voucher) => (
           <li key={voucher.id} className="border-b border-crease py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-              <p className="text-lg font-semibold">Voucher ending in {voucher.lastFour}</p>
-              <p className="tabular-nums">{formatMinor(voucher.balance, voucher.currency)} left</p>
+              <p className="text-lg font-semibold">
+                {t("Voucher ending in {lastFour}", { lastFour: voucher.lastFour })}
+              </p>
+              <p className="tabular-nums">
+                {t("{amount} left", { amount: formatMinor(voucher.balance, voucher.currency) })}
+              </p>
             </div>
             <p className="text-ink-soft">
               {!voucher.active
-                ? "Withdrawn by the restaurant"
+                ? t("Withdrawn by the restaurant")
                 : Date.parse(voucher.expiresAt) <= data.now
-                  ? "Expired"
-                  : `Works until ${formatDate(lastDay(voucher.expiresAt))}`}
+                  ? t("Expired")
+                  : t("Works until {date}", {
+                      date: formatDate(lastDay(voucher.expiresAt)),
+                    })}
             </p>
             {voucher.uses.map((use) => (
               <p key={use.at} className="flex justify-between gap-6 text-ink-soft">
                 <span>
-                  {use.amount < 0 ? "Used" : "Put back"} in {use.city},{" "}
-                  {formatDate(use.at.slice(0, 10))}
+                  {use.amount < 0 ? t("Used") : t("Put back")}{" "}
+                  {t("in {city}, {date}", {
+                    city: t(use.city),
+                    date: formatDate(use.at.slice(0, 10)),
+                  })}
                 </span>
                 <span className="tabular-nums">
                   {formatMinor(Math.abs(use.amount), voucher.currency)}
@@ -63,7 +76,7 @@ export function MyVouchers() {
           event.preventDefault();
           const form = event.currentTarget;
           const code = String(new FormData(form).get("voucher")).trim();
-          setProblem(code ? "" : "Enter the code on your voucher.");
+          setProblem(code ? "" : t("Enter the code on your voucher."));
           if (!code) return;
           let refused = "";
           const done = await run(async () => {
@@ -75,7 +88,7 @@ export function MyVouchers() {
           setSaves((current) => current + 1);
         }}
       >
-        <GuestField id="voucher" label="Voucher code" error={problem || undefined}>
+        <GuestField id="voucher" label={t("Voucher code")} error={problem || undefined}>
           <input
             {...fieldProps("voucher", problem || undefined)}
             maxLength={40}
@@ -87,7 +100,7 @@ export function MyVouchers() {
           disabled={busy}
           className="min-h-[3.25rem] rounded-control border border-charcoal px-5 font-semibold"
         >
-          {busy ? "Saving" : "Add the voucher"}
+          {busy ? t("Saving") : t("Add the voucher")}
         </button>
         <ErrorNote error={error} />
       </form>

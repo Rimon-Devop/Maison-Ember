@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote } from "@/components/shared/use-action";
 import {
   dishCount,
@@ -15,6 +16,7 @@ import type { ApiError } from "@/lib/api/errors";
 import type { OrderMenu, Quote } from "@/lib/api/orders";
 import { setCart } from "@/lib/cart";
 import { formatMinor } from "@/lib/money";
+import { fromServer, msg, t } from "@/lib/words";
 import type { SeatedAt } from "./order-page";
 
 export interface OrderState {
@@ -32,10 +34,10 @@ export interface OrderState {
 }
 
 const PROBLEMS = {
-  gone: "No longer on the menu. Remove it to continue.",
-  sold_out: "Sold out just now. Remove it to continue.",
-  not_enough: "Fewer are left. Choose a smaller number.",
-  choices: "Its choices have changed. Remove it and add it again.",
+  gone: msg("No longer on the menu. Remove it to continue."),
+  sold_out: msg("Sold out just now. Remove it to continue."),
+  not_enough: msg("Fewer are left. Choose a smaller number."),
+  choices: msg("Its choices have changed. Remove it and add it again."),
 };
 
 /** The guest's order as a kitchen docket on the pass. */
@@ -51,13 +53,15 @@ export function Docket({
   refresh,
   checkoutLink,
 }: OrderState & { checkoutLink?: string }) {
+  useLanguage();
   const dishes = menu.sections.flatMap((section) => section.items);
   const problems = new Map(quote?.problems.map((problem) => [problem.line, problem]));
-  const names = lines.map(
-    (line, index) =>
+  const names = lines.map((line, index) =>
+    t(
       dishes.find((dish) => dish.id === line.itemId)?.name ??
-      problems.get(index)?.name ??
-      "A dish from the earlier menu",
+        problems.get(index)?.name ??
+        msg("A dish from the earlier menu"),
+    ),
   );
   return (
     <section
@@ -68,12 +72,16 @@ export function Docket({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 id="your-order-title" className="type-heading">
-          Your order
+          {t("Your order")}
         </h2>
-        <p>{table ? `Table ${table.table}` : `Pickup, ${menu.city}`}</p>
+        <p>
+          {table
+            ? t("Table {table}", { table: table.table })
+            : t("Pickup, {city}", { city: t(menu.city) })}
+        </p>
       </div>
       {lines.length === 0 && (
-        <p className="mt-4 text-lg">Nothing here yet. Add a dish from the menu.</p>
+        <p className="mt-4 text-lg">{t("Nothing here yet. Add a dish from the menu.")}</p>
       )}
       <ul className="mt-3">
         {lines.map((line, index) => {
@@ -99,11 +107,17 @@ export function Docket({
                   {priced && formatMinor(priced.total, menu.currency)}
                 </p>
               </div>
-              {options.length > 0 && <p className="text-ink-soft">{options.join(", ")}</p>}
-              {line.note && <p className="break-words text-ink-soft">Note: {line.note}</p>}
+              {options.length > 0 && (
+                <p className="text-ink-soft">{options.map((name) => t(name)).join(", ")}</p>
+              )}
+              {line.note && (
+                <p className="break-words text-ink-soft">
+                  {t("Note: {note}", { note: line.note })}
+                </p>
+              )}
               {problem && (
                 <p role="alert" className="mt-1 font-semibold text-ember-deep">
-                  {PROBLEMS[problem.reason]}
+                  {t(PROBLEMS[problem.reason])}
                 </p>
               )}
               {checkoutLink && (
@@ -142,20 +156,22 @@ export function Docket({
                   </p>
                 )}
                 <p className="flex justify-between gap-4 text-xl font-bold">
-                  <span>Total</span>
+                  <span>{t("Total")}</span>
                   <span className="tabular-nums">{formatMinor(quote.total, menu.currency)}</span>
                 </p>
                 {quote.tax > 0 && (
                   <p className="text-ink-soft">
-                    Includes {formatMinor(quote.tax, menu.currency)} tax, at an example rate of{" "}
-                    {ratePercent(quote.taxRate ?? 0)}.
+                    {t("Includes {tax} tax, at an example rate of {rate}.", {
+                      tax: formatMinor(quote.tax, menu.currency),
+                      rate: ratePercent(quote.taxRate ?? 0),
+                    })}
                   </p>
                 )}
               </>
             ) : (
               !error && (
                 <p className="text-lg">
-                  {quote ? "Fix the lines above to see the total." : "Checking the total"}
+                  {quote ? t("Fix the lines above to see the total.") : t("Checking the total")}
                 </p>
               )
             )}
@@ -164,18 +180,18 @@ export function Docket({
             <div className="mt-2">
               <ErrorNote error={error} />
               <button type="button" onClick={refresh} className="link min-h-11">
-                Try again
+                {t("Try again")}
               </button>
             </div>
           )}
           {checkoutLink &&
             (quote?.quote ? (
               <Link href={checkoutLink} className="button-ember mt-5 w-full">
-                Continue with {dishCount(countDishes(lines))}
+                {t("Continue with {dishes}", { dishes: dishCount(countDishes(lines)) })}
               </Link>
             ) : (
               <button type="button" disabled className="button-ember mt-5 w-full">
-                {quote ? "Fix the order to continue" : "Waiting for the total"}
+                {quote ? t("Fix the order to continue") : t("Waiting for the total")}
               </button>
             ))}
         </>
@@ -196,15 +212,16 @@ function OfferCode({
   problem: string | null;
   onChange: (code: string) => void;
 }) {
+  useLanguage();
   const [typed, setTyped] = useState(code);
   if (code && !problem) {
     return (
       <p className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
         <span>
-          Offer code <strong>{code.toUpperCase()}</strong>
+          {t("Offer code")} <strong>{code.toUpperCase()}</strong>
         </span>
         <button type="button" onClick={() => onChange("")} className="link min-h-11">
-          Remove the code
+          {t("Remove the code")}
         </button>
       </p>
     );
@@ -213,7 +230,7 @@ function OfferCode({
   return (
     <div className="mt-4">
       <label htmlFor="offer" className="mb-2 block font-semibold">
-        Offer code, optional
+        {t("Offer code, optional")}
       </label>
       <div className="flex gap-3">
         <input
@@ -238,18 +255,18 @@ function OfferCode({
           onClick={() => use(typed)}
           className="min-h-11 shrink-0 rounded-control border border-charcoal px-4 font-semibold hover:bg-ivory"
         >
-          Use it
+          {t("Use it")}
         </button>
       </div>
       {problem && (
         <p id="offer-problem" role="alert" className="mt-2 font-semibold text-ember-deep">
-          {problem}
+          {fromServer(problem)}
         </p>
       )}
       {offers.map((offer) => (
         <p key={offer.code} className="mt-1">
           <button type="button" onClick={() => use(offer.code)} className="link min-h-11 text-left">
-            {offer.name}, with code {offer.code}
+            {t("{name}, with code {code}", { name: offer.name, code: offer.code })}
           </button>
         </p>
       ))}
@@ -266,6 +283,7 @@ function Amount({
   quantity: number;
   onChange: (quantity: number) => void;
 }) {
+  useLanguage();
   const square =
     "size-11 rounded-control border border-stone text-xl font-semibold hover:border-charcoal disabled:border-crease disabled:text-ink-soft";
   return (
@@ -273,7 +291,7 @@ function Amount({
       <button
         type="button"
         disabled={quantity <= 1}
-        aria-label={`One less ${name}`}
+        aria-label={t("One less {name}", { name })}
         onClick={() => onChange(quantity - 1)}
         className={square}
       >
@@ -286,7 +304,7 @@ function Amount({
       <button
         type="button"
         disabled={quantity >= MAX_EACH}
-        aria-label={`One more ${name}`}
+        aria-label={t("One more {name}", { name })}
         onClick={() => onChange(quantity + 1)}
         className={square}
       >
@@ -294,7 +312,7 @@ function Amount({
       </button>
       <button
         type="button"
-        aria-label={`Remove ${name}`}
+        aria-label={t("Remove {name}", { name })}
         onClick={() => {
           onChange(0);
           // The button is about to disappear, so the focus moves to the list's title.
@@ -302,7 +320,7 @@ function Amount({
         }}
         className="link ml-auto min-h-11 px-1"
       >
-        Remove
+        {t("Remove")}
       </button>
     </div>
   );

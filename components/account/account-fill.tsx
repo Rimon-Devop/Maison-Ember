@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { useAction } from "@/components/shared/use-action";
 import { storedSession } from "@/lib/api/guest-call";
 import { getPreferences, type Preferences } from "@/lib/api/orders";
 import { getSignedInEmail } from "@/lib/api/session";
 import { getProfile, openGuestAccount } from "@/lib/api/staff";
+import { t } from "@/lib/words";
 
 export interface SavedDetails extends Preferences {
   name: string;
@@ -15,6 +17,7 @@ const never = () => () => {};
 
 /** Offers a signed-in guest their own details for a form. Nothing is filled in unasked. */
 export function AccountFill({ onFill }: { onFill: (details: SavedDetails) => void }) {
+  useLanguage();
   const guest = useSyncExternalStore(
     never,
     () => storedSession()?.isDemo === false,
@@ -43,11 +46,11 @@ export function AccountFill({ onFill }: { onFill: (details: SavedDetails) => voi
           )
         }
       >
-        Use the details from my account
+        {t("Use the details from my account")}
       </button>
       <p role="status">
-        {error && "Your details could not be loaded. Type them instead."}
-        {done && !error && "Filled in. Check them before you continue."}
+        {error && t("Your details could not be loaded. Type them instead.")}
+        {done && !error && t("Filled in. Check them before you continue.")}
       </p>
     </div>
   );

@@ -12,6 +12,7 @@ import {
   useFocusProblem,
 } from "@/components/booking/guest-fields";
 import { TimeChoice } from "@/components/booking/time-choice";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
 import { addDays, formatDate, localToday } from "@/features/reservations/request";
@@ -20,16 +21,18 @@ import { findPickupTimes, type OrderMenu, placeOrder } from "@/lib/api/orders";
 import { setCart } from "@/lib/cart";
 import { keepLink, linkPage } from "@/lib/guest-links";
 import { formatMinor } from "@/lib/money";
+import { fromServer, msg, t } from "@/lib/words";
 import { Docket, type OrderState } from "./docket";
 
 const NO_PICKUP = {
-  no_orders: "This restaurant takes no online orders right now.",
-  closed_that_day: "The restaurant is closed on this day.",
-  too_late: "It is too late to order for this day.",
-  full: "Every pickup time on this day is full.",
+  no_orders: msg("This restaurant takes no online orders right now."),
+  closed_that_day: msg("The restaurant is closed on this day."),
+  too_late: msg("It is too late to order for this day."),
+  full: msg("Every pickup time on this day is full."),
 };
 
 export function Checkout(props: OrderState & { menuLink: string }) {
+  useLanguage();
   const { menu, table, cart, lines, quote, refresh, menuLink } = props;
   const router = useRouter();
   const title = useRef<HTMLHeadingElement>(null);
@@ -52,13 +55,13 @@ export function Checkout(props: OrderState & { menuLink: string }) {
   async function submit(data: FormData) {
     const contact = readContact(data);
     const found: Record<string, string> = {
-      ...(!table && !pickupAt && { time: "Choose a pickup time." }),
-      ...(!contact.name && { name: "Enter a name of up to 80 characters." }),
+      ...(!table && !pickupAt && { time: t("Choose a pickup time.") }),
+      ...(!contact.name && { name: t("Enter a name of up to 80 characters.") }),
       ...(!table &&
         !/^\S+@\S+\.\S+$/.test(contact.email) && {
-          email: "Enter an email address such as name@example.com.",
+          email: t("Enter an email address such as name@example.com."),
         }),
-      ...(!contact.agreed && { agreed: "Confirm this to continue." }),
+      ...(!contact.agreed && { agreed: t("Confirm this to continue.") }),
     };
     setProblems(found);
     if (Object.keys(found).length > 0 || !quote?.quote) return;
@@ -89,14 +92,20 @@ export function Checkout(props: OrderState & { menuLink: string }) {
       <div className="gutter-wide grid items-start gap-x-16 gap-y-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:py-16 xl:gap-x-24">
         <div className="min-w-0 max-w-[46rem]">
           <h1 ref={title} tabIndex={-1} className="type-title outline-none">
-            Check and order
+            {t("Check and order")}
           </h1>
           <p className="mt-4 text-lg">
             {table
-              ? `For table ${table.table} at ${menu.restaurant}.`
-              : `For pickup from ${menu.restaurant}, ${menu.city}.`}{" "}
+              ? t("For table {table} at {restaurant}.", {
+                  table: table.table,
+                  restaurant: menu.restaurant,
+                })
+              : t("For pickup from {restaurant}, {city}.", {
+                  restaurant: menu.restaurant,
+                  city: t(menu.city),
+                })}{" "}
             <Link href={menuLink} className="link">
-              Change the dishes
+              {t("Change the dishes")}
             </Link>
           </p>
           <form
@@ -129,12 +138,16 @@ export function Checkout(props: OrderState & { menuLink: string }) {
                 value={filled}
                 email={!table}
                 phone={!table}
-                keptFor={`until 30 days after your ${table ? "visit" : "pickup"}`}
+                keptFor={
+                  table ? t("until 30 days after your visit") : t("until 30 days after your pickup")
+                }
               >
                 <GuestField
                   id="note"
-                  label="Anything else for the order, optional"
-                  help="Please leave out private health details. Speak to staff about allergies."
+                  label={t("Anything else for the order, optional")}
+                  help={t(
+                    "Please leave out private health details. Speak to staff about allergies.",
+                  )}
                   error={errors.note}
                   wide
                 >
@@ -144,18 +157,22 @@ export function Checkout(props: OrderState & { menuLink: string }) {
             </div>
             <div className="grid justify-items-start gap-4">
               <p className="max-w-[58ch]">
-                The staff accept or refuse the order first, and you can cancel it until then. You
-                pay at the restaurant, or try a simulated payment on the next page.
+                {t(
+                  "The staff accept or refuse the order first, and you can cancel it until then. You pay at the restaurant, or try a simulated payment on the next page.",
+                )}
               </p>
               {changed && quote?.total !== undefined ? (
                 <p role="alert" className="border-l-3 border-ember pl-4">
-                  The menu changed while you were ordering. The total is now{" "}
-                  {formatMinor(quote.total, menu.currency)}. Check the order, then send it again.
+                  {t(
+                    "The menu changed while you were ordering. The total is now {total}. Check the order, then send it again.",
+                    { total: formatMinor(quote.total, menu.currency) },
+                  )}
                 </p>
               ) : lost ? (
                 <p role="alert" className="border-l-3 border-ember pl-4">
-                  The restaurant system did not answer, so we do not know if your order arrived.
-                  Send it again. The same order is never made twice.
+                  {t(
+                    "The restaurant system did not answer, so we do not know if your order arrived. Send it again. The same order is never made twice.",
+                  )}
                 </p>
               ) : (
                 <ErrorNote error={error?.code === "invalid" && !errors.time ? null : error} />
@@ -166,12 +183,12 @@ export function Checkout(props: OrderState & { menuLink: string }) {
                 className="button-ember w-full sm:w-auto"
               >
                 {busy
-                  ? "Sending your order"
+                  ? t("Sending your order")
                   : quote?.total !== undefined
-                    ? `${lost ? "Send again" : "Place the order"}, ${formatMinor(quote.total, menu.currency)}`
+                    ? `${lost ? t("Send again") : t("Place the order")}, ${formatMinor(quote.total, menu.currency)}`
                     : quote
-                      ? "Change the dishes to continue"
-                      : "Waiting for the total"}
+                      ? t("Change the dishes to continue")
+                      : t("Waiting for the total")}
               </button>
             </div>
           </form>
@@ -195,6 +212,7 @@ function PickupTime({
   error?: string;
   again: number;
 }) {
+  useLanguage();
   const [today] = useState(() => localToday(menu.timeZone, new Date()));
   const [day, setDay] = useState(today);
   const key = `${menu.id} ${day} ${again}`;
@@ -207,7 +225,7 @@ function PickupTime({
     <div className="grid gap-5">
       <div className="max-w-md">
         <label htmlFor="day" className="mb-2 block font-semibold">
-          Pickup day
+          {t("Pickup day")}
         </label>
         <select
           id="day"
@@ -220,22 +238,27 @@ function PickupTime({
         >
           {Array.from({ length: 8 }, (_, i) => addDays(today, i)).map((date, i) => (
             <option key={date} value={date}>
-              {i === 0 ? `Today, ${formatDate(date)}` : formatDate(date)}
+              {i === 0 ? t("Today, {date}", { date: formatDate(date) }) : formatDate(date)}
             </option>
           ))}
         </select>
       </div>
       <div role="status" className="empty:hidden">
-        {!offer && !failed && "Looking for pickup times"}
-        {offer?.reason && `${NO_PICKUP[offer.reason]} Choose another day.`}
+        {!offer && !failed && t("Looking for pickup times")}
+        {offer?.reason && t("{reason} Choose another day.", { reason: t(NO_PICKUP[offer.reason]) })}
       </div>
       <ErrorNote error={failed} />
       {offer && offer.times.length > 0 && (
-        <TimeChoice times={offer.times} value={value} onChange={onChange} legend="Pickup time" />
+        <TimeChoice
+          times={offer.times}
+          value={value}
+          onChange={onChange}
+          legend={t("Pickup time")}
+        />
       )}
       {error && (
         <p role="alert" className="font-semibold text-ember-deep">
-          {error}
+          {fromServer(error)}
         </p>
       )}
     </div>

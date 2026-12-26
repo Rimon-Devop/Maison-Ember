@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useLanguage, Words } from "@/components/shared/language";
 import { Photo } from "@/components/shared/photo";
 import { locationPath } from "@/features/demo/locations";
 import { describeHours, toClock } from "@/features/locations/hours";
 import { menuAddress, type PublicLocation } from "@/features/locations/public";
 import { usePublicLocations, type PublicLocations } from "@/lib/api/public";
+import { t } from "@/lib/words";
 
 export function publicPath({ slug, builtIn }: PublicLocation): string {
   return builtIn ? locationPath(slug) : `/location/?slug=${slug}`;
@@ -14,12 +16,14 @@ export function publicPath({ slug, builtIn }: PublicLocation): string {
 
 /** Only shown when a connected site could not reach its server. */
 export function StaleNote({ status }: { status: PublicLocations["status"] }) {
+  useLanguage();
   return (
     <div role="status">
       {status === "unavailable" && (
         <p className="gutter-wide border-b border-seam py-4 text-lg">
-          We could not load the latest details. These are the ones from when the site was last
-          built.
+          {t(
+            "We could not load the latest details. These are the ones from when the site was last built.",
+          )}
         </p>
       )}
     </div>
@@ -32,6 +36,7 @@ export function LocationFromQuery() {
 }
 
 export function LocationView({ slug }: { slug: string }) {
+  useLanguage();
   const { status, locations } = usePublicLocations();
   const location = locations.find((item) => item.slug === slug);
   if (location) {
@@ -45,14 +50,14 @@ export function LocationView({ slug }: { slug: string }) {
   return (
     <div className="gutter-wide min-h-[60svh] py-20 lg:py-28">
       <h1 className="type-title">
-        {status === "checking" ? "Finding this restaurant" : "Choose a restaurant"}
+        {status === "checking" ? t("Finding this restaurant") : t("Choose a restaurant")}
       </h1>
       <p role="status" className="mt-5 text-lg text-ash">
-        {status === "checking" && "One moment."}
+        {status === "checking" && t("One moment.")}
         {status === "unavailable" &&
-          "We could not check this link just now. Try again later, or choose one of these."}
+          t("We could not check this link just now. Try again later, or choose one of these.")}
         {(status === "live" || status === "built") &&
-          "This link does not match a restaurant that is open to guests."}
+          t("This link does not match a restaurant that is open to guests.")}
       </p>
       {status !== "checking" && <Cities locations={locations} className="mt-8 text-5xl" />}
     </div>
@@ -74,7 +79,7 @@ function Cities({
             href={publicPath(item)}
             className="inline-block py-2 font-display font-medium hover:underline"
           >
-            {item.city}
+            {t(item.city)}
           </Link>
         </li>
       ))}
@@ -97,17 +102,21 @@ function LocationDetail({
   location: PublicLocation;
   others: readonly PublicLocation[];
 }) {
+  useLanguage();
   const last = lastTable(location);
   const facts = [
     [
-      "Open",
-      [...describeHours(location.hours), ...(last ? [`The last table starts at ${last}`] : [])]
+      t("Open"),
+      [
+        ...describeHours(location.hours),
+        ...(last ? [t("The last table starts at {last}", { last })] : []),
+      ]
         .map((line) => `${line}.`)
         .join(" "),
     ],
-    ["Prices", location.currency === "GBP" ? "Pounds sterling" : "Euros"],
-    ["Access", location.access],
-    ["Address", "None. This restaurant is fictional."],
+    [t("Prices"), location.currency === "GBP" ? t("Pounds sterling") : t("Euros")],
+    [t("Access"), t(location.access)],
+    [t("Address"), t("None. This restaurant is fictional.")],
   ];
 
   return (
@@ -120,28 +129,30 @@ function LocationDetail({
       >
         <div className="gutter py-12 lg:py-20 3xl:pl-[calc((100vw-105rem)/2)]">
           <h1 className="font-display text-6xl leading-none font-medium break-words lg:text-8xl">
-            {location.city}
+            {t(location.city)}
           </h1>
           <p className="type-dish mt-3 text-ash">{location.name}</p>
-          <p className="mt-8 max-w-[48ch] text-xl leading-relaxed">{location.intro}</p>
+          <p className="mt-8 max-w-[48ch] text-xl leading-relaxed">
+            <Words>{location.intro}</Words>
+          </p>
           <p className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             {location.takesBookings && (
               <Link href={`/reservations/?location=${location.slug}`} className="button-ember">
-                Reserve in {location.city}
+                {t("Reserve in {city}", { city: t(location.city) })}
               </Link>
             )}
             <Link href={menuAddress(location.slug)} className="link text-lg">
-              See the {location.city} menu
+              {t("See the {city} menu", { city: t(location.city) })}
             </Link>
           </p>
           {!location.takesBookings && (
             <p className="mt-6 border-l-2 border-brass pl-4 text-lg">
-              Online booking for this restaurant is not available yet.
+              {t("Online booking for this restaurant is not available yet.")}
             </p>
           )}
         </div>
         <div className="surface-paper gutter py-12 lg:py-20 lg:pl-14">
-          <h2 className="type-heading">Before you visit</h2>
+          <h2 className="type-heading">{t("Before you visit")}</h2>
           <dl className="mt-6">
             {facts.map(([term, detail]) => (
               <div
@@ -153,10 +164,10 @@ function LocationDetail({
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-ink-soft">Sample details for a concept site.</p>
+          <p className="mt-4 text-ink-soft">{t("Sample details for a concept site.")}</p>
         </div>
       </div>
-      <nav aria-label="Other restaurants" className="gutter-wide border-t border-seam py-10">
+      <nav aria-label={t("Other restaurants")} className="gutter-wide border-t border-seam py-10">
         <Cities locations={others} className="text-4xl" />
       </nav>
     </>

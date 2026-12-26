@@ -1,4 +1,6 @@
-export const GALLERY_GROUPS = ["Rooms", "Food", "Kitchen", "Details"] as const;
+import { msg } from "@/lib/words";
+
+export const GALLERY_GROUPS = [msg("Rooms"), msg("Food"), msg("Kitchen"), msg("Details")] as const;
 export type GalleryGroup = (typeof GALLERY_GROUPS)[number];
 
 export interface GalleryItem {

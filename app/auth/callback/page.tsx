@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/shared/language";
 import { AccountPage } from "@/components/account/account-page";
 import { EmailLinkPanel } from "@/components/account/email-link";
 
@@ -15,10 +16,12 @@ export default function Page() {
       title="Your email link"
       intro={
         <>
-          <p>Links from our emails open here. Each one works once.</p>
+          <p>
+            <T>Links from our emails open here. Each one works once.</T>
+          </p>
           <p className="mt-6">
             <Link href="/account/" className="link">
-              Back to sign in
+              <T>Back to sign in</T>
             </Link>
           </p>
         </>

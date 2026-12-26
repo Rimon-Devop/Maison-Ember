@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useLanguage } from "@/components/shared/language";
+import { t } from "@/lib/words";
 
 export interface FormField {
   name: string;
@@ -20,6 +22,7 @@ export function NotConnectedForm({
   fields: readonly FormField[];
   action: string;
 }) {
+  useLanguage();
   const id = title.toLowerCase().replace(/[^a-z]+/g, "-");
   return (
     <section aria-labelledby={id}>
@@ -31,7 +34,7 @@ export function NotConnectedForm({
       </p>
       <form aria-labelledby={id} aria-describedby={`${id}-notice`} className="mt-8">
         <fieldset disabled className="grid gap-5 sm:grid-cols-2">
-          <legend className="sr-only">{title}, not available yet</legend>
+          <legend className="sr-only">{t("{title}, not available yet", { title })}</legend>
           {fields.map((field) => (
             <label key={field.name} className={field.long ? "block sm:col-span-2" : "block"}>
               <span className="mb-2 block font-semibold">{field.label}</span>

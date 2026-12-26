@@ -4,15 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
+import { LanguageSwitch, useLanguage } from "@/components/shared/language";
+import { msg, t } from "@/lib/words";
 
 const LINKS = [
-  { href: "/menu/", label: "Menu" },
-  { href: "/experience/", label: "Experience" },
-  { href: "/locations/", label: "Locations" },
-  { href: "/private-dining/", label: "Private dining" },
+  { href: "/menu/", label: msg("Menu") },
+  { href: "/experience/", label: msg("Experience") },
+  { href: "/locations/", label: msg("Locations") },
+  { href: "/private-dining/", label: msg("Private dining") },
 ];
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+  useLanguage();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const current = (href: string) => (pathname === href ? "page" : undefined);
@@ -37,7 +40,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         <Link href="/" className="py-2">
           <Wordmark className="h-7 w-auto md:h-8" />
         </Link>
-        <nav aria-label="Main" className="hidden lg:block">
+        <nav aria-label={t("Main")} className="hidden lg:block">
           <ul className="flex items-center gap-9">
             {LINKS.map((link) => (
               <li key={link.href}>
@@ -46,7 +49,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   aria-current={current(link.href)}
                   className="py-3 decoration-1 underline-offset-8 hover:underline aria-[current]:underline"
                 >
-                  {link.label}
+                  {t(link.label)}
                 </Link>
               </li>
             ))}
@@ -56,8 +59,11 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 aria-current={current("/reservations/")}
                 className="border-b-2 border-brass py-1 hover:border-ivory"
               >
-                Reserve a table
+                {t("Reserve a table")}
               </Link>
+            </li>
+            <li>
+              <LanguageSwitch className="py-3 text-ash decoration-1 underline-offset-8 hover:text-ivory hover:underline" />
             </li>
           </ul>
         </nav>
@@ -66,7 +72,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           type="button"
           aria-expanded={open}
           aria-controls="mobile-navigation"
-          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-label={open ? t("Close navigation") : t("Open navigation")}
           onClick={() => setOpen(!open)}
           className="-mr-2.5 flex size-12 items-center justify-center lg:hidden"
         >
@@ -82,15 +88,15 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       </div>
       <nav
         id="mobile-navigation"
-        aria-label="Main"
+        aria-label={t("Main")}
         hidden={!open}
         className="absolute inset-x-0 top-full border-y border-seam bg-pit lg:hidden"
       >
         <ul className="gutter py-4">
           {[
             ...LINKS,
-            { href: "/gallery/", label: "Gallery" },
-            { href: "/reservations/", label: "Reserve a table" },
+            { href: "/gallery/", label: t("Gallery") },
+            { href: "/reservations/", label: t("Reserve a table") },
           ].map((link) => (
             <li key={link.href}>
               <Link
@@ -99,10 +105,13 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 onClick={() => setOpen(false)}
                 className="block py-2.5 font-display text-3xl font-medium"
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             </li>
           ))}
+          <li>
+            <LanguageSwitch className="block min-h-11 py-2.5 text-lg underline underline-offset-4" />
+          </li>
         </ul>
       </nav>
     </header>

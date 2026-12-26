@@ -1,5 +1,6 @@
 import type { MenuItem } from "@/features/menus/menu";
 import type { OrderStatus } from "@/lib/api/orders";
+import { currentLocale, msg, t } from "@/lib/words";
 
 /** A line of the guest's own list. It holds no price, because only the server knows it. */
 export interface OrderLine {
@@ -40,7 +41,8 @@ export const setQuantity = (lines: readonly OrderLine[], key: string, quantity: 
 export const countDishes = (lines: readonly OrderLine[]) =>
   lines.reduce((sum, line) => sum + line.quantity, 0);
 
-export const dishCount = (count: number) => (count === 1 ? "1 dish" : `${count} dishes`);
+export const dishCount = (count: number) =>
+  count === 1 ? t("1 dish") : t("{n} dishes", { n: count });
 
 /** What is still missing in the choices of a dish, by choice name. */
 export function missingChoices(dish: MenuItem, picked: readonly string[]): Record<string, string> {
@@ -48,9 +50,10 @@ export function missingChoices(dish: MenuItem, picked: readonly string[]): Recor
   for (const choice of dish.choices) {
     const count = choice.options.filter((option) => option.id && picked.includes(option.id)).length;
     if (count < choice.min) {
-      missing[choice.name] = choice.min === 1 ? "Choose one." : `Choose ${choice.min}.`;
+      missing[choice.name] =
+        choice.min === 1 ? t("Choose one.") : t("Choose {n}.", { n: choice.min });
     } else if (count > choice.max) {
-      missing[choice.name] = `Choose ${choice.max} at most.`;
+      missing[choice.name] = t("Choose {n} at most.", { n: choice.max });
     }
   }
   return missing;
@@ -60,24 +63,24 @@ export function missingChoices(dish: MenuItem, picked: readonly string[]): Recor
 export const choiceRule = ({ min, max }: { min: number; max: number }) =>
   min === max
     ? min === 1
-      ? "choose one"
-      : `choose ${min}`
+      ? t("choose one")
+      : t("choose {n}", { n: min })
     : min === 0
       ? max === 1
-        ? "optional"
-        : `up to ${max}, optional`
-      : `choose ${min} to ${max}`;
+        ? t("optional")
+        : t("up to {n}, optional", { n: max })
+      : t("choose {min} to {max}", { min, max });
 
 /** The steps an order goes through, for the line on the guest's page. */
 export function orderPath(mode: "pickup" | "dine_in"): { status: OrderStatus; label: string }[] {
   return [
-    { status: "placed", label: "Sent" },
-    { status: "accepted", label: "Accepted" },
-    { status: "preparing", label: "Cooking" },
-    { status: "ready", label: "Ready" },
+    { status: "placed", label: msg("Sent") },
+    { status: "accepted", label: msg("Accepted") },
+    { status: "preparing", label: msg("Cooking") },
+    { status: "ready", label: msg("Ready") },
     mode === "pickup"
-      ? { status: "collected", label: "Collected" }
-      : { status: "served", label: "Served" },
+      ? { status: "collected", label: msg("Collected") }
+      : { status: "served", label: msg("Served") },
   ];
 }
 
@@ -85,4 +88,4 @@ const ENDED: readonly OrderStatus[] = ["completed", "rejected", "cancelled"];
 export const isOver = (status: OrderStatus) => ENDED.includes(status);
 
 /** 2000 becomes 20%, and 550 becomes 5.5%. */
-export const ratePercent = (rate: number) => `${rate / 100}%`;
+export const ratePercent = (rate: number) => `${(rate / 100).toLocaleString(currentLocale())}%`;

@@ -1,4 +1,5 @@
 import type * as z from "zod/mini";
+import { getActive } from "@/lib/words";
 import { call } from "./call";
 import { toApiError } from "./errors";
 
@@ -35,6 +36,8 @@ export async function guest<T>(
         apikey: key,
         "content-type": "application/json",
         "x-correlation-id": crypto.randomUUID(),
+        // The language of the messages about this visit.
+        "accept-language": getActive().language,
       },
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(10_000),

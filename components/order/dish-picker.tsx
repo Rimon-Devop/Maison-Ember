@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { allergenText, type MenuItem } from "@/features/menus/menu";
 import {
   addLine,
@@ -14,6 +15,7 @@ import {
 import type { OrderMenu } from "@/lib/api/orders";
 import { setCart } from "@/lib/cart";
 import { formatMinor } from "@/lib/money";
+import { t } from "@/lib/words";
 
 export function DishPicker({
   menu,
@@ -24,29 +26,34 @@ export function DishPicker({
   cart: string;
   lines: readonly OrderLine[];
 }) {
+  useLanguage();
   const [said, setSaid] = useState("");
   const [open, setOpen] = useState<string | null>(null);
 
   function add(dish: MenuItem, options: string[], quantity: number, note: string) {
     if (lines.length >= MAX_LINES) {
-      setSaid(`An order holds up to ${MAX_LINES} different dishes. Remove one first.`);
+      setSaid(
+        t("An order holds up to {maxLines} different dishes. Remove one first.", {
+          maxLines: MAX_LINES,
+        }),
+      );
       return;
     }
     const added = { itemId: dish.id ?? "", options, quantity, note };
     const key = crypto.randomUUID();
     setCart(cart, (current) => addLine(current, added, key));
-    setSaid(`${dish.name} added.`);
+    setSaid(t("{name} added.", { name: t(dish.name) }));
     setOpen(null);
   }
 
   return (
     <>
-      <nav aria-label="Menu sections" className="mt-6 border-b border-stone">
+      <nav aria-label={t("Menu sections")} className="mt-6 border-b border-stone">
         <ul className="flex flex-wrap gap-x-6">
           {menu.sections.map((section) => (
             <li key={section.id}>
               <a href={`#${section.id}`} className="link block py-2.5">
-                {section.title}
+                {t(section.title)}
               </a>
             </li>
           ))}
@@ -63,7 +70,7 @@ export function DishPicker({
           className="pt-9"
         >
           <h2 id={`${section.id}-title`} className="type-heading">
-            {section.title}
+            {t(section.title)}
           </h2>
           <ul className="mt-2">
             {section.items.map((dish) => (
@@ -81,8 +88,9 @@ export function DishPicker({
         </section>
       ))}
       <p className="mt-10 max-w-[60ch]">
-        Dishes, prices and allergens are sample data. Tell staff about an allergy before you order;
-        cross-contact cannot be ruled out.
+        {t(
+          "Dishes, prices and allergens are sample data. Tell staff about an allergy before you order; cross-contact cannot be ruled out.",
+        )}
       </p>
     </>
   );
@@ -103,6 +111,7 @@ function Dish({
   onToggle: () => void;
   onAdd: (options: string[], quantity: number, note: string) => void;
 }) {
+  useLanguage();
   const soldOut = menu.soldOut.includes(dish.code);
   const toggle = useRef<HTMLButtonElement>(null);
   const button =
@@ -110,40 +119,42 @@ function Dish({
   return (
     <li className="border-b border-crease py-4">
       <div className="flex items-baseline justify-between gap-6">
-        <h3 className={`type-dish ${soldOut ? "text-ink-soft" : ""}`}>{dish.name}</h3>
+        <h3 className={`type-dish ${soldOut ? "text-ink-soft" : ""}`}>{t(dish.name)}</h3>
         <p className="shrink-0 font-semibold tabular-nums">
           {dish.price !== null && formatMinor(dish.price, menu.currency)}
         </p>
       </div>
       <div className="mt-1 flex items-end justify-between gap-6">
         <div className="min-w-0 text-ink-soft">
-          <p>{dish.description}</p>
+          <p>{t(dish.description)}</p>
           <p className="text-sm">{allergenText(dish)}</p>
           {inOrder > 0 && (
-            <p className="mt-1 font-semibold text-charcoal">{inOrder} in your order</p>
+            <p className="mt-1 font-semibold text-charcoal">
+              {t("{inOrder} in your order", { inOrder })}
+            </p>
           )}
         </div>
         {soldOut ? (
-          <p className="shrink-0 font-semibold text-ink-soft">Sold out</p>
+          <p className="shrink-0 font-semibold text-ink-soft">{t("Sold out")}</p>
         ) : dish.choices.length > 0 ? (
           <button
             ref={toggle}
             type="button"
             aria-expanded={open}
-            aria-label={`Choose for ${dish.name}`}
+            aria-label={t("Choose for {name}", { name: t(dish.name) })}
             onClick={onToggle}
             className={`${button} shrink-0`}
           >
-            Choose
+            {t("Choose")}
           </button>
         ) : (
           <button
             type="button"
-            aria-label={`Add ${dish.name}`}
+            aria-label={t("Add {name}", { name: t(dish.name) })}
             onClick={() => onAdd([], 1, "")}
             className={`${button} shrink-0`}
           >
-            Add
+            {t("Add")}
           </button>
         )}
       </div>
@@ -165,18 +176,19 @@ export function Choices({
   dish,
   menu,
   onAdd,
-  submit = "Add to your order",
+  submit = t("Add to your order"),
 }: {
   dish: MenuItem;
   menu: OrderMenu;
   submit?: string;
   onAdd: (options: string[], quantity: number, note: string) => void;
 }) {
+  useLanguage();
   const [missing, setMissing] = useState<Record<string, string>>({});
   return (
     <form
       noValidate
-      aria-label={dish.name}
+      aria-label={t(dish.name)}
       className="mt-5 grid gap-6 border-l-2 border-brass pl-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -204,7 +216,7 @@ export function Choices({
         return (
           <fieldset key={choice.name} aria-describedby={problem ? help : undefined}>
             <legend>
-              <span className="font-semibold">{choice.name}</span>, {choiceRule(choice)}
+              <span className="font-semibold">{t(choice.name)}</span>, {choiceRule(choice)}
             </legend>
             {choice.options.map((option) => (
               <label key={option.id} className="flex min-h-11 items-center gap-3">
@@ -215,8 +227,9 @@ export function Choices({
                   className="size-5 shrink-0 accent-charcoal"
                 />
                 <span>
-                  {option.name}
-                  {option.price > 0 && `, ${formatMinor(option.price, menu.currency)} more`}
+                  {t(option.name)}
+                  {option.price > 0 &&
+                    t(", {price} more", { price: formatMinor(option.price, menu.currency) })}
                 </span>
               </label>
             ))}
@@ -231,7 +244,7 @@ export function Choices({
       <div className="grid gap-5 sm:grid-cols-[7rem_1fr]">
         <div>
           <label htmlFor={`${dish.code}-quantity`} className="mb-2 block font-semibold">
-            Quantity
+            {t("Quantity")}
           </label>
           <select id={`${dish.code}-quantity`} name="quantity" className="field">
             {Array.from({ length: MAX_EACH }, (_, i) => i + 1).map((count) => (
@@ -241,7 +254,7 @@ export function Choices({
         </div>
         <div>
           <label htmlFor={`${dish.code}-note`} className="mb-2 block font-semibold">
-            Note for the kitchen, optional
+            {t("Note for the kitchen, optional")}
           </label>
           <input id={`${dish.code}-note`} name="note" maxLength={120} className="field" />
         </div>

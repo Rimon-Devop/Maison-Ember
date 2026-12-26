@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
+import { t } from "@/lib/words";
 
 interface Values {
   email: string;
@@ -29,6 +31,7 @@ export function AuthForm({
   /** Replaces the form after the server confirms. */
   done?: string;
 }) {
+  useLanguage();
   const id = useId();
   const { run, busy, error } = useAction();
   const [finished, setFinished] = useState(false);
@@ -56,7 +59,7 @@ export function AuthForm({
         <form onSubmit={submit} aria-labelledby={id} className="mt-7 grid gap-5">
           {email && (
             <label className="block">
-              <span className="mb-2 block font-semibold">Email</span>
+              <span className="mb-2 block font-semibold">{t("Email")}</span>
               <input
                 name="email"
                 type="email"
@@ -70,7 +73,7 @@ export function AuthForm({
           {password && (
             <div>
               <label htmlFor={`${id}-password`} className="mb-2 block font-semibold">
-                {password === "new" ? "New password" : "Password"}
+                {password === "new" ? t("New password") : t("Password")}
               </label>
               <input
                 id={`${id}-password`}
@@ -86,14 +89,14 @@ export function AuthForm({
               />
               {password === "new" && (
                 <p id={`${id}-help`} className="mt-2 text-stone">
-                  At least 12 characters. Do not reuse a password from another site.
+                  {t("At least 12 characters. Do not reuse a password from another site.")}
                 </p>
               )}
             </div>
           )}
           {code && (
             <label className="block">
-              <span className="mb-2 block font-semibold">Six-digit code from your app</span>
+              <span className="mb-2 block font-semibold">{t("Six-digit code from your app")}</span>
               <input
                 name="code"
                 inputMode="numeric"
@@ -105,7 +108,7 @@ export function AuthForm({
           )}
           <ErrorNote error={error} />
           <button type="submit" disabled={busy} className="button-ember justify-self-start">
-            {busy ? "Please wait" : action}
+            {busy ? t("Please wait") : action}
           </button>
         </form>
       )}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/shared/language";
 import { AccountPage } from "@/components/account/account-page";
 import { RegisterForm } from "@/components/account/forms";
 
@@ -15,10 +16,14 @@ export default function Page() {
       title="Create an account"
       intro={
         <>
-          <p>Maison Ember is a portfolio concept, so please do not share anything private here.</p>
+          <p>
+            <T>
+              Maison Ember is a portfolio concept, so please do not share anything private here.
+            </T>
+          </p>
           <p className="mt-6">
             <Link href="/account/" className="link">
-              Back to sign in
+              <T>Back to sign in</T>
             </Link>
           </p>
         </>

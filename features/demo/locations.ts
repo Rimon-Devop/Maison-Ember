@@ -1,5 +1,6 @@
 import type { PhotoId } from "@/lib/assets";
 import type { Currency } from "@/lib/money";
+import { msg } from "@/lib/words";
 
 /** Fictional branches from docs/01. Opening details are sample data. */
 export interface DemoLocation {
@@ -56,7 +57,7 @@ export const LOCATIONS = [
   },
 ] as const satisfies readonly DemoLocation[];
 
-export const HOURS_TEXT = "Wednesday to Sunday, 17:30 to 22:30";
+export const HOURS_TEXT = msg("Wednesday to Sunday, 17:30 to 22:30");
 
 export function matchLocation(slug: string | null): DemoLocation | undefined {
   return LOCATIONS.find((location) => location.slug === slug);

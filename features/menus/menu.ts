@@ -1,6 +1,7 @@
 import * as z from "zod/mini";
 import menus from "@/content/menus.json";
 import type { Currency } from "@/lib/money";
+import { t } from "@/lib/words";
 
 export const DIETS = ["vegetarian", "vegan", "pescatarian"] as const;
 export type Diet = (typeof DIETS)[number];
@@ -86,7 +87,7 @@ export function filterMenu(menu: readonly MenuSection[], filter: MenuFilter): Me
 }
 
 export function allergenText(d: MenuItem): string {
-  if (!d.allergensVerified) return "Allergens not verified, ask staff";
-  if (d.allergens.length === 0) return "No listed allergens";
-  return `Contains ${d.allergens.join(", ")}`;
+  if (!d.allergensVerified) return t("Allergens not verified, ask staff");
+  if (d.allergens.length === 0) return t("No listed allergens");
+  return t("Contains {allergens}", { allergens: d.allergens.map((name) => t(name)).join(", ") });
 }

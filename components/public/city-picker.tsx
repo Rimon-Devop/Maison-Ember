@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useLanguage, Words } from "@/components/shared/language";
 import { Photo } from "@/components/shared/photo";
 import { findLocation, HOURS_TEXT, LOCATIONS, locationPath } from "@/features/demo/locations";
 import { rememberRestaurant, useChosenRestaurant } from "@/lib/chosen-restaurant";
+import { t } from "@/lib/words";
 
 export function CityPicker({ title }: { title: string }) {
+  useLanguage();
   const [picked, setPicked] = useState<string | null>(null);
   const chosen = useChosenRestaurant();
   const selected = findLocation(picked ?? chosen);
@@ -19,7 +22,7 @@ export function CityPicker({ title }: { title: string }) {
     >
       <div className="gutter py-16 lg:py-24 3xl:pl-[calc((100vw-105rem)/2)]">
         <h2 id="locations-title" className="text-lg text-ash">
-          {title}
+          <Words>{title}</Words>
         </h2>
         <ul className="mt-6 lg:mt-8">
           {LOCATIONS.map((location) => (
@@ -35,22 +38,20 @@ export function CityPicker({ title }: { title: string }) {
                   location.slug === selected.slug ? "text-ivory" : "text-ash-dim hover:text-ash"
                 }`}
               >
-                {location.city}
+                {t(location.city)}
               </button>
             </li>
           ))}
         </ul>
         <div aria-live="polite" className="mt-8">
-          <p>
-            {selected.name}. Open {HOURS_TEXT}.
-          </p>
+          <p>{t("{name}. Open {hours}.", { name: selected.name, hours: t(HOURS_TEXT) })}</p>
         </div>
         <p className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
           <Link href={`/reservations/?location=${selected.slug}`} className="link">
-            Reserve in {selected.city}
+            {t("Reserve in {city}", { city: t(selected.city) })}
           </Link>
           <Link href={locationPath(selected.slug)} className="link">
-            About {selected.name}
+            {t("About {name}", { name: selected.name })}
           </Link>
         </p>
       </div>

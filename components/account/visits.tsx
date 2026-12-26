@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
 import { isOver } from "@/features/ordering/order";
@@ -10,30 +11,32 @@ import { formatDate, guestCount, localAt } from "@/features/reservations/request
 import { getVisits, type OrderStatus, type Visits as MyVisits } from "@/lib/api/orders";
 import { keepLink, type LinkKind, linkPage } from "@/lib/guest-links";
 import { formatMinor } from "@/lib/money";
+import { msg, t } from "@/lib/words";
 
 const BOOKING_WORDS: Record<string, string> = {
-  pending_request: "Waiting for the restaurant",
-  held: "Held for you",
-  confirmed: "Booked",
-  seated: "At the table",
-  completed: "Finished",
-  cancelled: "Cancelled",
-  no_show: "Missed",
-  expired: "Expired",
+  pending_request: msg("Waiting for the restaurant"),
+  held: msg("Held for you"),
+  confirmed: msg("Booked"),
+  seated: msg("At the table"),
+  completed: msg("Finished"),
+  cancelled: msg("Cancelled"),
+  no_show: msg("Missed"),
+  expired: msg("Expired"),
 };
 const ORDER_WORDS: Record<OrderStatus, string> = {
-  placed: "Waiting for the restaurant",
-  accepted: "Accepted",
-  preparing: "Being cooked",
-  ready: "Ready",
-  served: "Served",
-  collected: "Collected",
-  completed: "Finished",
-  rejected: "Refused",
-  cancelled: "Cancelled",
+  placed: msg("Waiting for the restaurant"),
+  accepted: msg("Accepted"),
+  preparing: msg("Being cooked"),
+  ready: msg("Ready"),
+  served: msg("Served"),
+  collected: msg("Collected"),
+  completed: msg("Finished"),
+  rejected: msg("Refused"),
+  cancelled: msg("Cancelled"),
 };
 
 export function Visits() {
+  useLanguage();
   const [attempt, setAttempt] = useState(0);
   const { data, error } = useLoad(`${attempt}`, async () => ({
     visits: await getVisits(),
@@ -48,12 +51,12 @@ export function Visits() {
           onClick={() => setAttempt((current) => current + 1)}
           className="link mt-2 min-h-11"
         >
-          Try again
+          {t("Try again")}
         </button>
       </div>
     );
   }
-  if (!data) return <p role="status">Loading your visits</p>;
+  if (!data) return <p role="status">{t("Loading your visits")}</p>;
   return <Lists {...data} />;
 }
 
@@ -81,9 +84,12 @@ function toVisits({ bookings, orders }: MyVisits, now: number): Visit[] {
       current:
         ["pending_request", "held", "confirmed", "seated"].includes(booking.status) &&
         Date.parse(booking.endsAt) > now,
-      title: `Table in ${booking.city}, ${guestCount(booking.guests)}`,
+      title: t("Table in {city}, {guests}", {
+        city: t(booking.city),
+        guests: guestCount(booking.guests),
+      }),
       detail: when(booking.startsAt, booking.timeZone),
-      status: BOOKING_WORDS[booking.status] ?? booking.status,
+      status: t(BOOKING_WORDS[booking.status] ?? booking.status),
       reference: booking.reference,
     })),
     ...orders.map((order) => ({
@@ -91,38 +97,51 @@ function toVisits({ bookings, orders }: MyVisits, now: number): Visit[] {
       kind: "order" as const,
       at: Date.parse(order.pickupAt ?? order.placedAt),
       current: !isOver(order.status) && !["served", "collected"].includes(order.status),
-      title: `${order.mode === "pickup" ? "Pickup" : "Table order"} in ${order.city}, ${formatMinor(order.total, order.currency)}`,
-      detail: `${order.dishes}. ${when(order.pickupAt ?? order.placedAt, order.timeZone)}`,
-      status: ORDER_WORDS[order.status],
+      title: t("{kind} in {city}, {total}", {
+        kind: order.mode === "pickup" ? t("Pickup") : t("Table order"),
+        city: t(order.city),
+        total: formatMinor(order.total, order.currency),
+      }),
+      detail: `${dishNames(order.dishes)}. ${when(order.pickupAt ?? order.placedAt, order.timeZone)}`,
+      status: t(ORDER_WORDS[order.status]),
       reference: order.reference,
     })),
   ];
 }
 
+/** The server writes "2 Hearth bread, 1 Filter coffee". */
+const dishNames = (list: string) =>
+  list
+    .split(", ")
+    .map((part) => part.replace(/^(\d+) (.+)$/, (_, count, name) => `${count} ${t(name)}`))
+    .join(", ");
+
 function Lists({ visits, now }: { visits: MyVisits; now: number }) {
+  useLanguage();
   const all = toVisits(visits, now);
   const current = all.filter((visit) => visit.current).sort((a, b) => a.at - b.at);
   const past = all.filter((visit) => !visit.current).sort((a, b) => b.at - a.at);
   return (
     <>
-      <List id="coming" title="Coming up" visits={current}>
+      <List id="coming" title={t("Coming up")} visits={current}>
         <p className="mt-4 text-lg">
-          Nothing planned.{" "}
+          {t("Nothing planned.")}{" "}
           <Link href="/reservations/" className="link">
-            Reserve a table
+            {t("Reserve a table")}
           </Link>{" "}
-          or{" "}
+          {t("or")}{" "}
           <Link href="/order/" className="link">
-            order for pickup
+            {t("order for pickup")}
           </Link>
           .
         </p>
         <p className="mt-3 max-w-[58ch] text-ink-soft">
-          Did you book before you had an account? Open its private link while you are signed in, and
-          add it from there.
+          {t(
+            "Did you book before you had an account? Open its private link while you are signed in, and add it from there.",
+          )}
         </p>
       </List>
-      {past.length > 0 && <List id="past" title="Earlier" visits={past} />}
+      {past.length > 0 && <List id="past" title={t("Earlier")} visits={past} />}
     </>
   );
 }
@@ -138,6 +157,7 @@ function List({
   visits: readonly Visit[];
   children?: ReactNode;
 }) {
+  useLanguage();
   const router = useRouter();
   return (
     <section aria-labelledby={id}>
@@ -156,14 +176,14 @@ function List({
               <p className="min-w-0 break-words text-ink-soft">{visit.detail}</p>
               <button
                 type="button"
-                aria-label={`Open ${visit.reference}`}
+                aria-label={t("Open {reference}", { reference: visit.reference })}
                 onClick={() => {
                   keepLink({ kind: visit.kind, token: visit.id });
                   router.push(linkPage(visit.kind));
                 }}
                 className="link min-h-11 shrink-0"
               >
-                Open
+                {t("Open")}
               </button>
             </div>
           </li>

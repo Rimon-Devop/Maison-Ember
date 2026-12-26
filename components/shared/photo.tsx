@@ -1,5 +1,6 @@
 import { isBuiltPhoto, PHOTOS, PHOTOS_READY, type PhotoId } from "@/lib/assets";
 import { FALLBACK_WIDTH, PHOTO_WIDTHS } from "@/lib/photo-sizes.mjs";
+import { t } from "@/lib/words";
 import { UploadedPhoto } from "./uploaded-photo";
 
 export { PhotoCaption } from "./uploaded-photo";
@@ -31,7 +32,7 @@ export function Photo({
     return (
       <span className={`photo-pending ${className}`} data-photo-pending={id}>
         <span className="p-3 text-right text-sm">
-          Photo to come: {photo.subject} ({id})
+          {t("Photo to come: {subject} ({id})", { subject: t(photo.subject), id })}
         </span>
       </span>
     );
@@ -49,7 +50,7 @@ export function Photo({
       <source type="image/avif" srcSet={srcSet(id)} sizes={sizes} />
       <img
         src={`${folder}/${id}-${FALLBACK_WIDTH}.webp`}
-        alt={photo.alt}
+        alt={t(photo.alt)}
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : "auto"}
         decoding="async"

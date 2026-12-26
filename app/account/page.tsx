@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/shared/language";
 import { AccountPage } from "@/components/account/account-page";
 import { AccountPanel } from "@/components/account/account-panel";
 
@@ -15,12 +16,14 @@ export default function Page() {
       intro={
         <>
           <p>
-            An account keeps your bookings and orders in one place. You never need one to reserve a
-            table or to order.
+            <T>
+              An account keeps your bookings and orders in one place. You never need one to reserve
+              a table or to order.
+            </T>
           </p>
           <p className="mt-6">
             <Link href="/reservations/" className="link">
-              Reserve a table
+              <T>Reserve a table</T>
             </Link>
           </p>
         </>

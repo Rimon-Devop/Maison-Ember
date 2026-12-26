@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getActive } from "@/lib/words";
 import type { Database } from "./database.types";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -21,6 +22,7 @@ export function getClient(): Promise<Client> {
           const headers = new Headers(init?.headers);
           if (String(input).startsWith(`${url}/rest/`)) {
             headers.set("x-correlation-id", crypto.randomUUID());
+            headers.set("accept-language", getActive().language);
           }
           return fetch(input, { ...init, headers, signal: AbortSignal.timeout(10_000) });
         },

@@ -1,35 +1,39 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PHOTOS_READY } from "@/lib/assets";
+import { GuestLanguage, useLanguage } from "@/components/shared/language";
 import { BACKEND_READY } from "@/lib/api/client";
+import { PHOTOS_READY } from "@/lib/assets";
+import { msg, t } from "@/lib/words";
 import { SiteHeader } from "./site-header";
 import { Announcement, FooterText } from "./site-text";
 
 const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
   {
-    title: "Restaurants",
+    title: msg("Restaurants"),
     links: [
-      ["/location/london/", "London"],
-      ["/location/paris/", "Paris"],
-      ["/location/amsterdam/", "Amsterdam"],
-      ["/gallery/", "Gallery"],
+      ["/location/london/", msg("London")],
+      ["/location/paris/", msg("Paris")],
+      ["/location/amsterdam/", msg("Amsterdam")],
+      ["/gallery/", msg("Gallery")],
     ],
   },
   {
-    title: "Your visit",
+    title: msg("Your visit"),
     links: [
-      ["/reservations/", "Reserve a table"],
-      ["/manage-booking/", "Manage a booking"],
-      ["/order/", "Order for pickup"],
-      ["/account/", "Your account"],
+      ["/reservations/", msg("Reserve a table")],
+      ["/manage-booking/", msg("Manage a booking")],
+      ["/order/", msg("Order for pickup")],
+      ["/account/", msg("Your account")],
     ],
   },
   {
-    title: "Help",
+    title: msg("Help"),
     links: [
-      ["/contact/", "Contact and questions"],
-      ["/policies/", "Policies"],
-      ["/admin/access/", "Staff area"],
+      ["/contact/", msg("Contact and questions")],
+      ["/policies/", msg("Policies")],
+      ["/admin/access/", msg("Staff area")],
     ],
   },
 ];
@@ -41,21 +45,32 @@ export function SiteShell({
   children: ReactNode;
   overlayHeader?: boolean;
 }) {
+  const language = useLanguage();
   return (
     <>
+      <GuestLanguage />
       <a
         href="#main"
         className="sr-only z-30 bg-bone px-4 py-3 text-charcoal focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
       >
-        Skip to content
+        {t("Skip to content")}
       </a>
       <aside
-        aria-label="About this site"
+        aria-label={t("About this site")}
         className="no-print gutter-wide bg-pit py-2 text-sm text-ash"
       >
+        {language === "nl" && (
+          <span className="mr-2 font-semibold text-ivory">
+            {t("Draft translation, not yet reviewed.")}
+          </span>
+        )}
         {BACKEND_READY
-          ? "Fictional restaurant. Bookings and orders here are tests, so please use invented details."
-          : "Fictional restaurant. Bookings, orders and inquiries are not connected in this copy."}
+          ? t(
+              "Fictional restaurant. Bookings and orders here are tests, so please use invented details.",
+            )
+          : t(
+              "Fictional restaurant. Bookings, orders and inquiries are not connected in this copy.",
+            )}
       </aside>
       <Announcement />
       <div className="relative">
@@ -70,13 +85,13 @@ export function SiteShell({
             <FooterText />
           </p>
           {FOOTER.map((group) => (
-            <nav key={group.title} aria-label={group.title}>
-              <h2 className="font-semibold text-ivory">{group.title}</h2>
+            <nav key={group.title} aria-label={t(group.title)}>
+              <h2 className="font-semibold text-ivory">{t(group.title)}</h2>
               <ul className="mt-2">
                 {group.links.map(([href, label]) => (
                   <li key={href}>
                     <Link href={href} className="inline-block py-1.5 hover:underline">
-                      {label}
+                      {t(label)}
                     </Link>
                   </li>
                 ))}
@@ -85,8 +100,9 @@ export function SiteShell({
           ))}
         </div>
         <p className="gutter-wide border-t border-seam py-6">
-          Independent concept by Sikder Creative Agency.
-          {PHOTOS_READY && " Photographs are computer-generated concept images, not a real venue."}
+          {t("Independent concept by Sikder Creative Agency.")}
+          {PHOTOS_READY &&
+            " " + t("Photographs are computer-generated concept images, not a real venue.")}
         </p>
       </footer>
     </>

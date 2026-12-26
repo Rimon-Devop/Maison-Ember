@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { PayButton, PaymentList, WaitingForAnswer } from "@/components/booking/payment-parts";
+import { useLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import type { Order } from "@/lib/api/orders";
 import { checkOrder, payOrder, payWithVoucher } from "@/lib/api/payments";
 import { formatMinor } from "@/lib/money";
+import { fromServer, t } from "@/lib/words";
 
 /** Paying is a choice. The restaurant takes what is left when the guest is there. */
 export function OrderPayment({
@@ -17,6 +19,7 @@ export function OrderPayment({
   token: string;
   onChange: (order: Order) => void;
 }) {
+  useLanguage();
   const amount = formatMinor(order.due, order.currency);
   const waiting = order.payments.some((payment) => payment.status === "processing");
   const declined = order.payments.some(
@@ -26,7 +29,7 @@ export function OrderPayment({
   return (
     <section aria-labelledby="payment" className="mt-8">
       <h2 id="payment" className="type-heading">
-        Payment
+        {t("Payment")}
       </h2>
       <div className="mt-2">
         <PaymentList payments={order.payments} currency={order.currency} />
@@ -37,7 +40,9 @@ export function OrderPayment({
         ) : order.due > 0 ? (
           <>
             <p className="mb-4 max-w-[58ch]">
-              {amount} is left to pay at the restaurant. You can also pay it here now.
+              {t("{amount} is left to pay at the restaurant. You can also pay it here now.", {
+                amount,
+              })}
             </p>
             <PayButton
               amount={amount}
@@ -50,7 +55,7 @@ export function OrderPayment({
         ) : (
           order.payments.some((payment) => payment.refunded < payment.amount) && (
             <p role="status" className="font-semibold">
-              Nothing is left to pay online.
+              {t("Nothing is left to pay online.")}
             </p>
           )
         )}
@@ -60,6 +65,7 @@ export function OrderPayment({
 }
 
 function VoucherForm({ token, onChange }: { token: string; onChange: (order: Order) => void }) {
+  useLanguage();
   const { run, busy, error } = useAction();
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState("");
@@ -72,7 +78,7 @@ function VoucherForm({ token, onChange }: { token: string; onChange: (order: Ord
         onClick={() => setOpen(true)}
         className="link min-h-11 text-lg font-semibold"
       >
-        Pay with a voucher
+        {t("Pay with a voucher")}
       </button>
     );
   }
@@ -83,7 +89,7 @@ function VoucherForm({ token, onChange }: { token: string; onChange: (order: Ord
       onSubmit={(event) => {
         event.preventDefault();
         const code = String(new FormData(event.currentTarget).get("voucher")).trim();
-        setProblem(code ? "" : "Enter the code on your voucher.");
+        setProblem(code ? "" : t("Enter the code on your voucher."));
         if (!code) return;
         const key = sent.code === code ? sent.key : crypto.randomUUID();
         setSent({ code, key });
@@ -95,7 +101,7 @@ function VoucherForm({ token, onChange }: { token: string; onChange: (order: Ord
       }}
     >
       <label htmlFor="voucher" className="mb-2 block font-semibold">
-        Voucher code
+        {t("Voucher code")}
       </label>
       <div className="flex gap-3">
         <input
@@ -114,12 +120,12 @@ function VoucherForm({ token, onChange }: { token: string; onChange: (order: Ord
           disabled={busy}
           className="shrink-0 rounded-control border border-charcoal px-4 font-semibold"
         >
-          {busy ? "Checking" : "Use it"}
+          {busy ? t("Checking") : t("Use it")}
         </button>
       </div>
       {problem && (
         <p id="voucher-problem" role="alert" className="mt-2 font-semibold text-ember-deep">
-          {problem}
+          {fromServer(problem)}
         </p>
       )}
       <ErrorNote error={error} />
