@@ -139,6 +139,8 @@ function Navigation({ branch }: { branch: Branch }) {
     ["/admin/floor/", "Floor", can(branch, "floor.read")],
     ["/admin/waitlist/", "Waitlist", can(branch, "reservations.write")],
     ["/admin/orders/", "Orders", can(branch, "orders.write")],
+    ["/admin/pos/", "Till", can(branch, "orders.write")],
+    ["/admin/kitchen/", "Kitchen", can(branch, "kitchen.read")],
     ["/admin/events/", "Inquiries", can(branch, "events.write")],
     ["/admin/locations/", "All restaurants", branch.role === "owner"],
     ["/admin/settings/", "Restaurant settings", true],

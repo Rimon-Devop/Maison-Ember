@@ -49,7 +49,8 @@ function Orders() {
     <>
       <h1 className="text-2xl font-bold">Orders, {branch.city}</h1>
       <p className="mt-2 max-w-[65ch]">
-        Open orders always show here. New ones appear within half a minute.
+        Open orders always show here. New ones appear within half a minute. Closing the bill at the
+        till finishes an order.
       </p>
       <div className="mt-5 grid gap-5">
         <ErrorNote error={error} />
@@ -151,7 +152,7 @@ function Row({ order, now, onOpen }: { order: OrderSummary; now: number; onOpen:
   );
 }
 
-function OrderDrawer({ id, onClose }: { id: string; onClose: () => void }) {
+export function OrderDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   const { version } = useWorkspace();
   const { data, error } = useLoad(`${id} ${version}`, () => getOrder(id));
   return (

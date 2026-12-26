@@ -59,8 +59,9 @@ describe("choices", () => {
 test("staff steps follow the way the order is taken", () => {
   expect(orderSteps({ status: "ready", mode: "pickup" })[0]?.to).toBe("collected");
   expect(orderSteps({ status: "ready", mode: "dine_in" })[0]?.to).toBe("served");
+  // Closing the bill finishes an order, so nothing is left to press after it reached the guest.
   for (const status of ORDER_STATUS) {
-    const over = ["completed", "rejected", "cancelled"].includes(status);
+    const over = ["served", "collected", "completed", "rejected", "cancelled"].includes(status);
     expect(orderSteps({ status, mode: "pickup" }).length > 0, status).toBe(!over);
   }
   expect(orderPath("dine_in").at(-1)?.status).toBe("served");

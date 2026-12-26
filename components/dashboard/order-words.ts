@@ -27,7 +27,7 @@ export interface OrderStep {
   why?: boolean;
 }
 
-/** The next steps that make sense. The server checks them again. */
+/** The next steps that make sense. The server checks them again. Closing the bill finishes an order. */
 export function orderSteps({ status, mode }: Pick<OrderSummary, "status" | "mode">): OrderStep[] {
   switch (status) {
     case "placed":
@@ -51,9 +51,6 @@ export function orderSteps({ status, mode }: Pick<OrderSummary, "status" | "mode
           ? { to: "collected", label: "Collected", needs: "orders.write" }
           : { to: "served", label: "Served", needs: "orders.write" },
       ];
-    case "served":
-    case "collected":
-      return [{ to: "completed", label: "Finish", needs: "orders.write" }];
     default:
       return [];
   }

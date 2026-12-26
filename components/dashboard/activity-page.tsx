@@ -55,6 +55,10 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return "Guest information or booking rules changed";
     case "location.ordering_changed":
       return "Ordering rules changed";
+    case "bill.refunded":
+      return "Simulated payment given back";
+    case "bill.moved":
+      return `Bill moved to table ${event.summary.table}`;
     case "floor.table_code_renewed":
       return "New code made for a table";
     case "location.hours_changed":
