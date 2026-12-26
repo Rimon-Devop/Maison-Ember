@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { signIn, signOut, useSession } from "@/lib/api/session";
-import { getProfile, openGuestAccount, updateProfile } from "@/lib/api/staff";
+import { getProfile, openGuestAccount } from "@/lib/api/staff";
+import { DeleteAccount, Details } from "./account-details";
 import { AuthForm } from "./auth-form";
+import { Visits } from "./visits";
 
 export function AccountPanel() {
   const session = useSession();
@@ -46,80 +48,54 @@ export function AccountPanel() {
   return <Profile key={session.user.id} email={session.user.email} />;
 }
 
+/** The guest's own page: their visits first, then what is kept about them. */
 function Profile({ email }: { email: string | null }) {
-  const [name, setName] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [profile, setProfile] = useState<{ name: string } | null>(null);
   const load = useAction();
-  const save = useAction();
   const leave = useAction();
   const { run } = load;
-
-  useEffect(() => {
+  const open = () =>
     void run(async () => {
       await openGuestAccount();
-      setName((await getProfile())?.display_name ?? "");
+      setProfile({ name: (await getProfile())?.display_name ?? "" });
     });
+
+  useEffect(() => {
+    open();
     // Load once for this person; the parent remounts the panel for anyone else.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <section aria-labelledby="profile" className="max-w-[34rem]">
-      <h2 id="profile" className="type-heading">
-        Your details
-      </h2>
-      <p className="mt-5 text-lg break-words">Signed in as {email}</p>
-      <div className="mt-6">
-        <ErrorNote error={load.error} />
-        {name === null && !load.error && <p role="status">Loading your details</p>}
-        {name !== null && (
-          <form
-            className="grid gap-5"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const value = String(new FormData(event.currentTarget).get("name"));
-              setSaved(false);
-              setSaved(await save.run(() => updateProfile(value)));
-            }}
-          >
-            <div>
-              <label htmlFor="display-name" className="mb-2 block font-semibold">
-                Name
-              </label>
-              <input
-                id="display-name"
-                name="name"
-                defaultValue={name}
-                autoComplete="name"
-                maxLength={80}
-                aria-invalid={save.error?.fieldErrors.displayName ? true : undefined}
-                aria-describedby="display-name-error"
-                className="field"
-              />
-              <p id="display-name-error" className="mt-2 font-semibold text-ember">
-                {save.error?.fieldErrors.displayName}
-              </p>
-            </div>
-            <ErrorNote error={save.error?.code === "invalid" ? null : save.error} />
-            <button type="submit" disabled={save.busy} className="button-ember justify-self-start">
-              Save name
-            </button>
-            <p role="status">{saved && "Name saved."}</p>
-          </form>
-        )}
-      </div>
-      <p className="mt-8">Bookings and orders will appear here once they are connected.</p>
-      <div className="mt-6 grid gap-4">
-        <ErrorNote error={leave.error} />
+    <div className="grid min-w-0 gap-14">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-lg">
+        <p className="min-w-0 break-words">Signed in as {email}</p>
         <button
           type="button"
           disabled={leave.busy}
           onClick={() => void leave.run(signOut)}
-          className="link min-h-11 justify-self-start text-lg"
+          className="link min-h-11"
         >
           Sign out
         </button>
+        <ErrorNote error={leave.error} />
       </div>
-    </section>
+      {load.error && (
+        <div>
+          <ErrorNote error={load.error} />
+          <button type="button" onClick={open} className="link mt-2 min-h-11">
+            Try again
+          </button>
+        </div>
+      )}
+      {!profile && !load.error && <p role="status">Loading your account</p>}
+      {profile && (
+        <>
+          <Visits />
+          <Details name={profile.name} />
+          <DeleteAccount />
+        </>
+      )}
+    </div>
   );
 }
