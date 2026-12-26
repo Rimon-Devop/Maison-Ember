@@ -26,7 +26,6 @@ import {
   getSecondStep,
   startDemo,
 } from "@/lib/api/staff";
-import { PLANNED } from "./modules";
 import { SecondStep } from "./second-step";
 
 interface Workspace {
@@ -149,6 +148,7 @@ function Navigation({ branch }: { branch: Branch }) {
     ["/admin/suppliers/", "Suppliers", can(branch, "stock.write")],
     ["/admin/events/", "Inquiries", can(branch, "events.write")],
     ["/admin/notifications/", "Messages to guests", can(branch, "guest_contact.read")],
+    ["/admin/analytics/", "Reports", can(branch, "reports.read")],
     ["/admin/locations/", "All restaurants", branch.role === "owner"],
     ["/admin/settings/", "Restaurant settings", true],
     ["/admin/ordering/", "Ordering", can(branch, "branch.write")],
@@ -158,33 +158,24 @@ function Navigation({ branch }: { branch: Branch }) {
     ["/admin/activity/", "Changes", can(branch, "audit.read")],
   ] as const;
   return (
-    <>
-      <ul>
-        {pages
-          .filter(([, , allowed]) => allowed)
-          .map(([href, label]) => {
-            const current = pathname === href;
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={current ? "page" : undefined}
-                  className={`flex min-h-11 items-center rounded-control px-3 font-semibold ${current ? "bg-charcoal text-white" : "hover:bg-paper"}`}
-                >
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
-      </ul>
-      <p className="mt-6 text-stone">Planned, not built yet:</p>
-      {PLANNED.map(([group, items]) => (
-        <div key={group} className="mt-3">
-          <h2 className="font-semibold">{group}</h2>
-          <p className="text-stone">{items.join(", ")}</p>
-        </div>
-      ))}
-    </>
+    <ul>
+      {pages
+        .filter(([, , allowed]) => allowed)
+        .map(([href, label]) => {
+          const current = pathname === href;
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className={`flex min-h-11 items-center rounded-control px-3 font-semibold ${current ? "bg-charcoal text-white" : "hover:bg-paper"}`}
+              >
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+    </ul>
   );
 }
 

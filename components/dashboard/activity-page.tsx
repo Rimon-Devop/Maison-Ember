@@ -133,6 +133,8 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return "Message to a guest tried again";
     case "location.deposit_changed":
       return "Deposit rule changed";
+    case "report.exported":
+      return `Report file downloaded, ${event.summary.from} to ${event.summary.to}`;
     default:
       return event.action;
   }
