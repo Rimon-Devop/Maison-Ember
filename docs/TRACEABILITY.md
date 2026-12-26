@@ -25,12 +25,12 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | P18 | Deposits | 10 | `/reservations/`, `/admin/payments/`; payments | Q11 Q29 | In progress | [Phase 10](reports/PHASE-10.md) | Simulator only |
 | P19 | Gift vouchers | 10 | `/admin/offers/`, `/account/` | Q27 | In progress | [Phase 10](reports/PHASE-10.md) | No real value |
 | P20 | Promotions | 10 | `/admin/offers/`, `/order/` | Q28 | In progress | [Phase 10](reports/PHASE-10.md) | No stacking |
-| P21 | Notifications | 11 | `/admin/notifications/`; worker | Q30 | Planned | - | Capture only |
-| P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | Planned | - | Dutch is an unreviewed draft |
+| P21 | Notifications | 11 | `/admin/notifications/`; worker | Q30 | In progress | [Phase 11](reports/PHASE-11.md) | Capture only |
+| P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | In progress | [Phase 11](reports/PHASE-11.md) | Dutch is an unreviewed draft |
 | P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | Planned | - | Currencies kept separate |
 | P24 | Security/platform | 3-13 | database, functions, all routes | SEC01-22 Q16 Q34 Q35 Q37 | In progress | [Phase 3](reports/PHASE-03.md), [Phase 4](reports/PHASE-04.md), [Phase 6](reports/PHASE-06.md) | - |
 | P25 | Portfolio | 14 | README, case study, `/demo/` | Q40 Q41 Q42 | Planned | - | Deployment needs approval |
-| P26 | Automation demo | 11 | optional n8n export | Q30 | Planned | - | Untested unless n8n is run |
+| P26 | Automation demo | 11 | optional n8n export | Q30 | In progress | [Phase 11](reports/PHASE-11.md) | Run once in n8n 1.123. Sample data only |
 | P27 | Operational reliability | all | cross-cutting | Q01-42 as applicable, Q36 Q37 | Planned | - | - |
 
 ## Acceptance gates
@@ -65,8 +65,8 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | Q27 | Voucher redemption | 10 | Local pass | [Phase 10](reports/PHASE-10.md) |
 | Q28 | Promotions | 10 | Local pass | [Phase 10](reports/PHASE-10.md) |
 | Q29 | Sandbox payments | 10 | Local pass with the simulator; no provider account | [Phase 10](reports/PHASE-10.md) |
-| Q30 | Notifications | 11 | Planned | - |
-| Q31 | Language | 11 | Planned | - |
+| Q30 | Notifications | 11 | Local pass | [Phase 11](reports/PHASE-11.md) |
+| Q31 | Language | 11 | Local pass | [Phase 11](reports/PHASE-11.md) |
 | Q32 | Analytics | 12 | Planned | - |
 | Q33 | Roles and uploads | 5 | Local pass | [Phase 5](reports/PHASE-05.md) |
 | Q34 | Abuse, secrets, security | 3-13 | In progress | [Phase 3](reports/PHASE-03.md), [Phase 6](reports/PHASE-06.md) |

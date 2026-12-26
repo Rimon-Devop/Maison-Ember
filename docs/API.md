@@ -111,6 +111,15 @@ Where a function takes `p_token`, a signed-in guest may send the ID of a record 
 | `issue_voucher(...)` | `vouchers.write` | Returns the full code. It is never shown again, except to the same `p_key` |
 | `get_voucher(p_voucher_id)`, `set_voucher(...)` | `vouchers.write` | Every change of one voucher; withdraws it or lets it work again |
 
+### Messages to guests
+| Function | Who | Effect |
+|---|---|---|
+| `get_notifications(p_location_id, p_status, p_before)` | `guest_contact.read` | 50 messages with their attempts, and how many have each status. The address is partly hidden |
+| `retry_notification(p_location_id, p_message_id)` | `branch.write` | Tries a failed message again and returns its new status |
+| `set_notifications_failing(p_location_id, p_failing)` | `branch.write` | Makes attempts fail. Refused outside a demo |
+
+A job in the database writes the messages. No function starts it. Send `accept-language: nl` with a booking, order or inquiry to get its messages in Dutch.
+
 ### Stock and purchases
 | Function | Who | Effect |
 |---|---|---|
