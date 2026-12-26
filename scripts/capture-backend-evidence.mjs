@@ -1,12 +1,15 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till|stock>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till|stock|money>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const [folder, group] = process.argv.slice(2);
-if (!folder || !["accounts", "content", "bookings", "orders", "till", "stock"].includes(group))
+if (
+  !folder ||
+  !["accounts", "content", "bookings", "orders", "till", "stock", "money"].includes(group)
+)
   throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
 
@@ -37,6 +40,7 @@ try {
   if (group === "orders") await orders(page, capture);
   if (group === "till") await till(page, capture);
   if (group === "stock") await stock(page, capture);
+  if (group === "money") await money(page, capture);
 } finally {
   await browser?.close();
   server.kill();
@@ -353,4 +357,57 @@ async function stock(page, capture) {
   await page.getByRole("region", { name: "Open purchases" }).getByRole("button").first().click();
   await page.getByRole("button", { name: "Add to the stock" }).waitFor();
   await capture("suppliers-delivery");
+}
+
+async function money(page, capture) {
+  await startDemo(page);
+  await page.goto(`${origin}/admin/offers/`);
+  await page.getByRole("button", { name: /^EMBER10/ }).waitFor();
+  await capture("offers");
+  await page.getByRole("button", { name: /^EMBER10/ }).click();
+  await page.getByLabel("Code", { exact: true }).waitFor();
+  await capture("offers-edit");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "New voucher" }).click();
+  await page.getByLabel(/^Amount/).fill("20");
+  await page.getByRole("button", { name: "Issue the voucher" }).click();
+  await page.getByText("The voucher is ready.").waitFor();
+  const code = await page.getByText(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/).innerText();
+  await capture("offers-voucher");
+  await page.getByRole("button", { name: "I have copied it" }).click();
+  await page.goto(`${origin}/admin/payments/`);
+  await page.getByRole("button", { name: /^Deposit / }).click();
+  await page.getByRole("button", { name: "Give it back, simulated" }).waitFor();
+  await capture("payments-deposit");
+  await page.keyboard.press("Escape");
+  await page.getByRole("radio", { name: /^Declined/ }).check();
+  await page.getByText("The next answer is: declined.").waitFor();
+  await capture("payments");
+
+  await page.goto(`${origin}/admin/access/`);
+  await page
+    .getByRole("link", { name: /order/i })
+    .filter({ hasText: /guest|page/i })
+    .first()
+    .click();
+  await page.getByRole("heading", { name: "Order for pickup" }).waitFor();
+  await page.getByRole("button", { name: /^Add Ember-roasted beetroot/ }).click();
+  await page.getByRole("button", { name: /with code EMBER10$/ }).click();
+  await page.getByRole("button", { name: "Remove the code" }).waitFor();
+  await capture("order-offer");
+  await page.getByRole("link", { name: /^Continue with/ }).click();
+  await page.getByLabel("Pickup day").selectOption({ index: 6 });
+  await page.getByRole("radio").first().check();
+  await page.getByLabel("Name", { exact: true }).fill("Ines Moreau");
+  await page.getByLabel("Email").fill("ines.moreau@example.invalid");
+  await page.getByLabel(/^These details are invented/).check();
+  await page.getByRole("button", { name: /^Place the order/ }).click();
+  await page.getByRole("button", { name: /^Pay £/ }).click();
+  await page.getByText(/^The payment was declined/).waitFor();
+  await capture("order-declined");
+  await page.getByRole("button", { name: "Pay with a voucher" }).click();
+  await page.getByLabel("Voucher code").fill(code);
+  await page.getByRole("button", { name: "Use it" }).click();
+  await page.getByText("Nothing is left to pay online.").waitFor();
+  await capture("order-paid");
 }
