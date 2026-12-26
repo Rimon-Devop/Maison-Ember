@@ -26,6 +26,7 @@ const OWN_CODES = new Set([
   "not_allowed",
   "not_found",
   "not_ready",
+  "out_of_stock",
   "quote_changed",
   "rate_limited",
   "sign_in_required",

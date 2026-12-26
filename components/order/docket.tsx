@@ -30,6 +30,7 @@ export interface OrderState {
 const PROBLEMS = {
   gone: "No longer on the menu. Remove it to continue.",
   sold_out: "Sold out just now. Remove it to continue.",
+  not_enough: "Fewer are left. Choose a smaller number.",
   choices: "Its choices have changed. Remove it and add it again.",
 };
 

@@ -40,7 +40,7 @@ export const Quote = z.object({
   problems: z.array(
     z.object({
       line: z.int(),
-      reason: z.enum(["gone", "sold_out", "choices"]),
+      reason: z.enum(["gone", "sold_out", "not_enough", "choices"]),
       name: z.nullable(z.string()),
     }),
   ),

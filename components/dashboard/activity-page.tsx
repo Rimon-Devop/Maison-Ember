@@ -55,6 +55,18 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return "Guest information or booking rules changed";
     case "location.ordering_changed":
       return "Ordering rules changed";
+    case "stock.wasted":
+      return `Waste of ${event.summary.name} recorded`;
+    case "stock.counted":
+      return `${event.summary.name} counted`;
+    case "stock.recipe_saved":
+      return `Recipe of ${event.summary.name} changed, version ${event.summary.number}`;
+    case "stock.received":
+      return `Delivery added to the stock, purchase ${event.summary.reference}`;
+    case "stock.purchase_ordered":
+      return `Purchase ${event.summary.reference} marked as ordered`;
+    case "stock.purchase_cancelled":
+      return `Purchase ${event.summary.reference} closed`;
     case "bill.refunded":
       return "Simulated payment given back";
     case "bill.moved":

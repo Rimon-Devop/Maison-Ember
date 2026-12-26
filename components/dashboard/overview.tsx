@@ -30,7 +30,7 @@ export function Overview() {
               ))}
             </ul>
             <p className="mt-3 text-stone">
-              Tools for stock, vouchers and reports arrive in later phases.
+              Tools for vouchers and reports arrive in later phases.
             </p>
           </Panel>
         </div>

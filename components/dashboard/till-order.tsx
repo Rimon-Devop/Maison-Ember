@@ -21,6 +21,7 @@ import { useWorkspace } from "./workspace";
 const PROBLEMS = {
   gone: "No longer on the menu. Remove it.",
   sold_out: "Sold out just now. Remove it.",
+  not_enough: "Fewer are left. Choose a smaller number.",
   choices: "Its choices have changed. Remove it and add it again.",
 };
 
