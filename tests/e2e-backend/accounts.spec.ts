@@ -33,15 +33,17 @@ test("create an account, confirm it, edit it, sign out, reset the password", asy
   await expect(page.getByRole("link", { name: "Restaurant settings" })).toBeHidden();
   await page.goto("account/");
 
-  await page.getByLabel("Name").fill(`Ada <img src=x onerror=alert(1)>`);
-  await page.getByRole("button", { name: "Save name" }).click();
-  await expect(page.getByText("Name saved.")).toBeVisible();
+  await page.getByLabel("Name", { exact: true }).fill(`Ada <img src=x onerror=alert(1)>`);
+  await page.getByRole("button", { name: "Save your details" }).click();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Name")).toHaveValue("Ada <img src=x onerror=alert(1)>");
-  await page.getByLabel("Name").fill("   ");
-  await page.getByRole("button", { name: "Save name" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Ada <img src=x onerror=alert(1)>",
+  );
+  await page.getByLabel("Name", { exact: true }).fill("   ");
+  await page.getByRole("button", { name: "Save your details" }).click();
   await expect(page.getByText("Enter a name of up to 80 characters.")).toBeVisible();
-  await expect(page.getByText("Name saved.")).toBeHidden();
+  await expect(page.getByText("Saved.", { exact: true })).toBeHidden();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();

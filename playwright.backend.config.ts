@@ -8,4 +8,14 @@ export default defineConfig(base, {
   workers: 2,
   // A missing control fails its step at once instead of using up the whole test.
   use: { ...base.use, actionTimeout: 10_000 },
+  // One group may hold thirty restaurants, and most files add their own. Adding them is tested first.
+  projects: [
+    { ...base.projects?.[0], name: "restaurants", testMatch: "restaurants.spec.ts" },
+    {
+      ...base.projects?.[0],
+      name: "chromium",
+      testIgnore: "restaurants.spec.ts",
+      dependencies: ["restaurants"],
+    },
+  ],
 });

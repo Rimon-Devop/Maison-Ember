@@ -22,6 +22,7 @@ const ROUTES = [
   "qr-menu/paris/",
   "qr-menu/restaurant/?slug=unknown",
   "order/",
+  "order/status/",
   "account/",
   "manage-booking/",
   "reservations/",
