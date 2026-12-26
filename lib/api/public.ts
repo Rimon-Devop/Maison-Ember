@@ -19,6 +19,7 @@ const Row = z.object({
   max_party: z.int(),
   booking_window_days: z.int(),
   takes_bookings: z.boolean(),
+  takes_orders: z.boolean(),
   hours: Hours,
 });
 
@@ -55,6 +56,7 @@ async function fetchLocations(): Promise<PublicLocation[]> {
       maxParty: row.max_party,
       windowDays: row.booking_window_days,
       takesBookings: row.takes_bookings,
+      takesOrders: row.takes_orders,
       photo: built?.photo,
       builtIn: built !== undefined,
     };

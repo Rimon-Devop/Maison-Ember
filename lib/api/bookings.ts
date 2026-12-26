@@ -1,6 +1,6 @@
 import * as z from "zod/mini";
-import { call, Nothing } from "./call";
-import { toApiError } from "./errors";
+import { Nothing } from "./call";
+import { guest } from "./guest-call";
 import { getAccess } from "./staff";
 import { getLocation } from "./locations";
 import type { PublicLocation } from "@/features/locations/public";
@@ -39,6 +39,7 @@ const Booking = z.object({
   locationId: z.uuid(),
   city: z.string(),
   restaurant: z.string(),
+  inAccount: z.boolean(),
   maxGuests: z.int(),
   windowDays: z.int(),
   token: z.optional(z.string()),
@@ -63,62 +64,26 @@ export type Booking = z.infer<typeof Booking>;
 export type Wait = z.infer<typeof Wait>;
 export type ReservationStatus = (typeof RESERVATION_STATUS)[number];
 
-/**
- * A plain request, so guests do not download the account library. A demo restaurant is private to
- * its visitor, so those calls go through the signed-in client.
- */
-async function guest<T>(
-  name: string,
-  args: Record<string, unknown>,
-  schema: z.ZodMiniType<T>,
-  demo = false,
-): Promise<T> {
-  if (demo) {
-    // The generated types name one function at a time, and this helper serves them all.
-    return call((client) => client.rpc(name as "find_times", args as never), schema);
-  }
-  try {
-    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
-    const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/${name}`, {
-      method: "POST",
-      headers: {
-        apikey: key,
-        "content-type": "application/json",
-        "x-correlation-id": crypto.randomUUID(),
-      },
-      body: JSON.stringify(args),
-      signal: AbortSignal.timeout(10_000),
-    });
-    const text = await response.text();
-    const body: unknown = text ? JSON.parse(text) : null;
-    if (!response.ok) throw body;
-    return z.parse(schema, body);
-  } catch (cause) {
-    throw toApiError(cause);
-  }
-}
-
 export interface Contact {
   name: string;
   email: string;
   phone: string;
   agreed: boolean;
 }
-const contactArgs = (contact: Contact) => ({
+export const contactArgs = (contact: Contact) => ({
   p_name: contact.name,
   p_email: contact.email,
   p_phone: contact.phone,
   p_agreed: contact.agreed,
 });
 
-export const findTimes = (locationId: string, date: string, guests: number, demo = false) =>
-  guest("find_times", { p_location_id: locationId, p_date: date, p_guests: guests }, Times, demo);
+export const findTimes = (locationId: string, date: string, guests: number) =>
+  guest("find_times", { p_location_id: locationId, p_date: date, p_guests: guests }, Times);
 
 /** Repeating a call with the same key never makes a second booking. */
 export const createBooking = (
   request: { locationId: string; startsAt: string; guests: number; note: string; key: string },
   contact: Contact,
-  demo = false,
 ) =>
   guest(
     "create_booking",
@@ -131,7 +96,6 @@ export const createBooking = (
       ...contactArgs(contact),
     },
     Booking,
-    demo,
   );
 
 export const openBooking = (token: string) =>
@@ -150,7 +114,6 @@ export const cancelBooking = (token: string, version: number) =>
 export const joinWaitlist = (
   request: { locationId: string; date: string; guests: number; earliest: string; latest: string },
   contact: Contact,
-  demo = false,
 ) =>
   guest(
     "join_waitlist",
@@ -163,7 +126,6 @@ export const joinWaitlist = (
       ...contactArgs(contact),
     },
     Wait,
-    demo,
   );
 export const openWaitlist = (token: string) =>
   guest("open_waitlist", { p_token: token }, z.nullable(Wait));
@@ -227,6 +189,7 @@ export async function getDemoPlace(id: string): Promise<PublicLocation | null> {
     maxParty: settings.max_party,
     windowDays: settings.booking_window_days,
     takesBookings: true,
+    takesOrders: true,
     builtIn: false,
   };
 }

@@ -82,7 +82,7 @@ export function QrCard({ slug }: { slug: string }) {
   );
 }
 
-function QrCode({ address, label }: { address: string; label: string }) {
+export function QrCode({ address, label }: { address: string; label: string }) {
   const { data, size } = encode(address, { ecc: "M", border: 4 });
   const path = data
     .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : "")))

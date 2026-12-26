@@ -122,3 +122,8 @@ export async function signOut(): Promise<void> {
     );
   }
 }
+
+export async function getSignedInEmail(): Promise<string | null> {
+  const { data } = await (await getClient()).auth.getSession();
+  return data.session?.user.email || null;
+}

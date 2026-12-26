@@ -18,13 +18,11 @@ export function WaitlistForm({
   date,
   guests,
   times,
-  demo,
 }: {
   locationId: string;
   date: string;
   guests: number;
   times: readonly Time[];
-  demo: boolean;
 }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
@@ -53,7 +51,6 @@ export function WaitlistForm({
             const wait = await joinWaitlist(
               { locationId, date, guests, earliest, latest: String(data.get("latest")) },
               readContact(data),
-              demo,
             );
             keepLink({ kind: "wait", token: wait.token ?? "" });
           });

@@ -13,6 +13,8 @@ const PRIVACY = [
         "A staff invitation stores the invited name and email address. They are deleted 30 days after the invitation ends.",
         "A staff demo stores only what you change in it, for up to two hours. Use invented names there.",
         "A booking stores the name, email address, phone number and note you enter. They are erased 30 days after the visit. The date, time and party size stay, without your details.",
+        "An order stores the name and note you enter, and for pickup also your email address and phone number. They are erased 30 days later. The dishes and the amount stay.",
+        "An account can also keep a usual restaurant, a usual party size and a note. Only you see them, until you use them in a booking or an order. Deleting the account removes them at once, with the contact details of earlier visits.",
         "A waitlist place is erased 7 days after its date, a message after 90 days, and a private dining inquiry after 180 days.",
         "Staff of the restaurant can read these details. Hosts see only part of an email address or phone number. No email or text message is sent from this site.",
       ]
@@ -21,7 +23,7 @@ const PRIVACY = [
       ]),
   "There are no analytics, advertising trackers or cookies set by this site.",
   "Restaurant, party size, date and time appear in the page address during the booking steps. Your name and contact details never do.",
-  "Your browser remembers the restaurant you chose last, the booking you opened last and any sign-in. Closing the tab forgets the first two, and signing out forgets the sign-in.",
+  "Your browser remembers the restaurant you chose last, the booking or order you opened last, the dishes you picked, your table and any sign-in. Closing the tab forgets all but the sign-in, and signing out forgets that.",
   "The company hosting the site may keep standard technical logs.",
 ];
 

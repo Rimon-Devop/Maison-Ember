@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { ErrorNote, useAction } from "@/components/shared/use-action";
+import { useState, useSyncExternalStore } from "react";
+import { useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
 import {
   addDays,
@@ -24,7 +24,8 @@ import {
   type Wait,
 } from "@/lib/api/bookings";
 import { BACKEND_READY } from "@/lib/api/client";
-import { type GuestLink, keepLink, linkAddress, readLink, watchLink } from "@/lib/guest-links";
+import { type GuestLink, keepLink, readLink, watchLink } from "@/lib/guest-links";
+import { ChangeError, Facts, Opened, PrivateLink } from "./private-link";
 import { NO_TIMES, TimeChoice } from "./time-choice";
 
 /** The page behind a private link. It never asks for a reference number, which could be guessed. */
@@ -40,7 +41,7 @@ export function ManageBooking() {
       </>
     );
   }
-  if (!link || !BACKEND_READY) return <NoLink />;
+  if (!link || link.kind === "order" || !BACKEND_READY) return <NoLink />;
   return link.kind === "booking" ? (
     <BookingLink key={link.token} link={link} />
   ) : (
@@ -74,47 +75,6 @@ function NoLink({ closed = false }: { closed?: boolean }) {
   );
 }
 
-/** Handles loading, a wrong link and an unreachable server for both kinds of link. */
-function Opened<T>({
-  link,
-  open,
-  children,
-}: {
-  link: GuestLink;
-  open: (token: string) => Promise<T | null>;
-  children: (value: T, reload: () => void) => ReactNode;
-}) {
-  const [attempt, setAttempt] = useState(0);
-  const { data, error } = useLoad(`${link.token} ${attempt}`, async () => ({
-    value: await open(link.token),
-  }));
-  const reload = () => setAttempt((current) => current + 1);
-  if (error) {
-    return (
-      <>
-        <h1 className="type-title">Manage a booking</h1>
-        <div className="mt-6 text-lg">
-          <ErrorNote error={error} />
-          <button type="button" onClick={reload} className="link mt-3 min-h-11">
-            Try again
-          </button>
-        </div>
-      </>
-    );
-  }
-  if (!data) {
-    return (
-      <>
-        <h1 className="type-title">Manage a booking</h1>
-        <p role="status" className="mt-5 text-lg">
-          Opening your booking
-        </p>
-      </>
-    );
-  }
-  return data.value ? children(data.value, reload) : <NoLink closed />;
-}
-
 const TITLES: Record<ReservationStatus, string> = {
   pending_request: "Your request is with the restaurant",
   held: "Your table is held",
@@ -131,71 +91,11 @@ const when = (instant: string, timeZone: string) => {
   return `${formatDate(local.date)}, ${local.time}`;
 };
 
-function Facts({ facts }: { facts: readonly (readonly [string, string])[] }) {
-  return (
-    <dl className="mt-8">
-      {facts.map(([term, detail]) => (
-        <div key={term} className="border-b border-crease py-3 sm:grid sm:grid-cols-[9rem_1fr]">
-          <dt className="font-semibold">{term}</dt>
-          <dd className="min-w-0 break-words whitespace-pre-line">{detail}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function PrivateLink({ link }: { link: GuestLink }) {
-  const [copied, setCopied] = useState<boolean | null>(null);
-  const address = linkAddress(link);
-  return (
-    <section aria-labelledby="private-link" className="bg-bone px-6 py-7 lg:px-8">
-      <h2 id="private-link" className="type-heading">
-        Keep this link
-      </h2>
-      <p className="mt-3">
-        It is the only way back to this page. Anyone who has it can change or cancel, so do not
-        share it. No email is sent.
-      </p>
-      <label htmlFor="link" className="mt-5 mb-2 block font-semibold">
-        Private link
-      </label>
-      <input
-        id="link"
-        readOnly
-        value={address}
-        onFocus={(event) => event.target.select()}
-        className="field"
-      />
-      <div className="mt-3 flex flex-wrap items-center gap-x-5">
-        <button
-          type="button"
-          onClick={() =>
-            navigator.clipboard.writeText(address).then(
-              () => setCopied(true),
-              () => setCopied(false),
-            )
-          }
-          className="link min-h-11 font-semibold"
-        >
-          Copy the link
-        </button>
-        <button type="button" onClick={() => keepLink(null)} className="link min-h-11">
-          Forget it in this tab
-        </button>
-        <p role="status">
-          {copied === true && "Copied."}
-          {copied === false && "Copying did not work. Select the link above instead."}
-        </p>
-      </div>
-    </section>
-  );
-}
-
 function BookingLink({ link }: { link: GuestLink }) {
   // A change returns the new booking, so the page does not have to ask for it again.
   const [changed, setChanged] = useState<Booking | null>(null);
   return (
-    <Opened link={link} open={openBooking}>
+    <Opened link={link} title="Manage a booking" closed={<NoLink closed />} open={openBooking}>
       {(loaded, reload) => {
         const booking = changed && changed.version > loaded.version ? changed : loaded;
         return (
@@ -291,7 +191,7 @@ function BookingView({
           </p>
         )}
       </div>
-      {open && <PrivateLink link={link} />}
+      {open && <PrivateLink link={link} inAccount={booking.inAccount} />}
     </div>
   );
 }
@@ -301,30 +201,6 @@ interface ChangeProps {
   token: string;
   onChange: (booking: Booking) => void;
   reload: () => void;
-}
-
-function ChangeError({
-  error,
-  reload,
-}: {
-  error: ReturnType<typeof useAction>["error"];
-  reload: () => void;
-}) {
-  return (
-    <div className="grid justify-items-start gap-2 empty:hidden">
-      <ErrorNote error={error?.code === "invalid" ? null : error} />
-      {Object.values(error?.fieldErrors ?? {}).map((message) => (
-        <p key={message} role="alert" className="font-semibold text-ember-deep">
-          {message}
-        </p>
-      ))}
-      {error?.code === "changed_elsewhere" && (
-        <button type="button" onClick={reload} className="link min-h-11">
-          Load the latest version
-        </button>
-      )}
-    </div>
-  );
 }
 
 function Move({ booking, token, onChange, reload }: ChangeProps) {
@@ -441,7 +317,7 @@ const WAIT_TITLES: Record<Wait["status"], string> = {
 
 function WaitLink({ link }: { link: GuestLink }) {
   return (
-    <Opened link={link} open={openWaitlist}>
+    <Opened link={link} title="Manage a booking" closed={<NoLink closed />} open={openWaitlist}>
       {(wait, reload) => <WaitView wait={wait} link={link} reload={reload} />}
     </Opened>
   );

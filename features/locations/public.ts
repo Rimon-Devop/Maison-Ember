@@ -25,6 +25,7 @@ export interface PublicLocation {
   maxParty: number;
   windowDays: number;
   takesBookings: boolean;
+  takesOrders: boolean;
   /** Restaurants added later have no approved photograph yet. */
   photo?: PhotoId;
   /** True when this build holds a page for it. */
@@ -50,6 +51,7 @@ const fromBuild = (item: DemoLocation): PublicLocation => ({
   maxParty: 6,
   windowDays: 45,
   takesBookings: true,
+  takesOrders: true,
   photo: item.photo,
   builtIn: true,
 });

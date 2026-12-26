@@ -52,12 +52,14 @@ export const fieldProps = (id: string, error?: string, help = false) => ({
 export function ContactFields({
   errors,
   value,
+  email = true,
   phone = true,
   keptFor,
   children,
 }: {
   errors: Record<string, string>;
   value?: Contact;
+  email?: boolean;
   phone?: boolean;
   /** How long the details stay, such as "until 30 days after your visit". */
   keptFor: string;
@@ -74,16 +76,18 @@ export function ContactFields({
           defaultValue={value?.name}
         />
       </GuestField>
-      <GuestField id="email" label="Email" error={errors.email}>
-        <input
-          {...fieldProps("email", errors.email)}
-          type="email"
-          maxLength={254}
-          autoComplete="off"
-          placeholder="name@example.com"
-          defaultValue={value?.email}
-        />
-      </GuestField>
+      {email && (
+        <GuestField id="email" label="Email" error={errors.email}>
+          <input
+            {...fieldProps("email", errors.email)}
+            type="email"
+            maxLength={254}
+            autoComplete="off"
+            placeholder="name@example.com"
+            defaultValue={value?.email}
+          />
+        </GuestField>
+      )}
       {phone && (
         <GuestField id="phone" label="Phone, optional" error={errors.phone}>
           <input

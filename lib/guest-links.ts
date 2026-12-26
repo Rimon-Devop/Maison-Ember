@@ -1,27 +1,31 @@
-/** Private links to one booking or waitlist place. */
+/** Private links to one booking, waitlist place or order. */
 
-export type LinkKind = "booking" | "wait";
+export type LinkKind = "booking" | "wait" | "order";
 export interface GuestLink {
   kind: LinkKind;
   token: string;
 }
 const KEY = "maison-ember-link";
-const SHAPE = /^[A-Za-z0-9_-]{43}$/;
+/** A secret, or the ID of a record in the account of the person who is signed in. */
+const SHAPE = /^([A-Za-z0-9_-]{43}|[0-9a-f-]{36})$/;
+export const isSecret = ({ token }: GuestLink) => token.length === 43;
 
 const parse = (text: string): GuestLink | null => {
   const params = new URLSearchParams(text);
-  for (const kind of ["booking", "wait"] as const) {
+  for (const kind of ["booking", "wait", "order"] as const) {
     const token = params.get(kind);
     if (token && SHAPE.test(token)) return { kind, token };
   }
   return null;
 };
 
+export const linkPage = (kind: LinkKind) =>
+  kind === "order" ? "/order/status/" : "/manage-booking/";
 export const linkHash = ({ kind, token }: GuestLink) => `#${kind}=${token}`;
 
 /** The secret stands after #, which browsers never send to a server or in a referrer. */
 export const linkAddress = (link: GuestLink) =>
-  `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manage-booking/${linkHash(link)}`;
+  `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${linkPage(link.kind)}${linkHash(link)}`;
 
 let current: GuestLink | null | undefined;
 const listeners = new Set<() => void>();

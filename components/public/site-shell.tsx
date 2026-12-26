@@ -54,7 +54,7 @@ export function SiteShell({
         className="no-print gutter-wide bg-pit py-2 text-sm text-ash"
       >
         {BACKEND_READY
-          ? "Fictional restaurant. Bookings here are tests, so please use invented details."
+          ? "Fictional restaurant. Bookings and orders here are tests, so please use invented details."
           : "Fictional restaurant. Bookings, orders and inquiries are not connected in this copy."}
       </aside>
       <Announcement />

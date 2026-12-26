@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { AccountFill } from "@/components/account/account-fill";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { useLoad } from "@/components/shared/use-load";
 import { Photo } from "@/components/shared/photo";
@@ -391,11 +392,11 @@ const Unavailable = () => (
 );
 
 function LiveTimes(props: RequestedProps & { id: string }) {
-  const { id, request, time, demoId } = props;
+  const { id, request, time } = props;
   const router = useRouter();
   const [chosen, setChosen] = useState(time);
   const { data, error } = useLoad(`${id} ${request.date} ${request.guests}`, () =>
-    findTimes(id, request.date, request.guests, demoId !== undefined),
+    findTimes(id, request.date, request.guests),
   );
   if (error) {
     return error.code === "invalid" || error.code === "rate_limited" ? (
@@ -453,7 +454,6 @@ function LiveTimes(props: RequestedProps & { id: string }) {
           date={request.date}
           guests={request.guests}
           times={data.times}
-          demo={demoId !== undefined}
         />
       )}
     </>
@@ -467,6 +467,8 @@ function DetailsStep(
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [filled, setFilled] = useState<Pick<Draft, "contact" | "note"> | null>(null);
+  const start = filled ?? draft;
   useFocusProblem(form, errors);
   return (
     <Frame demoId={demoId} summary={<Summary {...props} />}>
@@ -497,9 +499,18 @@ function DetailsStep(
           router.push(address(props, { time: time ?? "", step: "review" }));
         }}
       >
+        <AccountFill
+          onFill={({ name, email, note }) =>
+            setFilled({
+              contact: { name, email: email ?? "", phone: "", agreed: false },
+              note: note ?? "",
+            })
+          }
+        />
         <ContactFields
+          key={filled ? "filled" : "typed"}
           errors={errors}
-          value={draft?.contact}
+          value={start?.contact}
           keptFor={`until 30 days after your visit to ${location.city}`}
         >
           <GuestField
@@ -512,7 +523,7 @@ function DetailsStep(
               {...fieldProps("note", undefined, true)}
               rows={3}
               maxLength={400}
-              defaultValue={draft?.note}
+              defaultValue={start?.note}
             />
           </GuestField>
         </ContactFields>
@@ -611,7 +622,6 @@ function ReviewStep(props: RequestedProps & { draft: Draft }) {
                   key: draft.key,
                 },
                 contact,
-                demoId !== undefined,
               );
               keepLink({ kind: "booking", token: booking.token ?? "" });
             });
