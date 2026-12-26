@@ -331,3 +331,24 @@ test("the films, their captions and their pictures are part of the site", async 
   const captions = await (await request.get(films[0]![2]!)).text();
   expect(captions).toMatch(/^WEBVTT\n/);
 });
+
+test("choices made before the scripts have loaded are kept", async ({ page }) => {
+  let release = () => {};
+  const wait = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/*.js", async (route) => {
+    await wait;
+    await route.continue();
+  });
+  await page.goto("", { waitUntil: "commit" });
+  await page.getByRole("combobox", { name: "Restaurant" }).selectOption("amsterdam");
+  await page.getByLabel("Guests").selectOption("4");
+  await page.getByLabel("Date").fill("2027-01-15");
+  release();
+  // React leaves its mark on an element once it has taken it over.
+  await page.waitForFunction(() =>
+    Object.keys(document.querySelector("form select")!).some((key) => key.startsWith("__react")),
+  );
+  await expect(page.getByLabel("Guests")).toHaveValue("4");
+  await expect(page.getByLabel("Date")).toHaveValue("2027-01-15");
+  await expect(page.getByRole("combobox", { name: "Restaurant" })).toHaveValue("amsterdam");
+});

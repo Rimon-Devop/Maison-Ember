@@ -12,12 +12,22 @@ import { t } from "@/lib/words";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+/**
+ * What a guest chose while the scripts were still loading. Without this, taking over the built page
+ * would switch the list back to the first restaurant.
+ */
+function pickedEarly(): string | null {
+  if (typeof document === "undefined") return null;
+  const list = document.querySelector<HTMLSelectElement>("#pass-restaurant");
+  return list && !list.selectedOptions[0]?.defaultSelected ? list.value : null;
+}
+
 /** The home page booking controls, set directly on the brass line. */
 export function PassBooking() {
   useLanguage();
   const router = useRouter();
   const now = useNow();
-  const [picked, setSlug] = useState<string | null>(null);
+  const [picked, setSlug] = useState(pickedEarly);
   const chosen = useChosenRestaurant();
   const open = usePublicLocations().locations.filter((location) => location.takesBookings);
   const places = open.length > 0 ? open : BUILT_LOCATIONS;
@@ -42,6 +52,7 @@ export function PassBooking() {
       <label className="col-span-2 block border-b border-seam lg:col-span-1 lg:border-r lg:border-b-0 lg:pr-8">
         <span className="text-sm text-brass">{t("Restaurant")}</span>
         <select
+          id="pass-restaurant"
           name="location"
           value={place.slug}
           onChange={(event) => {
