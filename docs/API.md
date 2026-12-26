@@ -58,7 +58,7 @@ All calls need the publishable key. The two public views, `get_photo` and the gu
 | Function | Effect |
 |---|---|
 | `order_menu(p_location_id)` | The published menu with dish IDs and what is sold out |
-| `quote_order(p_location_id, p_lines)` | Prices the lines. Returns `problems`, or totals with a `quote` fingerprint. No price is accepted |
+| `quote_order(p_location_id, p_lines, p_at_table, p_code)` | Prices the lines, with an offer if its code fits. A code that does not fit gives `offerProblem` and the full price. Returns `problems`, or totals with a `quote` fingerprint. No price is accepted |
 | `find_pickup_times(p_location_id, p_date)` | Pickup times for today and the next seven days |
 | `open_table(p_code)` | The table behind a printed code, or nothing |
 | `place_order(...)` | Prices again and refuses with `quote_changed` if anything differs from `p_quote`. The same `p_key` returns the same order. 20 an hour per network, or 30 an hour per table |
@@ -66,6 +66,16 @@ All calls need the publishable key. The two public views, `get_photo` and the gu
 | `claim_link(p_token)` | Adds a booking or an order to the signed-in guest's account. Only the link counts, never a matching email address |
 | `my_visits()`, `my_preferences()`, `save_preferences(...)` | The guest's own records |
 | `delete_my_account()` | Deletes the sign-in and erases contact details. Refused while a booking or an order is open, and for staff |
+
+### Payments by guests
+All payments are simulated. `p_kind` is `reservation` or `order`.
+
+| Function | Effect |
+|---|---|
+| `pay(p_token, p_kind, p_key)` | Pays a deposit, or what is left of an order. Returns the booking or the order. The same `p_key` pays once |
+| `check_payment(p_token, p_kind)` | The same record, after reading answers that came since |
+| `pay_with_voucher(p_token, p_code, p_key)` | Pays an order as far as the balance goes. A code that does not work returns `problem`. 20 codes an hour per network |
+| `save_voucher(p_code)`, `my_vouchers()` | Vouchers in the signed-in guest's account, without their codes |
 
 Where a function takes `p_token`, a signed-in guest may send the ID of a record in their own account instead.
 
@@ -80,14 +90,26 @@ Where a function takes `p_token`, a signed-in guest may send the ID of a record 
 | Function | Who | Effect |
 |---|---|---|
 | `get_till(p_location_id)`, `get_bill(p_bill_id)` | `orders.write` | Tables, open bills and today's closed ones; one bill with orders and payments |
-| `get_till_menu(...)`, `quote_till_order(...)` | `orders.write` | As for guests, also while online ordering is off |
+| `get_till_menu(...)`, `quote_till_order(...)` | `orders.write` | As for guests, also while online ordering is off. A discount in `p_rate` needs `branch.write` |
 | `send_till_order(...)` | `orders.write` | Prices again, accepts the order and returns its bill. The same `p_key` returns the same bill |
 | `move_bill(p_bill_id, p_version, p_table_id)` | `orders.write` | To a table without an open bill |
-| `add_payment(...)` | `tender.write` | A simulated payment, up to what is due. `p_items` pays for chosen dishes. The same `p_key` counts once |
-| `refund_payment(...)` | `refund.write` | Up to what is left of one payment. Needs a reason |
+| `check_voucher(p_location_id, p_code)` | `tender.write` | What is left on a voucher, or why it does not work |
+| `add_payment(...)` | `tender.write` | A simulated payment by cash, card, voucher or deposit, up to what is due. `p_items` pays for chosen dishes. The same `p_key` counts once |
+| `refund_payment(...)` | `refund.write` | Up to what is left of one payment. Needs a reason. Voucher and online payments go back where they came from |
 | `close_bill(p_bill_id, p_version)` | `tender.write` | When everything is paid and handed over. Finishes the orders |
 | `list_tickets(p_location_id)` | `kitchen.read` | Tickets with the server's time. No names, contacts or amounts |
 | `mark_dish(...)`, `dismiss_ticket(...)` | `kitchen.write` | Ticks a dish; puts away a cancelled ticket |
+
+### Payments, offers and vouchers for staff
+| Function | Who | Effect |
+|---|---|---|
+| `get_payments(p_location_id)` | `tender.write` | The last 100 online payments with their events, and the deposit rule |
+| `refund_online_payment(...)` | `refund.write` | Up to what is left and not on a bill. Needs a reason. The same `p_key` counts once |
+| `save_deposit(...)` | `branch.write` | Amount for each guest, and from how many guests |
+| `set_payment_scenario(...)` | `branch.write` | The simulator's next answer. Refused outside a demo |
+| `get_offers(p_location_id)`, `save_offer(...)` | `vouchers.write` | Offers with their uses; adds or changes one |
+| `issue_voucher(...)` | `vouchers.write` | Returns the full code. It is never shown again, except to the same `p_key` |
+| `get_voucher(p_voucher_id)`, `set_voucher(...)` | `vouchers.write` | Every change of one voucher; withdraws it or lets it work again |
 
 ### Stock and purchases
 | Function | Who | Effect |

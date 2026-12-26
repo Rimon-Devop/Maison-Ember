@@ -84,6 +84,8 @@ export type Database = {
           city: string;
           confirm_manually: boolean;
           currency: string;
+          deposit_from: number;
+          deposit_minor: number;
           hours: NonNullable<Json>;
           intro: string;
           locale: string;
@@ -106,6 +108,8 @@ export type Database = {
           city?: string | null;
           confirm_manually?: boolean | null;
           currency?: string | null;
+          deposit_from?: number | null;
+          deposit_minor?: number | null;
           hours?: never;
           intro?: string | null;
           locale?: string | null;
@@ -127,6 +131,8 @@ export type Database = {
           city?: string | null;
           confirm_manually?: boolean | null;
           currency?: string | null;
+          deposit_from?: number | null;
+          deposit_minor?: number | null;
           hours?: never;
           intro?: string | null;
           locale?: string | null;
@@ -162,6 +168,7 @@ export type Database = {
         Args: {
           p_amount: number;
           p_bill_id: string;
+          p_code?: string;
           p_items: string[];
           p_key: string;
           p_method: string;
@@ -212,6 +219,8 @@ export type Database = {
       };
       cancel_booking: { Args: { p_token: string; p_version: number }; Returns: Json };
       cancel_order: { Args: { p_token: string; p_version: number }; Returns: Json };
+      check_payment: { Args: { p_kind: string; p_token: string }; Returns: Json };
+      check_voucher: { Args: { p_code: string; p_location_id: string }; Returns: Json };
       claim_link: { Args: { p_token: string }; Returns: undefined };
       close_bill: { Args: { p_bill_id: string; p_version: number }; Returns: undefined };
       close_waitlist_entry: { Args: { p_entry_id: string; p_version: number }; Returns: undefined };
@@ -311,8 +320,10 @@ export type Database = {
           version: number;
         }[];
       };
+      get_offers: { Args: { p_location_id: string }; Returns: Json };
       get_order: { Args: { p_order_id: string }; Returns: Json };
       get_ordering: { Args: { p_location_id: string }; Returns: Json };
+      get_payments: { Args: { p_location_id: string }; Returns: Json };
       get_photo: {
         Args: { p_photo_id: string };
         Returns: {
@@ -325,6 +336,7 @@ export type Database = {
       get_stock: { Args: { p_location_id: string }; Returns: Json };
       get_till: { Args: { p_location_id: string }; Returns: Json };
       get_till_menu: { Args: { p_location_id: string }; Returns: Json };
+      get_voucher: { Args: { p_voucher_id: string }; Returns: Json };
       invite_staff: {
         Args: {
           p_can_refund?: boolean;
@@ -334,6 +346,16 @@ export type Database = {
           p_role: string;
         };
         Returns: string;
+      };
+      issue_voucher: {
+        Args: {
+          p_amount: number;
+          p_key: string;
+          p_last_day: string;
+          p_location_id: string;
+          p_note: string;
+        };
+        Returns: Json;
       };
       join_waitlist: {
         Args: {
@@ -470,6 +492,7 @@ export type Database = {
       my_preferences: { Args: Record<PropertyKey, never>; Returns: Json };
       my_second_step: { Args: Record<PropertyKey, never>; Returns: string };
       my_visits: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_vouchers: { Args: Record<PropertyKey, never>; Returns: Json };
       offer_table: {
         Args: { p_entry_id: string; p_minutes: number; p_starts_at: string; p_version: number };
         Returns: undefined;
@@ -480,9 +503,12 @@ export type Database = {
       open_table: { Args: { p_code: string }; Returns: Json };
       open_waitlist: { Args: { p_token: string }; Returns: Json };
       order_menu: { Args: { p_location_id: string }; Returns: Json };
+      pay: { Args: { p_key: string; p_kind: string; p_token: string }; Returns: Json };
+      pay_with_voucher: { Args: { p_code: string; p_key: string; p_token: string }; Returns: Json };
       place_order: {
         Args: {
           p_agreed: boolean;
+          p_code?: string;
           p_email: string;
           p_key: string;
           p_lines: Json;
@@ -506,10 +532,20 @@ export type Database = {
         }[];
       };
       publish_document: { Args: { p_document_id: string; p_version: number }; Returns: number };
-      quote_order: { Args: { p_lines: Json; p_location_id: string }; Returns: Json };
-      quote_till_order: { Args: { p_lines: Json; p_location_id: string }; Returns: Json };
+      quote_order: {
+        Args: { p_at_table?: boolean; p_code?: string; p_lines: Json; p_location_id: string };
+        Returns: Json;
+      };
+      quote_till_order: {
+        Args: { p_code?: string; p_lines: Json; p_location_id: string; p_rate?: number };
+        Returns: Json;
+      };
       receive_purchase: {
         Args: { p_key: string; p_lines: Json; p_note: string; p_purchase_id: string };
+        Returns: undefined;
+      };
+      refund_online_payment: {
+        Args: { p_amount: number; p_key: string; p_payment_id: string; p_reason: string };
         Returns: undefined;
       };
       refund_payment: {
@@ -535,6 +571,10 @@ export type Database = {
       save_area: {
         Args: { p_area_id: string; p_location_id: string; p_name: string };
         Returns: string;
+      };
+      save_deposit: {
+        Args: { p_amount: number; p_from: number; p_location_id: string; p_version: number };
+        Returns: undefined;
       };
       save_document: {
         Args: { p_content: Json; p_document_id: string; p_version: number };
@@ -575,6 +615,24 @@ export type Database = {
           p_version: number;
         };
         Returns: undefined;
+      };
+      save_offer: {
+        Args: {
+          p_active: boolean;
+          p_channels: string[];
+          p_code: string;
+          p_dishes: string[];
+          p_first_day: string;
+          p_last_day: string;
+          p_listed: boolean;
+          p_location_id: string;
+          p_max_uses: number;
+          p_name: string;
+          p_offer_id: string;
+          p_rate: number;
+          p_version: number;
+        };
+        Returns: string;
       };
       save_ordering: {
         Args: {
@@ -649,6 +707,7 @@ export type Database = {
         };
         Returns: string;
       };
+      save_voucher: { Args: { p_code: string }; Returns: Json };
       send_event_inquiry: {
         Args: {
           p_agreed: boolean;
@@ -677,6 +736,7 @@ export type Database = {
       send_till_order: {
         Args: {
           p_bill_id: string;
+          p_code?: string;
           p_guests: number;
           p_key: string;
           p_lines: Json;
@@ -684,7 +744,9 @@ export type Database = {
           p_name: string;
           p_note: string;
           p_quote: string;
+          p_rate?: number;
           p_ready_minutes: number;
+          p_reason?: string;
           p_table_id: string;
         };
         Returns: string;
@@ -703,6 +765,10 @@ export type Database = {
       };
       set_order_status: {
         Args: { p_order_id: string; p_reason: string; p_status: string; p_version: number };
+        Returns: undefined;
+      };
+      set_payment_scenario: {
+        Args: { p_location_id: string; p_scenario: string };
         Returns: undefined;
       };
       set_photo_status: {
@@ -728,6 +794,10 @@ export type Database = {
           p_membership_id: string;
           p_role?: string;
         };
+        Returns: undefined;
+      };
+      set_voucher: {
+        Args: { p_active: boolean; p_version: number; p_voucher_id: string };
         Returns: undefined;
       };
       start_demo: { Args: Record<PropertyKey, never>; Returns: string };

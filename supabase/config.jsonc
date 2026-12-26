@@ -18,7 +18,7 @@
     "migrations": { "enabled": true },
     "seed": {
       "enabled": true,
-      "sql_paths": ["./seed.sql", "./seed-content.sql", "./seed-stock.sql"],
+      "sql_paths": ["./seed.sql", "./seed-content.sql", "./seed-stock.sql", "./seed-offers.sql"],
     },
   },
 
