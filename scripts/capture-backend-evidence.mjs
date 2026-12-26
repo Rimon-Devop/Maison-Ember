@@ -1,5 +1,5 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till|stock|money|messages>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till|stock|money|messages|reports>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -8,9 +8,17 @@ import { chromium } from "@playwright/test";
 const [folder, group] = process.argv.slice(2);
 if (
   !folder ||
-  !["accounts", "content", "bookings", "orders", "till", "stock", "money", "messages"].includes(
-    group,
-  )
+  ![
+    "accounts",
+    "content",
+    "bookings",
+    "orders",
+    "till",
+    "stock",
+    "money",
+    "messages",
+    "reports",
+  ].includes(group)
 )
   throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
@@ -44,6 +52,7 @@ try {
   if (group === "stock") await stock(page, capture);
   if (group === "money") await money(page, capture);
   if (group === "messages") await messages(page, capture);
+  if (group === "reports") await reports(page, capture);
 } finally {
   await browser?.close();
   server.kill();
@@ -452,4 +461,17 @@ async function messages(page, capture) {
   await page.getByRole("button", { name: "Booking confirmation" }).first().click();
   await page.getByText("In Dutch, a draft translation.").waitFor();
   await capture("messages-dutch");
+}
+
+async function reports(page, capture) {
+  await startDemo(page);
+  await page.goto(`${origin}/admin/analytics/`);
+  await page.getByRole("heading", { name: "Money taken by day" }).waitFor();
+  await capture("reports");
+  await page.getByLabel("Period", { exact: true }).selectOption("90");
+  await page.getByLabel("Restaurants", { exact: true }).selectOption("EUR");
+  await page.getByRole("heading", { name: "Money taken by week" }).waitFor();
+  await page.getByText("Every day as a table").click();
+  await page.getByRole("slider").first().focus();
+  await capture("reports-euros");
 }
