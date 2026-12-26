@@ -1,11 +1,11 @@
 /**
  * Photographs the design needs, keyed by asset register ID.
  *
- * The files are concept images kept out of this public repository until the owner confirms the
- * image service allows public use. A build made with NEXT_PUBLIC_PHOTOS=on uses local copies from
- * scripts/optimize-photos.mjs. Every other build shows a labelled space.
+ * The files in public/photos are computer-generated concept images, made with
+ * scripts/optimize-photos.mjs. The owner has confirmed that they may be used in public. A build made
+ * with NEXT_PUBLIC_PHOTOS=off shows a labelled space instead.
  */
-export const PHOTOS_READY = process.env.NEXT_PUBLIC_PHOTOS === "on";
+export const PHOTOS_READY = process.env.NEXT_PUBLIC_PHOTOS !== "off";
 
 export type PhotoId = keyof typeof ALL;
 
