@@ -149,3 +149,137 @@ export async function atOnce<T>(requests: (() => Promise<T>)[]): Promise<T[]> {
     await gate.end();
   }
 }
+
+export interface Dishes {
+  /** 10.00, no choices */
+  plain: string;
+  /** 3.33, no choices */
+  odd: string;
+  /** 20.00, one side required: `free` or `extra` (2.50 more) */
+  steak: string;
+  free: string;
+  extra: string;
+}
+const dish = (code: string, name: string, price: number, choices: unknown[] = []) => ({
+  id: null,
+  code,
+  name,
+  description: "",
+  price,
+  diet: null,
+  allergens: [],
+  allergensVerified: true,
+  photo: null,
+  choices,
+});
+
+/** Publishes a small menu and opens the restaurant for pickup and table orders. */
+export async function openKitchen(
+  db: Client,
+  place: TestRestaurant,
+  options: { perSlot?: number; tax?: number } = {},
+): Promise<Dishes> {
+  const side = {
+    name: "Side",
+    min: 1,
+    max: 1,
+    options: [
+      { id: null, name: "Greens", price: 0 },
+      { id: null, name: "Fries", price: 250 },
+    ],
+  };
+  const menu = {
+    sections: [
+      {
+        id: "all",
+        title: "All",
+        photo: null,
+        items: [
+          dish("A01", "Plain dish", 1000),
+          dish("A02", "Odd dish", 333),
+          dish("A03", "Steak", 2000, [side]),
+        ],
+      },
+    ],
+  };
+  await db.query(
+    `select private.install_document(org_id, id, 'menu', 'menu', 'en', $2::jsonb)
+     from app.locations where id = $1`,
+    [place.id, JSON.stringify(menu)],
+  );
+  await db.query(
+    `update app.locations set takes_orders = true, table_orders = true, pickups_per_slot = $2,
+       tax_rate = $3 where id = $1`,
+    [place.id, options.perSlot ?? 6, options.tax ?? 2000],
+  );
+  const { rows } = await db.query(
+    "select published_number, draft from app.documents where location_id = $1 and kind = 'menu'",
+    [place.id],
+  );
+  const [plain, odd, steak] = rows[0].draft.sections[0].items;
+  const [free, extra] = steak.choices[0].options;
+  return { plain: plain.id, odd: odd.id, steak: steak.id, free: free.id, extra: extra.id };
+}
+
+export const line = (itemId: string, quantity = 1, options: string[] = [], note?: string) => ({
+  itemId,
+  quantity,
+  options,
+  ...(note ? { note } : {}),
+});
+export type Line = ReturnType<typeof line>;
+
+export const quote = (place: string, lines: unknown, token: string | null = null) =>
+  rpc(
+    "quote_order",
+    token,
+    { p_location_id: place, p_lines: lines },
+    token ? {} : fromAddress(newAddress()),
+  );
+
+export async function pickupTimes(place: string, date: string, token: string | null = null) {
+  const reply = await rpc(
+    "find_pickup_times",
+    token,
+    { p_location_id: place, p_date: date },
+    token ? {} : fromAddress(newAddress()),
+  );
+  return reply.body as { times: Time[]; reason: string | null };
+}
+
+/** Prices the lines, then orders them at that price. */
+export async function order(
+  place: string,
+  lines: Line[],
+  more: Record<string, unknown> = {},
+  token: string | null = null,
+) {
+  const p_quote = "p_quote" in more ? null : (await quote(place, lines, token)).body.quote;
+  return rpc(
+    "place_order",
+    token,
+    {
+      p_location_id: place,
+      p_lines: lines,
+      p_quote,
+      p_pickup_at: null,
+      p_table: null,
+      p_name: "Test Guest",
+      p_email: "guest@example.invalid",
+      p_phone: null,
+      p_note: null,
+      p_agreed: true,
+      p_key: randomUUID(),
+      ...more,
+    },
+    fromAddress(newAddress()),
+  );
+}
+
+export const tableCode = async (db: Client, table: string): Promise<string> =>
+  (
+    await db.query(
+      "select private.table_code(id, link_version) c from app.dining_tables where id = $1",
+      [table],
+    )
+  ).rows[0].c;
