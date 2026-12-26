@@ -91,10 +91,28 @@ function NotConnected() {
   );
 }
 
-function Message({ title = t("Order"), children }: { title?: string; children: ReactNode }) {
+/** Does not wait for the menu, so a guest has something to read while it loads. */
+function HowToPay() {
   return (
-    <div className="surface-paper gutter-wide min-h-[60svh] py-12 lg:py-20">
+    <p className="mt-4 max-w-[60ch] text-lg">
+      {t("You pay at the restaurant, or try a simulated payment after you order. No money moves.")}
+    </p>
+  );
+}
+
+function Message({
+  title = t("Order"),
+  waiting = false,
+  children,
+}: {
+  title?: string;
+  waiting?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="surface-paper gutter-wide min-h-svh py-10 lg:py-16">
       <h1 className="type-title">{title}</h1>
+      {waiting && <HowToPay />}
       <div role="status" className="mt-5 max-w-[60ch] text-lg">
         {children}
       </div>
@@ -109,7 +127,11 @@ function Pickup() {
   const { status, locations } = usePublicLocations();
   const open = locations.filter((location) => location.id && location.takesOrders);
   if (status === "checking")
-    return <Message title={t("Order for pickup")}>{t("One moment.")}</Message>;
+    return (
+      <Message title={t("Order for pickup")} waiting>
+        {t("One moment.")}
+      </Message>
+    );
   if (status === "unavailable") {
     return (
       <Message title={t("Order for pickup")}>
@@ -209,7 +231,13 @@ function Ordering({
       </Message>
     );
   }
-  if (!menu) return <Message title={title}>{t("Loading the menu")}</Message>;
+  if (!menu) {
+    return (
+      <Message title={title} waiting>
+        {t("Loading the menu")}
+      </Message>
+    );
+  }
   if (menu.sections.length === 0 || (!table && !menu.takesOrders)) {
     return (
       <Message title={title}>
@@ -279,6 +307,7 @@ function Desk({
       <div className="gutter-wide grid items-start gap-x-16 gap-y-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:py-16 xl:gap-x-24">
         <div className="min-w-0">
           <h1 className="type-title">{title}</h1>
+          <HowToPay />
           {menu.demo && (
             <p className="mt-5 border-l-3 border-ember pl-4">
               {t("This orders in your private demo.")}{" "}
@@ -301,10 +330,7 @@ function Desk({
                     city: t(menu.city),
                     leadMinutes: menu.leadMinutes,
                   },
-                )}{" "}
-            {t(
-              "You pay at the restaurant, or try a simulated payment after you order. No money moves.",
-            )}
+                )}
           </p>
           <DishPicker menu={menu} cart={cart} lines={lines} />
         </div>

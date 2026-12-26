@@ -2,6 +2,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
+import { createGzip } from "node:zlib";
 
 const root = resolve("out");
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -44,11 +45,18 @@ createServer((request, response) => {
   }
   const status = file ? 200 : 404;
   const target = file ?? join(root, "404.html");
+  const type = types[extname(target)] ?? "application/octet-stream";
+  // Static hosts compress text, so measurements here should count compressed bytes too.
+  const small =
+    /^text|json|svg/.test(type) && /\bgzip\b/.test(request.headers["accept-encoding"] ?? "");
   response.writeHead(status, {
-    "content-type": types[extname(target)] ?? "application/octet-stream",
+    "content-type": type,
     "x-content-type-options": "nosniff",
+    vary: "accept-encoding",
+    ...(small && { "content-encoding": "gzip" }),
   });
-  createReadStream(target).pipe(response);
+  if (small) createReadStream(target).pipe(createGzip()).pipe(response);
+  else createReadStream(target).pipe(response);
 }).listen(port, "127.0.0.1", () => {
   console.log(`Serving out/ at http://127.0.0.1:${port}${basePath}/`);
 });
