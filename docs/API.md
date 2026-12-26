@@ -89,6 +89,19 @@ Where a function takes `p_token`, a signed-in guest may send the ID of a record 
 | `list_tickets(p_location_id)` | `kitchen.read` | Tickets with the server's time. No names, contacts or amounts |
 | `mark_dish(...)`, `dismiss_ticket(...)` | `kitchen.write` | Ticks a dish; puts away a cancelled ticket |
 
+### Stock and purchases
+| Function | Who | Effect |
+|---|---|---|
+| `get_stock(p_location_id)`, `list_movements(...)` | `stock_reports.read` | Ingredients with balances, recipes and portions left; the ledger, 50 lines at a time |
+| `save_ingredient(...)` | `stock.write` | Name, unit and warning level. The unit is fixed once it is in use |
+| `adjust_stock(...)` | `stock.write` | Waste or a count, with a reason. The same `p_key` counts once |
+| `save_recipe(...)` | `stock.write` | Adds a version. `p_number` is the version it replaces |
+| `get_purchases(p_location_id)`, `save_supplier(...)`, `save_purchase(...)` | `stock.write` | Suppliers and purchases. Only a draft can be edited |
+| `set_purchase_status(...)` | `stock.write` | Marks a draft as ordered, or closes a purchase. Nothing is sent |
+| `receive_purchase(...)` | `stock.write` | A delivery, in base units, up to what is still expected. The same `p_key` counts once |
+
+Accepting an order takes stock and fails with `out_of_stock` if there is too little. The message names what is missing.
+
 ### Staff bookings and floor
 | Function | Who | Effect |
 |---|---|---|
@@ -112,6 +125,6 @@ Every save that takes `p_version` is refused if the record changed since that ve
 | 401 | `sign_in_required` |
 | 403 | `forbidden`, `confirmed_email_required` |
 | 404 | `not_found`, `no_demo`. A branch you cannot access looks the same as one that does not exist |
-| 409 | `changed_elsewhere`, `no_table`, `limit_reached`, `not_allowed`, `not_ready`, `quote_changed` |
+| 409 | `changed_elsewhere`, `no_table`, `limit_reached`, `not_allowed`, `not_ready`, `out_of_stock`, `quote_changed` |
 | 429 | `rate_limited` with `Retry-After`, `demo_limit` |
 | 503 | `demo_full`, `unavailable` |

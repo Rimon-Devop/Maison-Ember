@@ -17,11 +17,11 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | P10 | Auth | 3-4 | `/account/*`, `/auth/callback/`, `/admin/access/`; auth | Q15 Q16 Q17 | In progress | [Phase 3](reports/PHASE-03.md) | Hosted signup email needs mail provider |
 | P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | In progress | [Phase 4](reports/PHASE-04.md), [Phase 5](reports/PHASE-05.md) | Core only; other modules follow |
 | P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Email accounts tested locally only. Vouchers: Phase 10 |
-| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Stock: Phase 9. Payment: Phase 10 |
+| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Payment: Phase 10 |
 | P14 | POS | 8 | `/admin/pos/`; till | Q20 Q22 | In progress | [Phase 8](reports/PHASE-08.md) | Simulated payments. Not a fiscal device. Discounts: Phase 10 |
 | P15 | KDS | 8 | `/admin/kitchen/`; kitchen | Q21 | In progress | [Phase 8](reports/PHASE-08.md) | Asks every five seconds, no push |
-| P16 | Inventory | 9 | `/admin/inventory/`; inventory | Q23 Q24 Q25 | Planned | - | Needs real Postgres |
-| P17 | Suppliers | 9 | `/admin/suppliers/` | Q26 | Planned | - | No vendor integration |
+| P16 | Inventory | 9 | `/admin/inventory/`; inventory | Q23 Q24 Q25 | In progress | [Phase 9](reports/PHASE-09.md) | Choices take no stock of their own |
+| P17 | Suppliers | 9 | `/admin/suppliers/` | Q26 | In progress | [Phase 9](reports/PHASE-09.md) | A record only, no vendor integration |
 | P18 | Deposits | 10 | `/reservations/`, `/admin/payments/`; finance-demo | Q11 Q29 | Planned | - | Simulator only |
 | P19 | Gift vouchers | 10 | `/admin/vouchers/`, `/account/` | Q27 | Planned | - | No real value |
 | P20 | Promotions | 10 | `/admin/promotions/` | Q28 | Planned | - | No stacking |
@@ -58,10 +58,10 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | Q20 | POS order | 8 | Local pass | [Phase 8](reports/PHASE-08.md) |
 | Q21 | Kitchen display | 8 | Local pass | [Phase 8](reports/PHASE-08.md) |
 | Q22 | Split tender | 8, 10 | Local pass for splitting; vouchers in Phase 10 | [Phase 8](reports/PHASE-08.md) |
-| Q23 | Inventory ledger | 9 | Planned | - |
-| Q24 | Concurrent stock | 9 | Planned | - |
-| Q25 | Cancel, void, waste | 9 | Planned | - |
-| Q26 | Suppliers and receiving | 9 | Planned | - |
+| Q23 | Inventory ledger | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
+| Q24 | Concurrent stock | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
+| Q25 | Cancel, void, waste | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
+| Q26 | Suppliers and receiving | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
 | Q27 | Voucher redemption | 10 | Planned | - |
 | Q28 | Promotions | 10 | Planned | - |
 | Q29 | Sandbox payments | 10 | Planned | - |
