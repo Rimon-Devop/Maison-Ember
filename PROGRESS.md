@@ -36,4 +36,4 @@ Asset register: A21 and A22 made, awaiting approval; 18 photographs reviewed, ri
 | 26 Dec 2026 | 11 | P21, P22, P26 in progress | 83 unit, 424 browser, 267 database, 60 connected | Image rights, Dutch reviewer | Phase 12 |
 | 26 Dec 2026 | 12 | P23 in progress | 87 unit, 432 browser, 277 database, 62 connected | Image rights, Dutch reviewer | Phase 13 |
 | 26 Dec 2026 | 13 | P24, P27 local pass | 90 unit, 485 browser, 283 database, 63 connected, 944 in other browsers | Image rights, Dutch reviewer | Phase 14 |
-| 26 Dec 2026 | 14 | P25 in progress | 90 unit, 496 browser, 283 database, 63 connected | Image rights, Pages setting | Publish, then check the address |
+| 26 Dec 2026 | 14 | P25 in progress | 90 unit, 497 browser, 284 database, 63 connected | Image rights, Pages setting | Publish, then check the address |

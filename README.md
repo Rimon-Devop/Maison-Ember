@@ -20,7 +20,7 @@ Maison Ember is a fictional restaurant. No real booking, order or payment is pos
 ![Reports for one restaurant](docs/evidence/phase-12/reports-1440.png)
 
 ## State
-**It works and is tested on a local database. Nothing is hosted yet.** Tests on 26 December 2026: 90 unit, over 480 browser, 283 database and 63 connected. See [Phase 13](docs/reports/PHASE-13.md), the [security review](docs/SECURITY-REVIEW.md) and the [requirements](docs/TRACEABILITY.md).
+**It works and is tested on a local database. Nothing is hosted yet.** Tests on 26 December 2026: 90 unit, over 480 browser, 284 database and 63 connected. See [Phase 13](docs/reports/PHASE-13.md), the [security review](docs/SECURITY-REVIEW.md) and the [requirements](docs/TRACEABILITY.md).
 
 Photographs are not in this repository, because their public use is not confirmed. Their places say so.
 

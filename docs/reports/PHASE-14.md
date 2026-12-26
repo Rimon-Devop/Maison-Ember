@@ -14,11 +14,20 @@ Goal: publish the site and hand the project over.
 ## Tests
 | Check | Command | Result |
 |---|---|---|
-| Format, lint, types, unit, build, browser | `npm run check` | Exit 0: 90 unit, 496 browser |
+| Format, lint, types, unit, build, browser | `npm run check` | Exit 0: 90 unit, 497 browser |
 | The exact build to publish: photographs, no backend, public address | `npm run build`, then `npm run test:e2e` | 496 passed |
-| Real database | `npm run test:db` | 283 passed |
+| Real database | `npm run test:db` | 284 passed |
 | Connected site in a browser | `npm run test:e2e:backend` | 63 passed |
 | Known vulnerabilities | `npm audit` | 0 |
+
+### Found late and fixed
+| Problem | Fix |
+|---|---|
+| A guest who chose a restaurant on the home page before its scripts had loaded was switched back to London. A test in Safari's engine failed because of it, in two of four runs | The choice is kept. A new test slows the scripts down to prove it |
+| Opening a demo took longer with each open demo: from 1.0 to over 2 seconds after a dozen. Each stock change looked at the dishes of all restaurants | Only the dishes concerned are looked at. It takes 0.7 seconds, also with 28 open demos. A new test counts the work |
+| CI could not start the database once, because the runner had used its port | The ports are reserved |
+
+The run with photographs came before the first fix, so it counts 496.
 
 The films were checked picture by picture. They were not played inside a browser, because the test browser here cannot play this video format.
 
