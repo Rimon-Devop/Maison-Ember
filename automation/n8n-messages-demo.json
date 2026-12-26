@@ -1,0 +1,155 @@
+{
+  "id": "maisonEmberDemo1",
+  "name": "Maison Ember messages, demonstration",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "content": "This workflow uses invented sample data. It does not read the site's database and sends nothing. The database job is the only sender of the real site.",
+        "height": 140,
+        "width": 520
+      },
+      "id": "n0",
+      "name": "Read first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -200]
+    },
+    {
+      "parameters": {},
+      "id": "n1",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Invented visits. The version tells if the booking changed after the message was planned.\nconst samples = [\n  { key: \"R1:confirmed:1\", topic: \"booking.confirmed\", language: \"en\", plannedFor: 1, booking: { version: 1, status: \"confirmed\", reference: \"DEMO0001\", place: \"Ember House\", when: \"Friday 8 January, 19:00\" } },\n  { key: \"R1:reminder:1\", topic: \"booking.reminder\", language: \"en\", plannedFor: 1, booking: { version: 1, status: \"confirmed\", reference: \"DEMO0001\", place: \"Ember House\", when: \"Friday 8 January, 19:00\" } },\n  { key: \"R2:reminder:1\", topic: \"booking.reminder\", language: \"nl\", plannedFor: 1, booking: { version: 1, status: \"confirmed\", reference: \"DEMO0002\", place: \"Canal Ember\", when: \"vrijdag 8 januari om 18:30\" } },\n  { key: \"R3:reminder:1\", topic: \"booking.reminder\", language: \"en\", plannedFor: 1, booking: { version: 2, status: \"cancelled\", reference: \"DEMO0003\", place: \"Atelier Ember\", when: \"Friday 8 January, 20:00\" } },\n  { key: \"R4:reminder:1\", topic: \"booking.reminder\", language: \"en\", plannedFor: 1, booking: { version: 2, status: \"confirmed\", reference: \"DEMO0004\", place: \"Atelier Ember\", when: \"Saturday 9 January, 20:00\" } },\n  { key: \"R1:reminder:1\", topic: \"booking.reminder\", language: \"en\", plannedFor: 1, booking: { version: 1, status: \"confirmed\", reference: \"DEMO0001\", place: \"Ember House\", when: \"Friday 8 January, 19:00\" } },\n];\nreturn samples.map((json) => ({ json: { ...json, to: \"guest@example.invalid\" } }));"
+      },
+      "id": "n2",
+      "name": "Sample events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The same event twice, a cancelled booking and a changed one get no message.\nconst seen = new Set();\nreturn $input.all().map(({ json }) => {\n  const reason = seen.has(json.key)\n    ? \"This message was already handled.\"\n    : json.booking.status === \"cancelled\"\n      ? \"The booking is cancelled.\"\n      : json.booking.version !== json.plannedFor\n        ? \"The booking has changed.\"\n        : null;\n  seen.add(json.key);\n  return { json: { ...json, reason } };\n});"
+      },
+      "id": "n3",
+      "name": "Check again",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.reason === null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n4",
+      "name": "Still needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const TEXT = {\n  en: {\n    \"booking.confirmed\": [\"Your table at {place} is confirmed\", \"We expect you {when}. Reference {reference}.\"],\n    \"booking.reminder\": [\"Tomorrow at {place}\", \"We expect you {when}. Reference {reference}.\"],\n  },\n  nl: {\n    \"booking.confirmed\": [\"Uw tafel bij {place} is bevestigd\", \"We verwachten u {when}. Nummer {reference}.\"],\n    \"booking.reminder\": [\"Morgen bij {place}\", \"We verwachten u {when}. Nummer {reference}.\"],\n  },\n};\nreturn $input.all().map(({ json }) => {\n  const [subject, body] = TEXT[json.language][json.topic].map((text) =>\n    text.replace(/\\{(\\w+)\\}/g, (_, name) => json.booking[name]),\n  );\n  return { json: { key: json.key, status: \"captured\", to: json.to, subject, body } };\n});"
+      },
+      "id": "n5",
+      "name": "Write and keep",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, -100]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json }) => ({\n  json: { key: json.key, status: \"skipped\", reason: json.reason },\n}));"
+      },
+      "id": "n6",
+      "name": "Not needed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 100]
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Sample events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample events": {
+      "main": [
+        [
+          {
+            "node": "Check again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check again": {
+      "main": [
+        [
+          {
+            "node": "Still needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still needed?": {
+      "main": [
+        [
+          {
+            "node": "Write and keep",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
