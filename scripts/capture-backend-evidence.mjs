@@ -1,5 +1,5 @@
 // Screenshots of the connected account and staff pages. Needs the local backend, freshly reset, and
-// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till|stock|money>
+// the build made by scripts/test-backend-ui.mjs. Usage: node scripts/capture-backend-evidence.mjs <folder> <accounts|content|bookings|orders|till|stock|money|messages>
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,9 @@ import { chromium } from "@playwright/test";
 const [folder, group] = process.argv.slice(2);
 if (
   !folder ||
-  !["accounts", "content", "bookings", "orders", "till", "stock", "money"].includes(group)
+  !["accounts", "content", "bookings", "orders", "till", "stock", "money", "messages"].includes(
+    group,
+  )
 )
   throw new Error("Pass a folder and a group");
 mkdirSync(folder, { recursive: true });
@@ -41,6 +43,7 @@ try {
   if (group === "till") await till(page, capture);
   if (group === "stock") await stock(page, capture);
   if (group === "money") await money(page, capture);
+  if (group === "messages") await messages(page, capture);
 } finally {
   await browser?.close();
   server.kill();
@@ -410,4 +413,43 @@ async function money(page, capture) {
   await page.getByRole("button", { name: "Use it" }).click();
   await page.getByText("Nothing is left to pay online.").waitFor();
   await capture("order-paid");
+}
+
+/** The pages in Dutch, a Dutch booking, and what staff see of the message about it. */
+async function messages(page, capture) {
+  await startDemo(page);
+  await page.getByRole("link", { name: "Book a table as a guest" }).click();
+  await page.getByText("This books in your private demo.").waitFor();
+  const booking = page.url();
+  await page.goto(`${origin}/`);
+  if (!(await page.getByRole("button", { name: "Nederlands" }).isVisible())) {
+    await page.getByRole("button", { name: "Open navigation" }).click();
+  }
+  await page.getByRole("button", { name: "Nederlands" }).click();
+  await page.getByRole("heading", { name: "Waar vuur en finesse elkaar vinden." }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Waar vuur en finesse elkaar vinden." }).waitFor();
+  await capture("nl-home");
+  await page.goto(`${origin}/menu/`);
+  await page.getByRole("heading", { name: "Van het vuur", exact: true }).waitFor();
+  await capture("nl-menu");
+  await page.goto(`${booking}&guests=2&date=${openDate()}`);
+  await page.getByRole("radio", { name: "18:00" }).check();
+  await capture("nl-booking-times");
+  await page.getByRole("button", { name: "Verder met 18:00" }).click();
+  await page.getByLabel("Naam", { exact: true }).fill("Ines Moreau");
+  await page.getByLabel("E-mailadres").fill("ines.moreau@example.invalid");
+  await page.getByLabel(/^Deze gegevens zijn verzonnen/).check();
+  await page.getByRole("button", { name: "Reservering controleren" }).click();
+  await page.getByRole("button", { name: "Deze tafel reserveren" }).click();
+  await page.getByRole("heading", { name: "Uw tafel is gereserveerd" }).waitFor();
+  await capture("nl-booked");
+  // The job runs every minute.
+  await page.goto(`${origin}/admin/notifications/`);
+  const dutch = page.getByText(/^Uw tafel bij .* is bevestigd$/);
+  await dutch.first().waitFor({ timeout: 90_000 });
+  await capture("messages");
+  await page.getByRole("button", { name: "Booking confirmation" }).first().click();
+  await page.getByText("In Dutch, a draft translation.").waitFor();
+  await capture("messages-dutch");
 }
