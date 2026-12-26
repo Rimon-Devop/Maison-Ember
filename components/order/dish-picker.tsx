@@ -161,13 +161,15 @@ function Dish({
   );
 }
 
-function Choices({
+export function Choices({
   dish,
   menu,
   onAdd,
+  submit = "Add to your order",
 }: {
   dish: MenuItem;
   menu: OrderMenu;
+  submit?: string;
   onAdd: (options: string[], quantity: number, note: string) => void;
 }) {
   const [missing, setMissing] = useState<Record<string, string>>({});
@@ -245,7 +247,7 @@ function Choices({
         </div>
       </div>
       <button type="submit" className="button-ember justify-self-start">
-        Add to your order
+        {submit}
       </button>
     </form>
   );

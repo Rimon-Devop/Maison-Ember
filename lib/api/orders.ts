@@ -21,7 +21,7 @@ export const ORDER_STATUS = [
 export type OrderStatus = (typeof ORDER_STATUS)[number];
 const Currency = z.enum(["GBP", "EUR"]);
 
-const OrderMenu = z.object({
+export const OrderMenu = z.object({
   id: z.uuid(),
   slug: z.string(),
   city: z.string(),
@@ -35,7 +35,7 @@ const OrderMenu = z.object({
   soldOut: z.array(z.string()),
 });
 const Picked = z.object({ choice: z.string(), name: z.string(), price: z.int() });
-const Quote = z.object({
+export const Quote = z.object({
   currency: Currency,
   problems: z.array(
     z.object({
@@ -110,7 +110,7 @@ const PickupTimes = z.object({
   reason: z.nullable(z.enum(["no_orders", "closed_that_day", "too_late", "full"])),
 });
 
-const toLines = (lines: readonly OrderLine[]) =>
+export const toLines = (lines: readonly OrderLine[]) =>
   lines.map(({ itemId, options, quantity, note }) => ({
     itemId,
     options,
