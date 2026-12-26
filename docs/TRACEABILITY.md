@@ -17,14 +17,14 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | P10 | Auth | 3-4 | `/account/*`, `/auth/callback/`, `/admin/access/`; auth | Q15 Q16 Q17 | In progress | [Phase 3](reports/PHASE-03.md) | Hosted signup email needs mail provider |
 | P11 | Central admin | 4-5 | `/admin/*`; dashboard | Q04 Q15 Q16 | In progress | [Phase 4](reports/PHASE-04.md), [Phase 5](reports/PHASE-05.md) | Core only; other modules follow |
 | P12 | Guest portal | 7 | `/account/`; guest | Q17 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Email accounts tested locally only. Vouchers: Phase 10 |
-| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | In progress | [Phase 7](reports/PHASE-07.md) | Payment: Phase 10 |
-| P14 | POS | 8 | `/admin/pos/`; till | Q20 Q22 | In progress | [Phase 8](reports/PHASE-08.md) | Simulated payments. Not a fiscal device. Discounts: Phase 10 |
+| P13 | Online ordering | 7 | `/order/`, `/order/status/`; orders | Q18 Q19 | In progress | [Phase 7](reports/PHASE-07.md), [10](reports/PHASE-10.md) | Payment is simulated |
+| P14 | POS | 8 | `/admin/pos/`; till | Q20 Q22 | In progress | [Phase 8](reports/PHASE-08.md) | Simulated payments. Not a fiscal device. Discounts: [Phase 10](reports/PHASE-10.md) |
 | P15 | KDS | 8 | `/admin/kitchen/`; kitchen | Q21 | In progress | [Phase 8](reports/PHASE-08.md) | Asks every five seconds, no push |
 | P16 | Inventory | 9 | `/admin/inventory/`; inventory | Q23 Q24 Q25 | In progress | [Phase 9](reports/PHASE-09.md) | Choices take no stock of their own |
 | P17 | Suppliers | 9 | `/admin/suppliers/` | Q26 | In progress | [Phase 9](reports/PHASE-09.md) | A record only, no vendor integration |
-| P18 | Deposits | 10 | `/reservations/`, `/admin/payments/`; finance-demo | Q11 Q29 | Planned | - | Simulator only |
-| P19 | Gift vouchers | 10 | `/admin/vouchers/`, `/account/` | Q27 | Planned | - | No real value |
-| P20 | Promotions | 10 | `/admin/promotions/` | Q28 | Planned | - | No stacking |
+| P18 | Deposits | 10 | `/reservations/`, `/admin/payments/`; payments | Q11 Q29 | In progress | [Phase 10](reports/PHASE-10.md) | Simulator only |
+| P19 | Gift vouchers | 10 | `/admin/offers/`, `/account/` | Q27 | In progress | [Phase 10](reports/PHASE-10.md) | No real value |
+| P20 | Promotions | 10 | `/admin/offers/`, `/order/` | Q28 | In progress | [Phase 10](reports/PHASE-10.md) | No stacking |
 | P21 | Notifications | 11 | `/admin/notifications/`; worker | Q30 | Planned | - | Capture only |
 | P22 | Multilingual | 11 | all public and guest routes; locale | Q31 | Planned | - | Dutch is an unreviewed draft |
 | P23 | Analytics | 12 | `/admin/analytics/`; reports | Q32 | Planned | - | Currencies kept separate |
@@ -46,7 +46,7 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | Q08 | Allocation, group, block race | 6 | Local pass | [Phase 6](reports/PHASE-06.md) |
 | Q09 | Cancel and reschedule | 6 | Local pass | [Phase 6](reports/PHASE-06.md) |
 | Q10 | Timezones and DST | 6 | Local pass | [Phase 6](reports/PHASE-06.md) |
-| Q11 | Deposit hold | 10 | Planned | - |
+| Q11 | Deposit hold | 10 | Local pass | [Phase 10](reports/PHASE-10.md) |
 | Q12 | Waitlist | 6 | Local pass | [Phase 6](reports/PHASE-06.md) |
 | Q13 | Events and contact | 6 | Local pass | [Phase 6](reports/PHASE-06.md) |
 | Q14 | Menu CMS | 5 | Local pass | [Phase 5](reports/PHASE-05.md) |
@@ -57,14 +57,14 @@ Updated: 26 Dec 2026, Phase 8. **No feature is complete.** Phases 1 to 8 work on
 | Q19 | Online order | 7 | Local pass | [Phase 7](reports/PHASE-07.md) |
 | Q20 | POS order | 8 | Local pass | [Phase 8](reports/PHASE-08.md) |
 | Q21 | Kitchen display | 8 | Local pass | [Phase 8](reports/PHASE-08.md) |
-| Q22 | Split tender | 8, 10 | Local pass for splitting; vouchers in Phase 10 | [Phase 8](reports/PHASE-08.md) |
+| Q22 | Split tender | 8, 10 | Local pass | [Phase 8](reports/PHASE-08.md), [10](reports/PHASE-10.md) |
 | Q23 | Inventory ledger | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
 | Q24 | Concurrent stock | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
 | Q25 | Cancel, void, waste | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
 | Q26 | Suppliers and receiving | 9 | Local pass | [Phase 9](reports/PHASE-09.md) |
-| Q27 | Voucher redemption | 10 | Planned | - |
-| Q28 | Promotions | 10 | Planned | - |
-| Q29 | Sandbox payments | 10 | Planned | - |
+| Q27 | Voucher redemption | 10 | Local pass | [Phase 10](reports/PHASE-10.md) |
+| Q28 | Promotions | 10 | Local pass | [Phase 10](reports/PHASE-10.md) |
+| Q29 | Sandbox payments | 10 | Local pass with the simulator; no provider account | [Phase 10](reports/PHASE-10.md) |
 | Q30 | Notifications | 11 | Planned | - |
 | Q31 | Language | 11 | Planned | - |
 | Q32 | Analytics | 12 | Planned | - |

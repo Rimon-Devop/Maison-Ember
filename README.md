@@ -4,7 +4,7 @@
 This is the approved expanded product scope and implementation instruction kit, NOT a working website, not deployed software, and not a claim of a security audit. It supersedes the original smaller Maison Ember concept where they conflict. Preserve the original requirements, including n8n as an optional workflow demonstration, and add all approved platform modules.
 
 ## Local development
-The public site, table bookings, waitlist, inquiries, pickup and table orders, guest accounts, till, kitchen tickets, stock, recipes, purchases, restaurant administration, floor, menus, website content, staff permissions and private demos work locally. Payments at the till are simulated, and nothing is deployed. Requires Node 22.13 or newer (`.nvmrc` pins 24).
+The public site, table bookings, waitlist, inquiries, pickup and table orders, guest accounts, till, kitchen tickets, stock, recipes, purchases, deposits, vouchers, offers, restaurant administration, floor, menus, website content, staff permissions and private demos work locally. All payments are simulated, and nothing is deployed. Requires Node 22.13 or newer (`.nvmrc` pins 24).
 
 ```bash
 npm ci
