@@ -262,6 +262,16 @@ export type Database = {
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       dismiss_ticket: { Args: { p_order_id: string }; Returns: undefined };
       end_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
+      export_report: {
+        Args: {
+          p_currency?: string;
+          p_from: string;
+          p_location_id?: string;
+          p_table: string;
+          p_to: string;
+        };
+        Returns: string;
+      };
       find_new_times: {
         Args: { p_date: string; p_guests: number; p_token: string };
         Returns: Json;
@@ -336,6 +346,10 @@ export type Database = {
         }[];
       };
       get_purchases: { Args: { p_location_id: string }; Returns: Json };
+      get_report: {
+        Args: { p_currency?: string; p_from: string; p_location_id?: string; p_to: string };
+        Returns: Json;
+      };
       get_reservation: { Args: { p_reservation_id: string }; Returns: Json };
       get_stock: { Args: { p_location_id: string }; Returns: Json };
       get_till: { Args: { p_location_id: string }; Returns: Json };
