@@ -336,6 +336,20 @@ describe("orders and stock", () => {
     expect((await stock()).dishes.find((row: any) => row.code === "A01").portions).toBe(10);
   });
 
+  test("a change to one ingredient looks only at the dishes that use it", async () => {
+    const leek = await item(350);
+    await recipe(dishes.plain, [entry(leek, 100)]);
+    // Counted by the database. Once it was every dish of every restaurant.
+    await db.query("set track_functions = 'all'");
+    await db.query("begin");
+    await db.query("select private.move_stock($1, 'waste', -10, 'Spilled')", [leek]);
+    const { rows } = await db.query(
+      "select calls::int from pg_stat_xact_user_functions where funcname = 'portions_left'",
+    );
+    await db.query("rollback");
+    expect(rows).toEqual([{ calls: 1 }]);
+  });
+
   test("recipes refuse unknown, repeated, foreign and empty amounts, and old versions", async () => {
     const id = await item(5);
     const { rows } = await db.query(
