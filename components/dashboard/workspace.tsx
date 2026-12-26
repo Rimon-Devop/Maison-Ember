@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
+import { StaffLanguage } from "@/components/shared/language";
 import { ErrorNote, useAction } from "@/components/shared/use-action";
 import { BACKEND_READY } from "@/lib/api/client";
 import { toApiError } from "@/lib/api/errors";
@@ -85,6 +86,7 @@ function Frame({
     <div
       className={`surface-staff min-h-svh ${nav ? "lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]" : ""}`}
     >
+      <StaffLanguage />
       <a
         href="#main"
         className="sr-only z-30 bg-white px-4 py-3 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
@@ -146,6 +148,7 @@ function Navigation({ branch }: { branch: Branch }) {
     ["/admin/inventory/", "Stock", can(branch, "stock_reports.read")],
     ["/admin/suppliers/", "Suppliers", can(branch, "stock.write")],
     ["/admin/events/", "Inquiries", can(branch, "events.write")],
+    ["/admin/notifications/", "Messages to guests", can(branch, "guest_contact.read")],
     ["/admin/locations/", "All restaurants", branch.role === "owner"],
     ["/admin/settings/", "Restaurant settings", true],
     ["/admin/ordering/", "Ordering", can(branch, "branch.write")],

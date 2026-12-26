@@ -129,6 +129,8 @@ function sentence(event: AuditEvent, names: Map<string, string>): string {
       return `Voucher ending in ${event.summary.code} works again`;
     case "payment.refunded":
       return "Online payment given back";
+    case "message.retried":
+      return "Message to a guest tried again";
     case "location.deposit_changed":
       return "Deposit rule changed";
     default:

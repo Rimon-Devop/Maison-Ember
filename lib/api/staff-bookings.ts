@@ -1,6 +1,7 @@
 import * as z from "zod/mini";
 import { RESERVATION_STATUS, type ReservationStatus, Times } from "./bookings";
 import { call, Nothing } from "./call";
+import { MessageStatus } from "./notifications";
 
 /** Bookings, floor, waitlist, inquiries and messages for staff. */
 
@@ -49,7 +50,9 @@ const Detail = z.extend(Summary, {
       actor: z.string(),
     }),
   ),
-  messages: z.array(z.object({ id: z.int(), topic: z.string(), dueAt: z.string() })),
+  messages: z.array(
+    z.object({ id: z.int(), topic: z.string(), dueAt: z.string(), status: MessageStatus }),
+  ),
 });
 const Table = z.object({
   id: z.uuid(),

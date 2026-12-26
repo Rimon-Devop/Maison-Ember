@@ -16,16 +16,8 @@ import { BookingForm } from "./booking-form";
 import { SOURCE_NAMES, STATUS_NAMES, tableNames } from "./booking-words";
 import { CONTROL, describe, Field, QuietButton } from "./controls";
 import { Drawer } from "./drawer";
+import { MESSAGE_STATUS_NAMES, MESSAGE_TOPICS } from "./message-words";
 import { can, useWorkspace } from "./workspace";
-
-const TOPICS: Record<string, string> = {
-  "booking.confirmed": "Confirmation",
-  "booking.requested": "Request received",
-  "booking.changed": "Change notice",
-  "booking.cancelled": "Cancellation notice",
-  "booking.reminder": "Reminder",
-  "booking.expired": "Request expired",
-};
 
 export function ContactLines({ contact }: { contact: GuestContact }) {
   if (contact.erased) return <p>Contact details erased after the visit.</p>;
@@ -266,12 +258,16 @@ function Detail({ booking }: { booking: BookingDetail }) {
         <h3 id="messages-title" className="font-semibold">
           Messages
         </h3>
-        <p className="text-stone">Prepared only. This site sends no email or text messages.</p>
+        <p className="text-stone">
+          Written and kept only. This site sends no email or text messages.
+        </p>
         <ul>
           {booking.messages.map((message) => (
             <li key={message.id} className="border-b border-hairline py-2 last:border-0">
-              {TOPICS[message.topic] ?? message.topic}
-              <span className="block text-stone">Planned for {stamp(message.dueAt)}</span>
+              {MESSAGE_TOPICS[message.topic] ?? message.topic}
+              <span className="block text-stone">
+                {MESSAGE_STATUS_NAMES[message.status]}, {stamp(message.dueAt)}
+              </span>
             </li>
           ))}
         </ul>

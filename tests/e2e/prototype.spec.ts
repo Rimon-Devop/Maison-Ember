@@ -44,6 +44,7 @@ const ROUTES = [
   "admin/pos/",
   "admin/kitchen/",
   "admin/payments/",
+  "admin/notifications/",
   "admin/offers/",
   "admin/inventory/",
   "admin/suppliers/",
