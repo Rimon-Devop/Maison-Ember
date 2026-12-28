@@ -378,7 +378,7 @@ function RestaurantLink({ place, current }: { place: PublicLocation; current: bo
       scroll={false}
       onClick={() => rememberRestaurant(place.slug)}
       aria-current={current ? "true" : undefined}
-      className="block py-1 font-display text-3xl font-medium opacity-80 hover:opacity-100 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 aria-[current]:opacity-100"
+      className="block py-1 text-2xl font-medium tracking-tight opacity-80 hover:opacity-100 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 aria-[current]:opacity-100"
     >
       {t(place.city)}
       {!current && count > 0 && (

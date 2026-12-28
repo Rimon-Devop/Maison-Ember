@@ -103,7 +103,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 href={link.href}
                 aria-current={current(link.href)}
                 onClick={() => setOpen(false)}
-                className="block py-2.5 font-display text-3xl font-medium"
+                className="block py-2.5 text-2xl font-medium tracking-tight"
               >
                 {t(link.label)}
               </Link>

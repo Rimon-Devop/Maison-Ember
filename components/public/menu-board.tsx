@@ -77,7 +77,7 @@ export function Restaurants({
               href={address(item.slug)}
               scroll={false}
               aria-current={item.slug === slug ? "true" : undefined}
-              className="block py-1 font-display text-3xl font-medium opacity-80 hover:opacity-100 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 aria-[current]:opacity-100"
+              className="block py-1 text-2xl font-medium tracking-tight opacity-80 hover:opacity-100 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 aria-[current]:opacity-100"
             >
               {t(item.city)}
             </Link>
