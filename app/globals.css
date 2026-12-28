@@ -23,7 +23,6 @@
   --color-current: currentColor;
 
   --font-*: initial;
-  --font-display: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
 
   --radius-control: 3px;
