@@ -1,34 +1,34 @@
 WEBVTT
 
-00:00:01.001 --> 00:00:09.415
+00:00:01.005 --> 00:00:08.938
 The software for the staff. A visitor can start a private demo with invented data.
 
-00:00:09.415 --> 00:00:14.795
+00:00:08.938 --> 00:00:14.302
 Bookings for the week. Two guests can never get the same table.
 
-00:00:14.795 --> 00:00:19.978
+00:00:14.302 --> 00:00:19.484
 The floor shows which table is taken, and when.
 
-00:00:19.978 --> 00:00:31.060
+00:00:19.484 --> 00:00:30.599
 A server opens a table at the till and enters the dishes.
 
-00:00:31.060 --> 00:00:41.160
+00:00:30.599 --> 00:00:40.714
 The kitchen sees the ticket, cooks and calls it ready.
 
-00:00:41.160 --> 00:00:50.927
+00:00:40.714 --> 00:00:50.464
 The cashier splits or takes the payment. It is simulated: no money moves.
 
-00:00:50.927 --> 00:00:57.826
+00:00:50.464 --> 00:00:57.363
 Cooking used up ingredients. The stock is a list of movements that nobody can rewrite.
 
-00:00:57.826 --> 00:01:05.545
+00:00:57.363 --> 00:01:05.135
 Reports are counted from the same bookings, orders and payments.
 
-00:01:05.545 --> 00:01:10.832
+00:01:05.135 --> 00:01:10.450
 Every role sees only its own work. As a cook, the reports and guests are gone.
 
-00:01:10.832 --> 00:01:13.835
+00:01:10.450 --> 00:01:13.453
 The database refuses too, not only the page.
 
-00:01:13.835 --> 00:01:16.339
+00:01:13.453 --> 00:01:15.956
 Independent concept by Sikder Creative Agency.
