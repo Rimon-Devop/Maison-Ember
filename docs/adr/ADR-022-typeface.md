@@ -15,3 +15,5 @@ Six choices were compared on the real home page and menu: Source Serif, Newsread
 - Large type is set closer: from -0.012em for dish names to -0.035em for the opening line.
 - Headings are smaller than before, because these letters look larger at the same size.
 - The wordmark keeps its serif letters. It is a drawing, not text.
+
+Screenshots: [docs/evidence/typeface](../evidence/typeface).

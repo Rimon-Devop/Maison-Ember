@@ -3,7 +3,7 @@
 
 Maison Ember is a fictional restaurant. No real booking, order or payment is possible, and no message is sent.
 
-![The home page](docs/evidence/phase-14/home-1440.png)
+![The home page](docs/evidence/typeface/home-1440.png)
 
 - **Live site: https://rimon-devop.github.io/Maison-Ember/** It has no backend, so forms are switched off and say so
 - [Case study](docs/CASE-STUDY.md): the problem, the hard parts, the tests and the limits
@@ -55,7 +55,7 @@ For bookings, the staff area and demos you also need Docker. The [runbook](docs/
 | `tests`, `scripts` | Tests, backup rehearsal, speed, screenshots, films |
 | `automation` | An optional n8n example |
 | `assets` | Wordmark, fonts and the register of image rights |
-| `docs` | Requirements, 21 decisions, contracts, reports and evidence |
+| `docs` | Requirements, 22 decisions, contracts, reports and evidence |
 
 The requirements in `docs/01` to `docs/11`, `CLAUDE.md` and `START_PROMPT.md` guided the work with a coding agent.
 

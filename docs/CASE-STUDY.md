@@ -22,7 +22,7 @@ A restaurant group with three locations often works with separate tools for its 
 **Everybody sees only their own work.** A cook cannot open the guest list, not even by calling the database directly. Rights are checked on each request, so a removed employee loses access at once.
 
 ## How it is made
-Next.js and TypeScript for the pages, built as plain files. PostgreSQL on Supabase for data, rules and access. Decisions are written down in 21 short records in [docs/adr](adr).
+Next.js and TypeScript for the pages, built as plain files. PostgreSQL on Supabase for data, rules and access. Decisions are written down in 22 short records in [docs/adr](adr).
 
 ## Tested
 On 26 December 2026, locally and in GitHub Actions: 90 unit tests, over 480 browser tests, 284 database tests and 63 tests of the connected site. The public pages also ran in Firefox and in Safari's engine. Main content appeared in 0.7 to 2.1 seconds on a simulated slow phone. Details: [Phase 13](reports/PHASE-13.md) and the [security review](SECURITY-REVIEW.md).
