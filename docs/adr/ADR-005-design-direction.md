@@ -20,6 +20,8 @@ Locations are set as large city names, with the photograph following the selecte
 Light, dense and plain. "Tonight" opens on a table timeline drawn from the same occupancy records that prevent double booking, including turnover and blocks. Floor plan and list are equal alternatives. Status always has text or pattern as well as colour. Phones get an arrivals list.
 
 ## Type
+**Replaced on 28 Dec 2026 by [ADR-022](ADR-022-typeface.md).** The first choice was:
+
 Cormorant Garamond for display at 25px and above, weight 500–600, because its thin strokes weaken at small sizes. Manrope for everything else, 16px minimum on public pages. Both are under the SIL Open Font License 1.1 (licence files checked in the Google Fonts repository). Phase 1 self-hosts subset WOFF2 files with licences.
 
 ## Contrast, calculated with the WCAG formula
