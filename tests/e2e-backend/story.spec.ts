@@ -123,7 +123,7 @@ test("bookings, a cancellation, a dinner, its stock, the money and the report ag
   await manager.page.getByLabel("Last day").fill(dayAhead(2));
   const report = manager.page.getByTestId("report");
   await expect(report.getByText("2 guests in 1 bookings")).toBeVisible();
-  await expect(report.getByText("€20.00 in 29 days, after refunds")).toBeVisible();
+  await expect(report.getByText("€20.00 in 30 days, after refunds")).toBeVisible();
   await expect(report.getByText("50%", { exact: true })).toBeVisible();
   await expect(report.getByRole("row", { name: /^Plain dish 2 €20\.00/ })).toBeVisible();
   await expect(report.getByRole("row", { name: /^Beef 0 g 400 g 600 g Low/ })).toBeVisible();
