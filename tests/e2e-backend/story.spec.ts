@@ -25,12 +25,13 @@ async function work(browser: Browser, role: Role, slug: string, section: string)
   await open(page, section);
   return { page, errors };
 }
+// In two days, because a guest can cancel online only until 24 hours before.
 async function book(page: Page, slug: string, name: string) {
   const address = newAddress();
   await page.route("**/rest/v1/rpc/*", (route) =>
     route.continue({ headers: { ...route.request().headers(), ...fromAddress(address) } }),
   );
-  await page.goto(`reservations/?location=${slug}&guests=2&date=${dayAhead(1)}`);
+  await page.goto(`reservations/?location=${slug}&guests=2&date=${dayAhead(2)}`);
   await page.getByRole("radio", { name: "19:00" }).check();
   await page.getByRole("button", { name: "Continue with 19:00" }).click();
   await page.getByLabel("Name", { exact: true }).fill(name);
@@ -78,7 +79,7 @@ test("bookings, a cancellation, a dinner, its stock, the money and the report ag
   await other.getByRole("button", { name: "Yes, cancel my booking" }).click();
   await expect(other.getByRole("heading", { name: "Your booking is cancelled" })).toBeVisible();
   const host = await work(browser, "host", place.slug, "Reservations");
-  await host.page.getByLabel("Date", { exact: true }).fill(dayAhead(1));
+  await host.page.getByLabel("Date", { exact: true }).fill(dayAhead(2));
   await expect(
     host.page
       .getByRole("region", { name: "Bookings", exact: true })
@@ -119,7 +120,7 @@ test("bookings, a cancellation, a dinner, its stock, the money and the report ag
   ).toBeVisible();
   await open(manager.page, "Reports");
   await manager.page.getByLabel("Period", { exact: true }).selectOption("own");
-  await manager.page.getByLabel("Last day").fill(dayAhead(1));
+  await manager.page.getByLabel("Last day").fill(dayAhead(2));
   const report = manager.page.getByTestId("report");
   await expect(report.getByText("2 guests in 1 bookings")).toBeVisible();
   await expect(report.getByText("€20.00 in 29 days, after refunds")).toBeVisible();
