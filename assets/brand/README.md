@@ -5,4 +5,4 @@ Original to this project (asset A21). The letters are outlines of Cormorant Gara
 - `components/brand/wordmark-path.ts`: the same outlines used by the interface
 - `app/icon.svg`: browser icon
 
-The font is under the SIL Open Font License 1.1; see `assets/fonts/`.
+The site itself uses Hanken Grotesk since 28 December 2026. The wordmark keeps its own letters, as a signature. The source font is under the SIL Open Font License 1.1; its licence stays in `assets/fonts/`.
