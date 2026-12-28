@@ -30,7 +30,7 @@ These are copy-ready shot briefs usable by a licensed stock search or photograph
 | A19 | mobile-menu-preview.webp | Optional menu hero 4:5 | Text-free photograph of plate and linen in same visual direction, plenty of breathing space, not PDF screenshot. |
 | A20 | hearth-loop.mp4 | Optional hero, ~6–10 sec | Subtle authentic ember/kitchen/interior footage, stable camera, no jump or fake animation, muted, optimized and static A01/A02 fallback. No use without approved rights. |
 | A21 | wordmark.svg / favicon | Local brand asset | Original typographic Maison Ember wordmark, simple letterforms and tasteful custom spacing, charcoal/ivory variants. Hand create from licensed font or original outlines, minimal emblem only if justified. |
-| A22 | display/UI fonts WOFF2 | Self-host typography | Prefer licensed OFL Cormorant Garamond + Manrope (or approved alternative), record source and keep license files. Limit weights. |
+| A22 | display/UI fonts WOFF2 | Self-host typography | Hanken Grotesk (OFL), chosen at the owner's request on 28 Dec 2026; record source and keep license files. Limit weights. |
 Individual dish photos beyond A08–A14 optional; not every menu item needs image. Use textual menu with curated featured photos, never generic repeated image as different dish. For online ordering optional approved imagery per item or honest text-only UI. Do not use misleading placeholder for specific dish. Gallery images must be distinct and consistent; approved crop not separate fake room. Use rights-cleared images, not exact image from a specific existing business. Image references are inspiration only.
 ## Asset quality / optimization checklist
 - Actual original source rights documented; note if model-generated vs stock; no unlicensed font/brand.
