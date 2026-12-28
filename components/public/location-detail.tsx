@@ -75,10 +75,7 @@ function Cities({
     <ul className={`flex flex-wrap gap-x-10 gap-y-2 ${className}`}>
       {locations.map((item) => (
         <li key={item.slug}>
-          <Link
-            href={publicPath(item)}
-            className="inline-block py-2 font-display font-medium hover:underline"
-          >
+          <Link href={publicPath(item)} className="inline-block py-2 font-medium hover:underline">
             {t(item.city)}
           </Link>
         </li>
@@ -128,9 +125,7 @@ function LocationDetail({
         className={`grid lg:grid-cols-[7fr_5fr] ${location.photo ? "border-t-2 border-brass" : ""}`}
       >
         <div className="gutter py-12 lg:py-20 3xl:pl-[calc((100vw-105rem)/2)]">
-          <h1 className="font-display text-6xl leading-none font-medium break-words lg:text-8xl">
-            {t(location.city)}
-          </h1>
+          <h1 className="type-city break-words">{t(location.city)}</h1>
           <p className="type-dish mt-3 text-ash">{location.name}</p>
           <p className="mt-8 max-w-[48ch] text-xl leading-relaxed">
             <Words>{location.intro}</Words>

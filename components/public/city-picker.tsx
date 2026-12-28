@@ -34,7 +34,7 @@ export function CityPicker({ title }: { title: string }) {
                   setPicked(location.slug);
                   rememberRestaurant(location.slug);
                 }}
-                className={`block py-1 text-left font-display text-6xl leading-[1.08] font-medium lg:text-8xl ${
+                className={`block py-1 text-left type-city ${
                   location.slug === selected.slug ? "text-ivory" : "text-ash-dim hover:text-ash"
                 }`}
               >

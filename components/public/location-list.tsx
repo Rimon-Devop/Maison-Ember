@@ -46,9 +46,7 @@ export function LocationList() {
             <div
               className={`gutter self-end py-10 lg:py-14 ${index % 2 ? "3xl:pl-[calc((100vw-105rem)/2)]" : "lg:pl-14"}`}
             >
-              <h2 className="font-display text-6xl leading-none font-medium lg:text-7xl">
-                {t(location.city)}
-              </h2>
+              <h2 className="type-city">{t(location.city)}</h2>
               <p className="type-dish mt-2 text-ash">{location.name}</p>
               <p className="mt-5 max-w-[46ch] text-lg">
                 <Words>{location.intro}</Words>
