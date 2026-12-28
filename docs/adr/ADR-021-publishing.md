@@ -9,4 +9,4 @@ Status: **accepted under the owner's permission of 25 Dec 2026**. First publishe
 5. **With a backend, use a host that can set headers.** GitHub Pages cannot stop other sites from framing the staff pages (ADR-006).
 
 ## The films
-`scripts/record-walkthrough.mjs` films the real pages with a real local database. Only the pointer is drawn in. They were made before the photographs were approved, so they show pages without them.
+`scripts/record-walkthrough.mjs` films the real pages with a real local database. Only the pointer is drawn in. They were filmed again on 28 Dec 2026, after the change of typeface.
