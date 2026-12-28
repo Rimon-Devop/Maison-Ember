@@ -24,7 +24,7 @@
 
   --font-*: initial;
   --font-display: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
 
   --radius-control: 3px;
   --breakpoint-3xl: 112rem;
